@@ -2,9 +2,11 @@ package com.sza.streamsplayer.domain.usecase.streams
 
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
 import com.sza.streamsplayer.data.repository.StreamSourceRepository
 import com.sza.streamsplayer.domain.usecase.streams.AddStreamSourceUseCase.AddResult
+import timber.log.Timber
 import javax.inject.Inject
 
 class ImportStreamBroadcastUseCase @Inject constructor(
@@ -75,12 +77,12 @@ class ImportStreamBroadcastUseCase @Inject constructor(
         val result = if (known == null) {
             addNew(dto, offered ?: FALLBACK_TITLE, sourceDeviceId = deviceId)
         } else {
-            refresh(known, dto.url, offered)
+            refresh(known, dto.url, offered, kindOf(dto.mode, dto.url))
         }
         // The address belongs to a channel of another identity: nothing of it is rewritten, bound or re-keyed.
         if (addressHeldByAnother) return result
         if (result != ImportResult.InvalidUrl && result != ImportResult.InvalidDescriptor) {
-            descriptorStore?.saveDescriptor(dto.url, deviceId, dto)
+            descriptorStore?.saveDescriptor(dto.url, deviceId, dto, BroadcastDescriptorOrigin.KEPT)
         }
         if (exchangeEntryId != null && exchangeBroadcastId != null) {
             val target = (if (known != null) repository.getById(known.id) else null)
@@ -116,14 +118,58 @@ class ImportStreamBroadcastUseCase @Inject constructor(
      * S2868: the same visit may also carry a better name. A row created before the watch named itself
      * through the node still reads its model code, so it is renamed - but only while its title is one
      * this code generated; a title the user typed is never overwritten.
+     *
+     * S4289: the kind follows the descriptor's mode in both directions, and a type typed in the edit dialog is
+     * overwritten - the broadcaster states what it sends, and a stale kind plays video as inline audio. It goes
+     * through the edit dialog's own write, after the address move so the durable user state is already carried.
      */
-    private suspend fun refresh(known: StreamSourceEntity, scannedUrl: String, offered: String?): ImportResult {
+    private suspend fun refresh(
+        known: StreamSourceEntity,
+        scannedUrl: String,
+        offered: String?,
+        offeredKind: String?,
+    ): ImportResult {
         val trimmed = scannedUrl.trim()
         val moved = trimmed != known.url
         val renamed = offered != null && offered != known.title && isGeneratedTitle(known.title)
+        val rekind = offeredKind?.takeIf { it != known.mediaKind }
         if (moved) repository.refreshSourceAddress(id = known.id, url = trimmed)
         if (renamed) repository.renameSource(id = known.id, title = requireNotNull(offered))
-        return if (moved || renamed) ImportResult.Updated else ImportResult.Duplicate
+        if (rekind != null) {
+            Timber.d("S0093: broadcast row re-kinded from %s to %s", known.mediaKind, rekind)
+            repository.updateUserFields(
+                id = known.id,
+                url = trimmed,
+                title = offered.takeIf { renamed } ?: known.title,
+                mediaKind = rekind,
+                category = known.category,
+            )
+        }
+        return if (moved || renamed || rekind != null) ImportResult.Updated else ImportResult.Duplicate
+    }
+
+    /**
+     * LIVE-BROADCAST item M: replaces the password of an already imported protected stream after the broadcast
+     * refused the stored one or had none. False when the row has no `auth` user on record or the secret store
+     * refused the write.
+     */
+    suspend fun replacePassword(streamId: String, password: String): Boolean {
+        val store = passwordStore ?: return false
+        val user = store.get(streamId)?.user ?: return false
+        return store.put(streamId, user, password)
+    }
+
+    /**
+     * S4289: the descriptor's `mode` states what the stream carries, so it decides the row's kind - the url of a
+     * relay or LAN endpoint has no extension the url classifier could read. RTSP stays by scheme because the
+     * player chooses its source from it. Null for a mode this app does not know: a new row then falls back to the
+     * url classification and a known row keeps the kind it has.
+     */
+    private fun kindOf(mode: String?, url: String): String? = when (mode?.trim()?.uppercase()) {
+        MODE_AUDIO_ONLY -> KIND_AUDIO
+        MODE_VIDEO_AUDIO, MODE_VIDEO_ONLY ->
+            if (url.trim().startsWith(RTSP_SCHEME, ignoreCase = true)) KIND_RTSP else KIND_VIDEO
+        else -> null
     }
 
     private fun conflictsWith(row: StreamSourceEntity, sourceId: String?, entryId: String): Boolean =
@@ -136,13 +182,15 @@ class ImportStreamBroadcastUseCase @Inject constructor(
     }
 
     private suspend fun addNew(dto: BroadcastDescriptorDto, title: String, sourceDeviceId: String?): ImportResult {
-        val mediaKind = if (dto.mode == "AUDIO_ONLY") "AUDIO" else "VIDEO"
+        // S4289: the mode decides the kind; a mode this app does not know leaves it to the url classifier.
+        val mediaKind = kindOf(dto.mode, dto.url)
         if (dto.url.startsWith("fmsx://") && dto.getEffectiveEndpoints().any {
             it.transport == "TUNNEL" && it.url == dto.url && !it.inner.isNullOrBlank()
         }) {
             if (repository.getByUrl(dto.url) != null) return ImportResult.Duplicate
+            // A tunnel address has no extension to classify, so an unknown mode stays video, as before.
             repository.add(StreamSourceEntity(id = java.util.UUID.randomUUID().toString(), url = dto.url,
-                title = title, mediaKind = mediaKind, sourceOrigin = "IMPORTED", sortIndex = 0,
+                title = title, mediaKind = mediaKind ?: KIND_VIDEO, sourceOrigin = "IMPORTED", sortIndex = 0,
                 addedAt = System.currentTimeMillis(), sourceDeviceId = sourceDeviceId))
             return ImportResult.Success
         }
@@ -169,6 +217,13 @@ class ImportStreamBroadcastUseCase @Inject constructor(
 
     private companion object {
         const val FALLBACK_TITLE = "Audio Broadcast"
+        const val MODE_AUDIO_ONLY = "AUDIO_ONLY"
+        const val MODE_VIDEO_AUDIO = "VIDEO_AUDIO"
+        const val MODE_VIDEO_ONLY = "VIDEO_ONLY"
+        const val KIND_AUDIO = "AUDIO"
+        const val KIND_VIDEO = "VIDEO"
+        const val KIND_RTSP = "RTSP"
+        const val RTSP_SCHEME = "rtsp://"
 
         // A manufacturer model code as Build.MODEL reports it (SM-L310, SMR870): one token of capitals
         // and digits with at least one digit. A human name has a space or lowercase letters.

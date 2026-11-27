@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Справка - Сервер обмена</title>
 <link rel="stylesheet" href="../help.css">
 </head>
@@ -15,10 +16,13 @@
 </nav>
 <header class="hero">
 <img class="mark-head" src="../img/exchange-mark-full.svg" width="128" height="128" alt="Media Exchange Server">
+<div class="hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
 <h1>Сервер обмена</h1>
+</div>
 </header>
 <h2>Для чего этот экран</h2>
-<p class="lead">Войдите на сервер обмена, к которому вам дал доступ его хозяин, и смотрите прямые трансляции ваших других устройств. В этом приложении можно только войти: аккаунты создаются в Fast Media Sorter. Вы входите один раз и остаётесь в аккаунте, пока хозяин сервера не изменит условия. «Через Google Drive», «Сервер обмена» и «Прямые трансляции» сворачиваются каждый под своим заголовком и остаются такими, какими вы их оставили.</p>
+<p class="lead">Войдите на сервер обмена, к которому вам дал доступ его хозяин, и смотрите прямые трансляции ваших других устройств. В этом приложении можно только войти: аккаунты создаются в Fast Media Sorter. Вы входите один раз и остаётесь в аккаунте, пока хозяин сервера не изменит условия. «Через Google Drive», «Сервер обмена», «Прямые трансляции» и «Внешнее управление» сворачиваются каждый под своим заголовком и остаются такими, какими вы их оставили.</p>
 <h2>Порядок действий</h2>
 <ol class="order">
 <li>Получите у хозяина сервера строку подключения или QR-код. Нажмите «Вставить строку подключения» <a class="ref" href="#paste">6</a>, «Открыть файл..» <a class="ref" href="#open-file">7</a> или «Сканировать QR» <a class="ref" href="#scan-qr">8</a>. Форма заполнит сервер и, если строка его содержит, ваш логин.</li>
@@ -31,7 +35,9 @@
 <div class="elements">
 <h3>Верхняя панель</h3>
 <details class="el" id="help">
-<summary><span class="mk">1</span><span><span class="name">Справка</span><span class="one">Открывает эту страницу.</span></span></summary>
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Справка</span><span class="one">Открывает эту страницу.</span></span></summary>
 <div class="full">
 <p>«Назад» возвращает на экран сервера обмена.</p>
 <dl class="facts">
@@ -195,7 +201,7 @@
 <details class="el" id="sign-out">
 <summary><span class="mk">24</span><span><span class="name">Выйти на этом устройстве</span><span class="one">Выводит этот телефон из аккаунта.</span></span></summary>
 <div class="full">
-<p>Телефон забывает свой вход, а сервер забывает этот телефон. Сохранённые каналы остаются, а аккаунт на сервере сохраняется для ваших других устройств. Часы, подключённые через этот телефон, тоже выходят из аккаунта. Приложение сначала спрашивает.</p>
+<p>Телефон забывает свой вход; когда сервер доступен, сервер забывает этот телефон, а когда нет, запись телефона остаётся в списке аккаунта, пока другое устройство не уберёт её. Сохранённые каналы остаются, а аккаунт на сервере сохраняется для ваших других устройств. Часы, подключённые через этот телефон, тоже выходят из аккаунта. Приложение сначала спрашивает.</p>
 <dl class="facts">
 <dt>Отмена</dt><dd>Снова войдите со строкой подключения и паролем.</dd>
 </dl>
@@ -250,6 +256,25 @@
 <p>Веб-страница о том, как принять трансляцию из этого списка. Нужна сеть.</p>
 </div>
 </details>
+<h3>Внешнее управление</h3>
+<details class="el" id="external-control">
+<summary><span class="mk">33</span><span><span class="name">Внешнее управление</span><span class="one">Группа с переключателем приёма команд и входом на экран внешнего управления.</span></span></summary>
+<div class="full">
+<p>Одинаковая во всех программах семейства: здесь остаются только переключатель и вход на экран «Внешнее управление», где находятся разрешённые устройства, запросы, ждущие вашего ответа, и журнал.</p>
+</div>
+</details>
+<details class="el" id="external-listening">
+<summary><span class="mk">34</span><span><span class="name">Принимать команды с моих других устройств</span><span class="one">Позволяет разрешённым устройствам отправлять команды этому телефону.</span></span></summary>
+<div class="full">
+<p>Выключено, пока вы не включите. Включение здесь открывает экран «Внешнее управление» на списке ваших устройств, где отмечают те, что могут просить. Это тот же переключатель, что и на том экране.</p>
+</div>
+</details>
+<details class="el" id="external-open">
+<summary><span class="mk">35</span><span><span class="name">Открыть внешнее управление</span><span class="one">Открывает экран внешнего управления.</span></span></summary>
+<div class="full">
+<p>Кнопка работает и при выключенном приёме команд, и без сервера обмена: экран тогда говорит, чего не хватает.</p>
+</div>
+</details>
 </div>
 <h2>Связанное</h2>
 <ul class="related">
@@ -257,10 +282,11 @@
 <li><a href="qr-scanner.html"><b>Сканировать QR-код</b><span class="pill">Экран</span></a></li>
 <li><a href="broadcast.html"><b>Управление вещанием</b><span class="pill">Экран</span></a></li>
 <li><a href="broadcast-settings.html"><b>Настройки вещания</b><span class="pill">Экран</span></a></li>
+<li><a href="external-control.html"><b>Внешнее управление</b><span class="pill">Экран</span></a></li>
 <li><a href="index.html"><b>Оглавление справки</b></a></li>
 </ul>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Оглавление справки</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Задать вопрос или сообщить о проблеме</a>
 </footer>

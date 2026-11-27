@@ -2,6 +2,8 @@ package com.sza.streamsplayer.data.exchange
 
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastEndpointDto
+import com.sza.streamsplayer.data.broadcast.BroadcastSealDto
+import com.sza.streamsplayer.data.security.e2e.E2eBytes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -31,6 +33,9 @@ class BroadcastPlaybackResolverTest {
 
     private val context get() = RuntimeEnvironment.getApplication()
     private val trustStore get() = ForeignEndpointTrustStore(context)
+
+    // DEVICE-EXCHANGE 27 item DP (S0032): a route through the server plays only sealed.
+    private val relaySeal = BroadcastSealDto(v = 1, key = E2eBytes.b64url(ByteArray(32) { 1 }))
 
     @Test
     fun `filterSupportedEndpoints filters out unsupported transports like P2P`() {
@@ -171,7 +176,7 @@ class BroadcastPlaybackResolverTest {
         }
         val store = trustStore
         val resolver = BroadcastPlaybackResolver(connector, store)
-        val endpoint = BroadcastEndpointDto("https://foreign.example/live", "RELAY", "AUDIO_ONLY")
+        val endpoint = BroadcastEndpointDto("https://foreign.example/v2/b/id/stream", "RELAY", "AUDIO_ONLY", seal = relaySeal)
         val descriptor = BroadcastDescriptorDto(url = "http://old/live", mode = "AUDIO_ONLY",
             sourceId = "stable-source", endpoints = listOf(endpoint))
         var prompts = 0
@@ -201,7 +206,7 @@ class BroadcastPlaybackResolverTest {
         }
         val dto = BroadcastDescriptorDto(url = "https://relay.example/live", mode = "AUDIO_ONLY",
             endpoints = listOf(BroadcastEndpointDto(url = "https://relay.example/live", transport = "RELAY",
-                mode = "AUDIO_ONLY", certFingerprint = "SHA256:ORIGINAL")))
+                mode = "AUDIO_ONLY", certFingerprint = "SHA256:ORIGINAL", seal = relaySeal)))
         try {
             BroadcastPlaybackResolver(connector, trustStore).resolveNext(dto)
             fail("Changed certificate must fail closed")
@@ -223,9 +228,10 @@ class BroadcastPlaybackResolverTest {
         }
         val dto = BroadcastDescriptorDto(url = "http://lan/live", mode = "AUDIO_ONLY", endpoints = listOf(
             BroadcastEndpointDto(url = "http://lan/live", transport = "HTTP", mode = "AUDIO_ONLY"),
-            BroadcastEndpointDto(url = "https://relay.example/live", transport = "RELAY", mode = "AUDIO_ONLY"),
+            BroadcastEndpointDto(url = "https://relay.example/live", transport = "RELAY", mode = "AUDIO_ONLY",
+                seal = relaySeal),
             BroadcastEndpointDto(url = "fmsx://tunnel.example:443/b/capability/http", transport = "TUNNEL",
-                mode = "AUDIO_ONLY", inner = "http://127.0.0.1:8080/live")))
+                mode = "AUDIO_ONLY", inner = "http://127.0.0.1:8080/live", seal = BroadcastSealDto(v = 1, pin = "SHA256:LEAF"))))
         val resolved = BroadcastPlaybackResolver(connector, trustStore).resolveNext(dto, 1)
         try {
             assertEquals("TUNNEL", resolved?.transport)
@@ -249,6 +255,36 @@ class BroadcastPlaybackResolverTest {
             BroadcastEndpointDto(url = "fmsx://server/b/id/http", transport = "TUNNEL", mode = "AUDIO_ONLY",
                 inner = "file:///private/data")))
         assertNull(resolver.resolveNext(dto))
+    }
+
+    @Test
+    fun `an open the phone refuses for a password writes one line with the stored origin and no secret`() = runTest {
+        val lines = mutableListOf<String>()
+        ExchangeLog.sink = { _, _, message -> lines += message }
+        try {
+            val store = com.sza.streamsplayer.data.broadcast.BroadcastDescriptorStore(context,
+                com.sza.streamsplayer.data.exchange.security.FakeKeyCipher())
+            val dto = BroadcastDescriptorDto(url = "http://192.168.1.20:8080/live", mode = "AUDIO_ONLY",
+                auth = com.sza.streamsplayer.data.broadcast.BroadcastAuthDto(user = "listener-name"),
+                endpoints = listOf(BroadcastEndpointDto(url = "https://relay.example/v2/b/clear-id/stream",
+                    transport = "RELAY", seal = relaySeal)))
+            store.saveDescriptor(dto.url, null, dto, BroadcastDescriptorOrigin.LINK)
+            val resolver = BroadcastPlaybackResolver(object : ExchangeConnector {}, trustStore, descriptors = store)
+            try {
+                resolver.resolveNext(dto)
+                fail("A protected broadcast without a password must ask for one")
+            } catch (_: com.sza.streamsplayer.domain.player.BroadcastPasswordRequiredException) {
+            }
+            val line = lines.single { it.startsWith("Broadcast open:") }
+            assertTrue(line, line.startsWith("Broadcast open: open origin=link "))
+            assertTrue(line, line.contains("auth=password-v1"))
+            assertTrue(line, line.endsWith("result=refused:password-needed"))
+            listOf("://", "192.168.1.20", "relay.example", "clear-id", "listener-name", relaySeal.key!!).forEach {
+                assertTrue("The open line carries '$it': $line", !line.contains(it))
+            }
+        } finally {
+            ExchangeLog.sink = null
+        }
     }
 
     @Test

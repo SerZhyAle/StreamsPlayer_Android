@@ -41,7 +41,7 @@ class DeviceExchangeAccountClient @Inject constructor(
         keepaliveSeconds: Int? = null,
     ): DeviceExchangeEnrollResult {
         val sanitizedDeviceId = hashId(entry.deviceId)
-        Timber.d("S0016: enrolling deviceId=$sanitizedDeviceId host=${entry.host}:${entry.port}")
+        Timber.d("Exchange enroll: started deviceId=$sanitizedDeviceId host=${entry.host}:${entry.port}")
         val e2eKey = e2eKeys?.keyFor(entry.deviceId)
         return try {
             val answer = connectEntry(entry).use { stream ->
@@ -84,7 +84,7 @@ class DeviceExchangeAccountClient @Inject constructor(
     ): DeviceExchangeSession {
         val token = tokens.token(entry) ?: throw DeviceExchangeNotEnrolledException()
         val sanitizedDeviceId = hashId(entry.deviceId)
-        Timber.d("S0016: opening authenticated stream deviceId=$sanitizedDeviceId host=${entry.host}:${entry.port}")
+        Timber.d("Exchange hello: opening authenticated stream deviceId=$sanitizedDeviceId host=${entry.host}:${entry.port}")
         val connection = connectEntry(entry)
         connection.socket.soTimeout = 15_000
         val hello = helloEnvelope(entry, token, keepaliveSeconds)
@@ -98,7 +98,7 @@ class DeviceExchangeAccountClient @Inject constructor(
 
         if (answer?.type == DeviceExchangeEnvelope.TYPE_WELCOME) {
             connection.socket.soTimeout = 0
-            Timber.d("S0016: authenticated stream established deviceId=$sanitizedDeviceId")
+            Timber.d("Exchange hello: authenticated stream established deviceId=$sanitizedDeviceId")
             val welcome = DeviceExchangeWelcome.from(answer)
             try { recordWelcome(entry, welcome) }
             catch (failure: Exception) { connection.close(); throw failure }
@@ -112,7 +112,7 @@ class DeviceExchangeAccountClient @Inject constructor(
         val reason = answer?.takeIf { it.type == DeviceExchangeEnvelope.TYPE_REFUSED }
             ?.string(DeviceExchangeEnvelope.KEY_REASON)
         if (reason in AUTHENTICATION_REASONS) {
-            Timber.d("S0016: device revoked; forgetting token for deviceId=${hashId(entry.deviceId)}")
+            Timber.d("Exchange hello: device revoked; forgetting token for deviceId=${hashId(entry.deviceId)}")
             tokens.forget(entry)
         }
         if (reason in AUTHENTICATION_REASONS) {
@@ -136,16 +136,16 @@ class DeviceExchangeAccountClient @Inject constructor(
             ?.let { it.string(DeviceExchangeEnvelope.KEY_REASON) ?: REASON_UNKNOWN }
         return when {
             token != null -> if (tokens.save(entry, token)) {
-                Timber.d("S0016: enrolled successfully deviceId=${hashId(entry.deviceId)}")
+                Timber.d("Exchange enroll: enrolled successfully deviceId=${hashId(entry.deviceId)}")
                 val welcome = DeviceExchangeWelcome.from(answer)
                 recordWelcome(entry, welcome)
                 DeviceExchangeEnrollResult.Enrolled(welcome)
             } else {
-                Timber.d("S0016: failed to save token for deviceId=${hashId(entry.deviceId)}")
+                Timber.d("Exchange enroll: failed to save token for deviceId=${hashId(entry.deviceId)}")
                 DeviceExchangeEnrollResult.Refused(DeviceExchangeEnrollResult.REASON_TOKEN_NOT_STORED)
             }
             reason != null -> {
-                Timber.d("S0016: enrollment refused: $reason")
+                Timber.d("Exchange enroll: refused: $reason")
                 DeviceExchangeEnrollResult.Refused(reason)
             }
             else -> DeviceExchangeEnrollResult.Unreachable(DeviceExchangeWireException("enroll was not answered"))
@@ -154,15 +154,15 @@ class DeviceExchangeAccountClient @Inject constructor(
 
     private fun connectFailure(failure: IOException): DeviceExchangeEnrollResult = when (failure) {
         is ExchangeCertificateUntrustedException -> {
-            Timber.d("S0016: certificate untrusted presented=${failure.presented}")
+            Timber.d("Exchange enroll: certificate untrusted presented=${failure.presented}")
             DeviceExchangeEnrollResult.CertificateUntrusted(failure.presented)
         }
         is ExchangeCertificateChangedException -> {
-            Timber.d("S0016: certificate changed pinned=${failure.pinned} presented=${failure.presented}")
+            Timber.d("Exchange enroll: certificate changed pinned=${failure.pinned} presented=${failure.presented}")
             DeviceExchangeEnrollResult.CertificateChanged(failure.pinned, failure.presented)
         }
         else -> {
-            Timber.d(failure, "S0016: server unreachable")
+            Timber.d(failure, "Exchange enroll: server unreachable")
             DeviceExchangeEnrollResult.Unreachable(failure)
         }
     }
@@ -260,7 +260,10 @@ class DeviceExchangeAccountClient @Inject constructor(
         addProperty(KEY_PLATFORM, enrollment.platform)
         add(KEY_ROLES, JsonArray().apply { enrollment.roles.forEach(::add) })
         enrollment.receiver?.let { add(KEY_RECEIVER, it) }
-        val capabilities = enrollment.capabilities + listOfNotNull(e2eKey?.let { E2eDeviceKey.CAPABILITY })
+        // DEVICE-EXCHANGE 1.18 item GC: `command-v1` only beside `e2e-v1`, so a keyless device is never asked.
+        val declared = if (e2eKey != null) enrollment.capabilities
+            else enrollment.capabilities.filterNot { it == DeviceExchangeEnrollment.CAPABILITY_COMMAND_V1 }
+        val capabilities = declared + listOfNotNull(e2eKey?.let { E2eDeviceKey.CAPABILITY })
         if (capabilities.isNotEmpty()) {
             add(KEY_CAPABILITIES, JsonArray().apply { capabilities.distinct().forEach(::add) })
         }

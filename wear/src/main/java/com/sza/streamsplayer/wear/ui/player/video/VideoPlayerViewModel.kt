@@ -78,6 +78,8 @@ class VideoPlayerViewModel @Inject constructor(
     private val toggleStreamPinUseCase: com.sza.streamsplayer.wear.domain.usecase.ToggleStreamPinUseCase,
     private val nowPlayingRepository: WearNowPlayingRepository,
     private val batteryWarningStore: WearVideoBatteryWarningStore,
+    private val endPhoneCameraSessionOnStreamError:
+        com.sza.streamsplayer.wear.domain.usecase.EndPhoneCameraSessionOnStreamErrorUseCase,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
     @ApplicationScope private val applicationScope: CoroutineScope
@@ -259,7 +261,12 @@ class VideoPlayerViewModel @Inject constructor(
             // S3212: the phone's camera session ends without a word from the phone, so a dead stream
             // on its address is the end of it. The screen it was started from states the reason and
             // offers a fresh start, which a raw error line here could do neither of.
-
+            if (endPhoneCameraSessionOnStreamError(directStreamUri)) {
+                _uiState.update {
+                    it.copy(isLoading = false, isPlaying = false, closeScreen = true)
+                }
+                return
+            }
             _uiState.update {
                 it.copy(
                     isLoading = false,

@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.core.playback.resilience
 
+import com.sza.streamsplayer.core.playback.RadioStreamBufferConfig
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -21,6 +22,11 @@ class StreamServiceRetryPolicyTest {
         assertEquals(RECONNECT_WINDOW_MS, StreamServiceRetryPolicy.RECONNECT_WINDOW_MS)
         assertEquals(BASE_RETRY_DELAY_MS, StreamServiceRetryPolicy.BASE_RETRY_DELAY_MS)
         assertEquals(MAX_RETRY_DELAY_MS, StreamServiceRetryPolicy.MAX_RETRY_DELAY_MS)
+        // The service read all three of these off RadioStreamBufferConfig, so the policy naming its
+        // own must not let the two copies drift apart later.
+        assertEquals(RadioStreamBufferConfig.DIALOG_TIMEOUT_MS, CONNECT_WINDOW_MS)
+        assertEquals(RadioStreamBufferConfig.BASE_RETRY_DELAY_MS, BASE_RETRY_DELAY_MS)
+        assertEquals(RadioStreamBufferConfig.MAX_RETRY_DELAY_MS, MAX_RETRY_DELAY_MS)
     }
 
     /**
@@ -84,14 +90,25 @@ class StreamServiceRetryPolicyTest {
         assertEquals(retryAfter(DELAY_1_MS), policy.onFailure(failure, youngConnectionMs()))
     }
 
-    /** Same code, an observed status the classifier rejects: this site never looked, so it retries. */
+    /** STREAM-BANK 2.10 section 2.5: an observed 4xx other than 429 is hard, so the ladder declines it. */
     @Test
-    fun `a bad HTTP status the classifier rejects is retried too`() {
+    fun `an observed client-error status is not retried`() {
         val policy = startedPolicy()
         val failure = badHttpStatus(httpStatus = HTTP_NOT_FOUND)
 
         assertEquals(StreamFailureClass.NOT_RETRYABLE, failure.failureClass)
-        assertEquals(retryAfter(DELAY_1_MS), policy.onFailure(failure, youngConnectionMs()))
+        assertEquals(StreamServiceRetryDecision.Ignore, policy.onFailure(failure, youngConnectionMs()))
+        assertEquals(StreamFailureReason.REFUSED, failure.toReason())
+    }
+
+    @Test
+    fun `an untrusted certificate is not retried`() {
+        val policy = startedPolicy()
+        val code = StreamFailureClass.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+        val failure = StreamAudioFailure(StreamFailureClass.classify(code, null, untrustedCertificate = true), code)
+
+        assertEquals(StreamServiceRetryDecision.Ignore, policy.onFailure(failure, youngConnectionMs()))
+        assertEquals(StreamFailureReason.UNTRUSTED_CERTIFICATE, failure.toReason())
     }
 
     @Test
@@ -163,6 +180,50 @@ class StreamServiceRetryPolicyTest {
         assertEquals(retryAfter(DELAY_1_MS), policy.onFailure(ioFailure(), FIRST_RETRY_AT_MS))
     }
 
+    /**
+     * S4424: the 2026-10-19 archive shape - a played station times out twice, a couple of minutes
+     * apart, and recovers each time. The second outage must start the ladder from the base delay.
+     */
+    @Test
+    fun `two recovered timeouts of a played station each start from the base delay`() {
+        val policy = startedPolicy(playedBefore = true)
+
+        assertEquals(retryAfter(DELAY_1_MS), policy.onFailure(ioFailure(), FIRST_RETRY_AT_MS))
+        assertEquals(IGNORE, policy.onRetryDue(FIRST_RETRY_AT_MS + DELAY_1_MS))
+        policy.onStreamReady()
+
+        val secondOutageAtMs = FIRST_RETRY_AT_MS + SECOND_OUTAGE_OFFSET_MS
+        assertEquals(retryAfter(DELAY_1_MS), policy.onFailure(ioFailure(), secondOutageAtMs))
+        assertEquals(IGNORE, policy.onRetryDue(secondOutageAtMs + DELAY_1_MS))
+    }
+
+    @Test
+    fun `a played-before answer about the previous station does not reach the next one`() {
+        val policy = StreamServiceRetryPolicy()
+        policy.onStreamChanged(CONNECTED_AT_MS, STATION_B)
+        policy.onKnownPlayedBefore(true, STATION_A)
+
+        assertEquals(IGNORE, policy.onFailure(ioFailure(), CONNECT_WINDOW_CLOSES_AT_MS))
+    }
+
+    @Test
+    fun `a catalog answer about the previous station does not open the reconnect window`() {
+        val policy = StreamServiceRetryPolicy()
+        policy.onStreamChanged(CONNECTED_AT_MS, STATION_B)
+        policy.onCatalogStreamPlaying(STATION_A)
+
+        assertEquals(GIVE_UP, policy.onRetryDue(CONNECT_WINDOW_CLOSES_AT_MS))
+    }
+
+    @Test
+    fun `an answer about the current station still applies`() {
+        val policy = StreamServiceRetryPolicy()
+        policy.onStreamChanged(CONNECTED_AT_MS, STATION_B)
+        policy.onCatalogStreamPlaying(STATION_B)
+
+        assertEquals(retryAfter(DELAY_1_MS), policy.onFailure(ioFailure(), FAR_FUTURE_MS))
+    }
+
     /** The catalog lookup that seeds the played flag lands after the reset, exactly as it does live. */
     private fun startedPolicy(playedBefore: Boolean = false): StreamServiceRetryPolicy {
         val policy = StreamServiceRetryPolicy()
@@ -182,7 +243,7 @@ class StreamServiceRetryPolicyTest {
         failureOf(StreamFailureClass.ERROR_CODE_IO_BAD_HTTP_STATUS, httpStatus)
 
     private fun failureOf(errorCode: Int, httpStatus: Int? = null): StreamAudioFailure =
-        StreamAudioFailure(StreamFailureClass.classify(errorCode, httpStatus), errorCode)
+        StreamAudioFailure(StreamFailureClass.classify(errorCode, httpStatus), errorCode, httpStatus)
 
     private fun retryAfter(delayMs: Long): StreamServiceRetryDecision =
         StreamServiceRetryDecision.RetryAfter(delayMs)
@@ -209,6 +270,10 @@ class StreamServiceRetryPolicyTest {
         const val LATER_RETRY_OFFSET_MS = 90_000L
         const val RECONNECT_WINDOW_CLOSES_AT_MS = FIRST_RETRY_AT_MS + RECONNECT_WINDOW_MS
         const val FAR_FUTURE_MS = 30L * 24 * 60 * 60 * 1000
+
+        const val SECOND_OUTAGE_OFFSET_MS = 115_000L
+        const val STATION_A = "https://radio.example/a.aacp"
+        const val STATION_B = "https://radio.example/b.aacp"
 
         const val HTTP_NOT_FOUND = 404
         const val HTTP_SERVICE_UNAVAILABLE = 503

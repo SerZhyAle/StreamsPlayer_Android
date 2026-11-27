@@ -19,6 +19,33 @@ $verdict = [ordered]@{
     commit = $env:GITHUB_SHA; versionName = $null; artifacts = @(); reason = 'Build did not complete.'
 }
 
+function Invoke-ReleaseLedgerBuild {
+    # RELEASE-LEDGER 0.2 / canon RELEASE_AND_DISTRIBUTION section 10: record the build, never fail it.
+    param(
+        [Parameter(Mandatory)][string]$Package,
+        [Parameter(Mandatory)][string]$Flavor,
+        [Parameter(Mandatory)][string]$Kind,
+        [Parameter(Mandatory)][string]$Version,
+        [string]$Artifact = ''
+    )
+    $harness = Join-Path $repoRoot 'tools/harness.ps1'
+    if (-not (Test-Path -LiteralPath $harness -PathType Leaf)) {
+        Write-Warning "Release ledger skipped: $harness not found."
+        return
+    }
+    $ledgerArgs = @('-NoProfile', '-File', $harness, 'releases/release-ledger', 'build',
+        '-Package', $Package, '-Flavor', $Flavor, '-Kind', $Kind, '-Version', $Version)
+    if (-not [string]::IsNullOrWhiteSpace($Artifact)) { $ledgerArgs += @('-Artifact', $Artifact) }
+    try {
+        & pwsh @ledgerArgs
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Release ledger build hook exited $LASTEXITCODE for $Package/$Flavor $Kind $Version (build result kept)."
+        }
+    } catch {
+        Write-Warning "Release ledger build hook failed for $Package/$Flavor $Kind $Version (build result kept): $($_.Exception.Message)"
+    }
+}
+
 function Invoke-Checked {
     param([string]$Executable, [string[]]$Arguments)
     & $Executable @Arguments | Out-Host
@@ -30,6 +57,28 @@ function ConvertTo-JavaProperty {
     # java.util.Properties consumes escapes and leading spaces, and defaults to Latin-1.
     $escaped = $Value.Replace('\', '\\').Replace("`r", '\r').Replace("`n", '\n').Replace("`t", '\t').Replace(' ', '\ ')
     return [regex]::Replace($escaped, '[^\x20-\x7e]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
+}
+
+function Write-KeystorePropertiesFile {
+    param(
+        [string]$Directory,
+        [string]$KeyFileName,
+        [string]$PropsFileName,
+        [string]$Base64Keystore,
+        [string]$StorePassword,
+        [string]$KeyAlias,
+        [string]$KeyPassword
+    )
+    $keyPath = Join-Path $Directory $KeyFileName
+    [IO.File]::WriteAllBytes($keyPath, [Convert]::FromBase64String($Base64Keystore))
+    $propsPath = Join-Path $Directory $PropsFileName
+    @(
+        'storeFile=' + (ConvertTo-JavaProperty $keyPath)
+        'storePassword=' + (ConvertTo-JavaProperty $StorePassword)
+        'keyAlias=' + (ConvertTo-JavaProperty $KeyAlias)
+        'keyPassword=' + (ConvertTo-JavaProperty $KeyPassword)
+    ) | Set-Content -LiteralPath $propsPath -Encoding ascii
+    return $propsPath
 }
 
 function Get-TagInstant {
@@ -66,6 +115,9 @@ try {
     $verdict.instant = $instant
     Write-Host "Building $BuildType $Flavor ($versionName), modules: $($modules -join ', ')"
 
+    $uploadPropsPath = $null
+    $expectedFingerprint = '61cf0209340f65d127291faedeee64e998ecc5dfa4b9f04a79e084cb22f1f497'
+    $expectedUploadFingerprint = 'a8680eeac0a22cf3f0b1c78b8d2b981abe5e68d0b6629eb349bbd0c3878bfbd0'
     if ($BuildType -eq 'release') {
         foreach ($name in @('SP_KEYSTORE_BASE64', 'SP_STORE_PASSWORD', 'SP_KEY_ALIAS', 'SP_KEY_PASSWORD')) {
             if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
@@ -74,15 +126,17 @@ try {
         }
         $credentialDir = Join-Path ([IO.Path]::GetTempPath()) ("streamsplayer-signing-" + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $credentialDir | Out-Null
-        $keyPath = Join-Path $credentialDir 'release.keystore'
-        [IO.File]::WriteAllBytes($keyPath, [Convert]::FromBase64String($env:SP_KEYSTORE_BASE64))
-        $propsPath = Join-Path $credentialDir 'keystore.properties'
-        @(
-            'storeFile=' + (ConvertTo-JavaProperty $keyPath)
-            'storePassword=' + (ConvertTo-JavaProperty $env:SP_STORE_PASSWORD)
-            'keyAlias=' + (ConvertTo-JavaProperty $env:SP_KEY_ALIAS)
-            'keyPassword=' + (ConvertTo-JavaProperty $env:SP_KEY_PASSWORD)
-        ) | Set-Content -LiteralPath $propsPath -Encoding ascii
+        $propsPath = Write-KeystorePropertiesFile -Directory $credentialDir -KeyFileName 'release.keystore' -PropsFileName 'keystore.properties' `
+            -Base64Keystore $env:SP_KEYSTORE_BASE64 -StorePassword $env:SP_STORE_PASSWORD -KeyAlias $env:SP_KEY_ALIAS -KeyPassword $env:SP_KEY_PASSWORD
+        if ($Flavor -eq 'store') {
+            foreach ($name in @('SP_UPLOAD_KEYSTORE_BASE64', 'SP_UPLOAD_STORE_PASSWORD', 'SP_UPLOAD_KEY_ALIAS', 'SP_UPLOAD_KEY_PASSWORD')) {
+                if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+                    throw "Required GitHub Actions upload-key secret is missing: $name. Store bundles must carry the Play upload key."
+                }
+            }
+            $uploadPropsPath = Write-KeystorePropertiesFile -Directory $credentialDir -KeyFileName 'upload.keystore' -PropsFileName 'upload-keystore.properties' `
+                -Base64Keystore $env:SP_UPLOAD_KEYSTORE_BASE64 -StorePassword $env:SP_UPLOAD_STORE_PASSWORD -KeyAlias $env:SP_UPLOAD_KEY_ALIAS -KeyPassword $env:SP_UPLOAD_KEY_PASSWORD
+        }
         $env:STREAMSPLAYER_KEYSTORE_PROPERTIES = $propsPath
         Invoke-Checked 'pwsh' @('-NoProfile', '-File', 'tools/port-ledger/check-drift.ps1')
         # S0051: the documents a release carries. The contract sync stays in the sweep: the catalog is not on a runner.
@@ -99,7 +153,7 @@ try {
         Where-Object Name -Match '^\d+\.\d+\.\d+$' | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
     if (-not $buildTools) { throw 'Android SDK build-tools are missing.' }
     $apksigner = Join-Path $buildTools.FullName $(if ($IsWindows) { 'apksigner.bat' } else { 'apksigner' })
-    $expectedFingerprint = '61cf0209340f65d127291faedeee64e998ecc5dfa4b9f04a79e084cb22f1f497'
+    $zipalign = Join-Path $buildTools.FullName $(if ($IsWindows) { 'zipalign.exe' } else { 'zipalign' })
     $debugFingerprint = $null
 
     foreach ($target in $modules) {
@@ -111,10 +165,15 @@ try {
             $tasks += ":${target}:test${variantFlavor}DebugUnitTest"
         }
         $tasks += ":${target}:assemble$variant"
-        if ($BuildType -eq 'release') {
+        if ($BuildType -eq 'release' -and -not $uploadPropsPath) {
             $tasks += ":${target}:bundle$variant"
         }
+        if ($BuildType -eq 'release') { $env:STREAMSPLAYER_KEYSTORE_PROPERTIES = $propsPath }
         Invoke-Checked $gradle ($tasks + @("-Psp.versionName=$versionName", "-Psp.versionCode=$versionCode", '--no-daemon', '--stacktrace', '--max-workers=2'))
+        if ($BuildType -eq 'release' -and $uploadPropsPath) {
+            $env:STREAMSPLAYER_KEYSTORE_PROPERTIES = $uploadPropsPath
+            Invoke-Checked $gradle @(":${target}:bundle$variant", "-Psp.versionName=$versionName", "-Psp.versionCode=$versionCode", '--no-daemon', '--stacktrace', '--max-workers=2')
+        }
         $variantPath = if ($target -eq 'watchface') { $BuildType } else { "$Flavor/$BuildType" }
         $apkRoot = Join-Path $repoRoot "$target/build/outputs/apk/$variantPath"
         $metadata = Get-Content -LiteralPath (Join-Path $apkRoot 'output-metadata.json') -Raw | ConvertFrom-Json
@@ -132,6 +191,10 @@ try {
         if ($BuildType -eq 'debug') {
             if ($debugFingerprint -and $fingerprint -ne $debugFingerprint) { throw 'Debug packages must share a signing certificate for the Wear Data Layer.' }
             $debugFingerprint = $fingerprint
+        }
+        if (Test-Path -LiteralPath $zipalign -PathType Leaf) {
+            & $zipalign -c -P 16 -v 4 $apk | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "16 KB page-size alignment check failed for $target/$variant." }
         }
         if ($target -ne 'watchface') {
             $archive = [IO.Compression.ZipFile]::OpenRead($apk)
@@ -153,7 +216,8 @@ try {
             $bundleCertificate = & keytool -printcert -jarfile $bundle 2>&1 | Out-String
             if ($LASTEXITCODE -ne 0) { throw "Cannot read bundle certificate for $target." }
             $bundleFingerprint = [regex]::Match($bundleCertificate, 'SHA256:\s*([A-Fa-f0-9:]+)').Groups[1].Value.Replace(':', '').ToLowerInvariant()
-            if ($bundleFingerprint -ne $expectedFingerprint) { throw 'Bundle signing certificate differs from the frozen product key.' }
+            $requiredBundleFingerprint = if ($uploadPropsPath) { $expectedUploadFingerprint } else { $expectedFingerprint }
+            if ($bundleFingerprint -ne $requiredBundleFingerprint) { throw "Bundle signing certificate for $target differs from expected key ($requiredBundleFingerprint)." }
             $aabName = "StreamsPlayer-$edition-$BuildType-$versionName.aab"
             Copy-Item -LiteralPath $bundle -Destination (Join-Path $packageDir $aabName)
             $verdict.artifacts += [ordered]@{ file = $aabName; versionCode = $versionCode; sha256 = (Get-FileHash $bundle -Algorithm SHA256).Hash; certificateSha256 = $bundleFingerprint }
@@ -170,6 +234,12 @@ try {
     $verdict | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $packageDir 'build-verdict.json') -Encoding utf8
     $verdict.artifacts | ForEach-Object { "$($_.sha256.ToLowerInvariant())  $($_.file)" } | Set-Content -LiteralPath (Join-Path $packageDir 'SHA256SUMS.txt') -Encoding utf8
     Write-Host "PASS: $versionName - $($verdict.artifacts.Count) verified packages."
+    foreach ($target in $modules) {
+        $ledgerFlavor = if ($target -eq 'watchface') { 'default' } else { $Flavor }
+        $edition = if ($target -eq 'watchface') { 'watchface' } else { "$target-$Flavor" }
+        $ext = if ($BuildType -eq 'release') { 'aab' } else { 'apk' }
+        Invoke-ReleaseLedgerBuild -Package $target -Flavor $ledgerFlavor -Kind $BuildType -Version $versionName -Artifact "temp/ci/packages/StreamsPlayer-$edition-$BuildType-$versionName.$ext"
+    }
 } catch {
     $verdict.reason = $_.Exception.Message
     throw
@@ -177,8 +247,8 @@ try {
     $verdict | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outDir 'build-verdict.json') -Encoding utf8
     $env:STREAMSPLAYER_KEYSTORE_PROPERTIES = $previousSigningPath
     if ($credentialDir) {
-        # Delete only the two files created above, each within the dedicated temporary directory.
-        foreach ($leaf in @('keystore.properties', 'release.keystore')) {
+        # Delete only the files created above, each within the dedicated temporary directory.
+        foreach ($leaf in @('keystore.properties', 'release.keystore', 'upload-keystore.properties', 'upload.keystore')) {
             $credentialFile = Join-Path $credentialDir $leaf
             if (Test-Path -LiteralPath $credentialFile) { Remove-Item -LiteralPath $credentialFile -Force }
         }

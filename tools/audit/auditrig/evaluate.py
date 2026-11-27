@@ -74,8 +74,9 @@ def _limit(row, mode):
     return row.get('limit')
 
 
-def evaluate_row(row, inputs, mode, warmup_s):
-    """-> (state, detail)."""
+def evaluate_row(row, inputs, mode, warmup_s, control_warmup_s=None):
+    """-> (state, detail). control_warmup_s: the control run's own warm-up when it differs from the scene's (an
+    hours-long window warms up longer than its minutes-long control run lasts); default the scene's."""
     if row.get('modes') and mode not in row['modes']:
         return SKIPPED, f'row applies to mode {"/".join(row["modes"])}, this is {mode}'
     value = _resolve(row['source'], inputs)
@@ -122,7 +123,8 @@ def evaluate_row(row, inputs, mode, warmup_s):
             control_values = _series(control_columns, row['source'].partition(':')[2])
             if control_values is not None:
                 try:
-                    control = fit_slope(control_columns['elapsed_s'], control_values, warmup_s)
+                    control = fit_slope(control_columns['elapsed_s'], control_values,
+                                        warmup_s if control_warmup_s is None else control_warmup_s)
                 except CouldNotVerify:
                     control = None
         state, reason = judge_growth(measured, control, limit)
@@ -130,7 +132,7 @@ def evaluate_row(row, inputs, mode, warmup_s):
     raise CouldNotVerify(f'budget row {row["id"]} has an unknown kind {kind!r}')
 
 
-def evaluate(rows, inputs, mode, warmup_s):
+def evaluate(rows, inputs, mode, warmup_s, control_warmup_s=None):
     sampled = inputs.get('sampler')
     if sampled is not None:
         lost = len([ok for ok in sampled['ok'] if not ok])
@@ -138,7 +140,7 @@ def evaluate(rows, inputs, mode, warmup_s):
             raise CouldNotVerify(f'the sampler lost {lost} of {len(sampled["ok"])} samples (more than {sampler_module.LOST_LIMIT:.0%}): invalid run')
     results = []
     for row in rows:
-        state, detail = evaluate_row(row, inputs, mode, warmup_s)
+        state, detail = evaluate_row(row, inputs, mode, warmup_s, control_warmup_s)
         results.append((row, state, detail))
     return results
 

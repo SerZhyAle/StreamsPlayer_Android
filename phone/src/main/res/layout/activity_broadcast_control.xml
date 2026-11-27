@@ -18,11 +18,19 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/margin_small">
 
+            <!-- STRMOB-0178: at the narrowest widths and the largest font scales the title is wider than
+                 the free space between the screen edges and the help button; the button-width margins keep
+                 it off the button, and the wrap keeps it readable where one line would not fit. -->
             <TextView
                 android:id="@+id/tvControlTitle"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="@dimen/touch_target_min_height"
+                android:layout_marginEnd="@dimen/touch_target_min_height"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="2"
                 android:text="@string/broadcast_control_title"
                 android:textAppearance="?attr/textAppearanceHeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
@@ -109,62 +117,32 @@
             android:background="@android:color/black"
             android:layout_marginBottom="@dimen/margin_normal" />
 
-        <!-- MODE & CAMERA SELECTION -->
-        <TextView
-            android:id="@+id/tvModeHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/broadcast_entry_mode_label"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurface"
-            android:layout_marginBottom="@dimen/margin_small" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cgBroadcastMode"
+        <!-- S4486: one value column for the entry rows; the spanning group lets both values start at one x. -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsValueRowGroup
+            android:id="@+id/groupBroadcastEntry"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/margin_small"
-            app:singleSelection="true">
+            app:svrg_spanDescendants="true">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipModeAudioOnly"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
+            <!-- MODE & CAMERA SELECTION: S4336 the owner moved both choices to a list - one dropdown row
+                 each, the option list lives in code (mode) or in the lens enumeration (camera). -->
+            <com.sza.streamsplayer.ui.common.widget.SettingsDropdownRow
+                android:id="@+id/rowBroadcastMode"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/broadcast_entry_mode_audio_only" />
+                android:layout_marginBottom="@dimen/margin_small"
+                app:sdr_title="@string/broadcast_entry_mode_label"
+                app:sdr_valueAsText="true" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipModeVideoAudio"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
+            <com.sza.streamsplayer.ui.common.widget.SettingsDropdownRow
+                android:id="@+id/rowLensSelection"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/broadcast_entry_mode_video_audio" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipModeVideoOnly"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/broadcast_entry_mode_video_only" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <TextView
-            android:id="@+id/tvLensHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/broadcast_entry_lens_label"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurface"
-            android:visibility="gone" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cgLensSelection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/margin_small"
-            android:visibility="gone"
-            app:singleSelection="true" />
+                android:layout_marginBottom="@dimen/margin_small"
+                android:visibility="gone"
+                app:sdr_title="@string/broadcast_entry_lens_label"
+                app:sdr_valueAsText="true" />
+        </com.sza.streamsplayer.ui.common.widget.SettingsValueRowGroup>
 
         <!-- S0049: the broadcast settings live on the Broadcast page of the settings screen, their one editor
              (SETTINGS-NAVIGATION 2.0 section 3.2); this child-navigation button opens that page. -->
@@ -194,6 +172,48 @@
             android:text="@string/broadcast_entry_start"
             app:icon="@drawable/ic_live_broadcast" />
 
+        <!-- S4234: BROADCAST A STORED FILE (IDLE STATE) - the picker hands the uri to the controller -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBroadcastFile"
+            style="@style/Widget.StreamsPlayer.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/margin_small"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:focusable="true"
+            android:clickable="true"
+            android:text="@string/broadcast_control_file_action"
+            android:visibility="gone" />
+
+        <!-- S4233: BROADCAST THE PHONE SCREEN (IDLE STATE) - the platform consent result goes to the controller -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBroadcastScreen"
+            style="@style/Widget.StreamsPlayer.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/margin_normal"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:focusable="true"
+            android:clickable="true"
+            android:text="@string/broadcast_control_screen_action"
+            android:visibility="gone" />
+
+        <!-- S4273: SITE-STRUCTURE 0.2 item E - the page of going on air, visible before the broadcast starts. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBroadcastPortalStart"
+            style="@style/Widget.StreamsPlayer.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/margin_small"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:focusable="true"
+            android:clickable="true"
+            android:text="@string/portal_help_broadcast_start"
+            app:icon="@drawable/ic_live_broadcast" />
+
         <!-- LIVE STREAM CONTROLS CONTAINER -->
         <LinearLayout
             android:id="@+id/layoutLiveControls"
@@ -203,77 +223,147 @@
             android:layout_marginBottom="@dimen/margin_normal"
             android:visibility="gone">
 
-            <com.sza.streamsplayer.ui.common.widget.CommandFlowLayout
+            <!-- S4336: the live commands are covered by a collapsible group; the stop button stays
+                 outside it so stopping never hides behind an expansion. -->
+            <com.sza.streamsplayer.ui.common.widget.CollapsibleSectionHeader
+                android:id="@+id/headerLiveCommands"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/margin_small">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnToggleCamera"
-                    style="@style/Widget.StreamsPlayer.Button.Tonal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="true"
-                    android:clickable="true"
-                    android:nextFocusRight="@+id/btnToggleMic"
-                    android:nextFocusDown="@+id/btnSwitchCamera"
-                    android:text="@string/broadcast_control_camera_on"
-                    app:icon="@drawable/ic_camera_capture" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnToggleMic"
-                    style="@style/Widget.StreamsPlayer.Button.Tonal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="true"
-                    android:clickable="true"
-                    android:nextFocusLeft="@+id/btnToggleCamera"
-                    android:nextFocusDown="@+id/btnScreenOff"
-                    android:text="@string/broadcast_control_mic_on"
-                    app:icon="@drawable/ic_microphone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSwitchCamera"
-                    style="@style/Widget.StreamsPlayer.Button.Outlined"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="true"
-                    android:clickable="true"
-                    android:nextFocusUp="@+id/btnToggleCamera"
-                    android:nextFocusRight="@+id/btnScreenOff"
-                    android:nextFocusDown="@+id/btnSendToWatch"
-                    android:text="@string/broadcast_control_switch_camera"
-                    app:icon="@drawable/ic_camera_switch" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnScreenOff"
-                    style="@style/Widget.StreamsPlayer.Button.Outlined"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="true"
-                    android:clickable="true"
-                    android:contentDescription="@string/broadcast_control_screen_off_cd"
-                    android:nextFocusUp="@+id/btnToggleMic"
-                    android:nextFocusLeft="@+id/btnSwitchCamera"
-                    android:nextFocusDown="@+id/btnSendToWatch"
-                    android:text="@string/broadcast_control_screen_off"
-                    app:icon="@drawable/ic_black_screen" />
-            </com.sza.streamsplayer.ui.common.widget.CommandFlowLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSendToWatch"
-                style="@style/Widget.StreamsPlayer.Button.Tonal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="@dimen/margin_small"
-                android:visibility="gone"
-                android:focusable="true"
-                android:clickable="true"
-                android:nextFocusUp="@+id/btnScreenOff"
-                android:nextFocusDown="@+id/btnStopBroadcast"
-                android:text="@string/stream_action_send_to_watch"
-                app:icon="@drawable/ic_watch" />
+                app:csh_title="@string/broadcast_control_group_commands" />
+
+            <LinearLayout
+                android:id="@+id/containerLiveCommands"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.sza.streamsplayer.ui.common.widget.CommandFlowLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/margin_small">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleCamera"
+                        style="@style/Widget.StreamsPlayer.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:nextFocusRight="@+id/btnToggleMic"
+                        android:nextFocusDown="@+id/btnSwitchCamera"
+                        android:text="@string/broadcast_control_camera_on"
+                        app:icon="@drawable/ic_camera_capture" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleMic"
+                        style="@style/Widget.StreamsPlayer.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:nextFocusLeft="@+id/btnToggleCamera"
+                        android:nextFocusDown="@+id/btnScreenOff"
+                        android:text="@string/broadcast_control_mic_on"
+                        app:icon="@drawable/ic_microphone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSwitchCamera"
+                        style="@style/Widget.StreamsPlayer.Button.Outlined"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:nextFocusUp="@+id/btnToggleCamera"
+                        android:nextFocusRight="@+id/btnScreenOff"
+                        android:nextFocusDown="@+id/btnToggleTorch"
+                        android:text="@string/broadcast_control_switch_camera"
+                        app:icon="@drawable/ic_camera_switch" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnScreenOff"
+                        style="@style/Widget.StreamsPlayer.Button.Outlined"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:contentDescription="@string/broadcast_control_screen_off_cd"
+                        android:nextFocusUp="@+id/btnToggleMic"
+                        android:nextFocusLeft="@+id/btnSwitchCamera"
+                        android:nextFocusDown="@+id/btnLightFrame"
+                        android:text="@string/broadcast_control_screen_off"
+                        app:icon="@drawable/ic_black_screen" />
+                </com.sza.streamsplayer.ui.common.widget.CommandFlowLayout>
+
+                <!-- S4281: low-light aids for a camera session. The row and the flashlight are shown by code: the
+                     flashlight only when the lens on air has a flash, the whole row never in a file or screen session. -->
+                <com.sza.streamsplayer.ui.common.widget.CommandFlowLayout
+                    android:id="@+id/rowLightControls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/margin_small"
+                    android:visibility="gone">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleTorch"
+                        style="@style/Widget.StreamsPlayer.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:contentDescription="@string/broadcast_control_torch_cd"
+                        android:nextFocusUp="@+id/btnSwitchCamera"
+                        android:nextFocusRight="@+id/btnLightFrame"
+                        android:nextFocusDown="@+id/btnSendToWatch"
+                        android:text="@string/broadcast_control_torch_off"
+                        app:icon="@drawable/ic_camera_flash_off" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLightFrame"
+                        style="@style/Widget.StreamsPlayer.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:contentDescription="@string/broadcast_control_light_frame_cd"
+                        android:nextFocusUp="@+id/btnScreenOff"
+                        android:nextFocusLeft="@+id/btnToggleTorch"
+                        android:nextFocusDown="@+id/btnSendToWatch"
+                        android:text="@string/broadcast_control_light_frame_off"
+                        app:icon="@drawable/ic_front_flashlight" />
+                </com.sza.streamsplayer.ui.common.widget.CommandFlowLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSendToWatch"
+                    style="@style/Widget.StreamsPlayer.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="@dimen/margin_small"
+                    android:visibility="gone"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:nextFocusUp="@+id/btnLightFrame"
+                    android:nextFocusDown="@+id/btnStopBroadcast"
+                    android:text="@string/stream_action_send_to_watch"
+                    app:icon="@drawable/ic_watch" />
+
+                <!-- S4116: cast this broadcast to other devices of the account; shown while an exchange server carries it. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCastToDevices"
+                    style="@style/Widget.StreamsPlayer.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="@dimen/margin_small"
+                    android:visibility="gone"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:nextFocusUp="@+id/btnLightFrame"
+                    android:nextFocusDown="@+id/btnStopBroadcast"
+                    android:text="@string/exchange_cast_send"
+                    app:icon="@drawable/ic_cast" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStopBroadcast"
@@ -298,6 +388,20 @@
             android:visibility="gone"
             android:layout_marginTop="@dimen/margin_small">
 
+            <com.sza.streamsplayer.ui.common.widget.CollapsibleSectionHeader
+                android:id="@+id/headerSharePanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margin_small"
+                app:csh_title="@string/broadcast_control_group_share" />
+
+            <LinearLayout
+                android:id="@+id/containerSharePanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
             <ImageView
                 android:id="@+id/ivShareQr"
                 android:layout_width="@dimen/broadcast_control_qr_size"
@@ -315,6 +419,30 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface"
                 android:textIsSelectable="true"
+                android:layout_marginBottom="@dimen/margin_small" />
+
+            <!-- Shown while the broadcast is announced (S0028): the password, or "none", goes to the person apart from the link. -->
+            <TextView
+                android:id="@+id/tvSharePassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:textIsSelectable="true"
+                android:visibility="gone"
+                android:layout_marginBottom="@dimen/margin_small" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShareChangePassword"
+                style="@style/Widget.StreamsPlayer.Button.Tonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min_height"
+                android:focusable="true"
+                android:clickable="true"
+                android:visibility="gone"
+                android:contentDescription="@string/broadcast_link_password_change_cd"
+                android:text="@string/broadcast_link_password_change"
                 android:layout_marginBottom="@dimen/margin_small" />
 
             <com.sza.streamsplayer.ui.common.widget.CommandFlowLayout
@@ -357,7 +485,24 @@
                     android:gravity="center"
                     app:icon="@drawable/ic_share"
                     android:nextFocusLeft="@id/btnExportFile"
+                    android:nextFocusRight="@+id/btnShareGuests"
                     android:text="@string/broadcast_share_send_link" />
+
+                <!-- S0159: shown only while the broadcast is announced through an exchange server and the account is not a guest (DEVICE-EXCHANGE item BD). -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShareGuests"
+                    style="@style/Widget.StreamsPlayer.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min_height"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:visibility="gone"
+                    android:gravity="center"
+                    app:icon="@drawable/ic_guest"
+                    android:nextFocusLeft="@id/btnShareSend"
+                    android:contentDescription="@string/broadcast_guests_title"
+                    android:text="@string/broadcast_guests_button" />
             </com.sza.streamsplayer.ui.common.widget.CommandFlowLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -372,6 +517,20 @@
                 android:nextFocusUp="@id/btnCopyUrl"
                 android:text="@string/broadcast_share_help"
                 app:icon="@drawable/ic_info" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBroadcastPortal"
+                style="@style/Widget.StreamsPlayer.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:minHeight="@dimen/touch_target_min_height"
+                android:focusable="true"
+                android:clickable="true"
+                android:nextFocusUp="@id/btnBroadcastHelp"
+                android:text="@string/broadcast_portal_help"
+                app:icon="@drawable/ic_live_broadcast" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

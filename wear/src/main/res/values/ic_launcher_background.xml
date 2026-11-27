@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The adaptive launcher icon's background layer: the plate colour of the vector master
+     assets/identity/master/mark.svg, written by tools/identity/build-identity.ps1 - never edit it by hand. -->
 <resources>
-    <color name="ic_launcher_background">#FF0B82EB</color>
+    <color name="ic_launcher_background">#FF092749</color>
 </resources>

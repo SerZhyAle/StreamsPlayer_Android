@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S1286: MaxHeightLinearLayout root so the whole card (title + search + list) is bounded by a
+     fraction of the window height set at runtime; the list below stays wrap_content and therefore
+     shrinks to content when short and scrolls inside the cap when long. -->
+<com.sza.streamsplayer.ui.common.widget.MaxHeightLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/padding_normal">
+
+    <!-- S0947: optional in-layout title for card-style hosts (migrated quick-launch pickers); the
+         standalone dialog uses the MaterialAlertDialog title instead and leaves this gone. -->
+    <TextView
+        android:id="@+id/tvOptionPickerTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/margin_small"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:visibility="gone" />
+
+    <!-- S0947: hidden by default; shown only when the option list overflows its viewport (measured at
+         runtime, orientation-correct). -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutOptionSearch"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/margin_small"
+        android:hint="@string/streams_picker_search_hint"
+        android:visibility="gone"
+        app:boxBackgroundMode="outline"
+        app:endIconMode="clear_text">
+
+        <com.sza.streamsplayer.ui.common.widget.SafeSelectionTextInputEditText
+            android:id="@+id/editOptionSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:imeOptions="actionSearch|flagNoExtractUi"
+            android:inputType="text"
+            android:singleLine="true" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- S2178: the list's top edge sat flush against the search field on the dialog's own surface, so a
+         half-scrolled row read as erased rather than as scrolled under the pinned field. Follows the
+         field's own visibility, which is decided at runtime by whether the list overflows. -->
+    <View
+        android:id="@+id/dividerOptionSearch"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/item_divider_height"
+        android:layout_marginBottom="@dimen/margin_small"
+        android:background="?attr/colorOutlineVariant"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/button_height"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="vertical" />
+
+    <TextView
+        android:id="@+id/tvOptionsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="@dimen/padding_normal"
+        android:text="@string/streams_picker_empty"
+        android:textColor="@color/text_color_secondary"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOptionEmptyAction"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/margin_small"
+        android:visibility="gone" />
+
+</com.sza.streamsplayer.ui.common.widget.MaxHeightLinearLayout>

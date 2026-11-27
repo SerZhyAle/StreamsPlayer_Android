@@ -23,6 +23,7 @@ private val MESSAGE_RES: Map<WearExchangeMessage, Int> = mapOf(
     WearExchangeMessage.CAPACITY to R.string.wear_exchange_reason_capacity,
     WearExchangeMessage.PORT_UNAVAILABLE to R.string.wear_exchange_reason_port_unavailable,
     WearExchangeMessage.UNAVAILABLE to R.string.wear_exchange_reason_unavailable,
+    WearExchangeMessage.ENDED to R.string.wear_exchange_reason_ended,
     WearExchangeMessage.RATE_LIMITED to R.string.wear_exchange_reason_rate_limited,
     WearExchangeMessage.PROTECTION_UNSUPPORTED to R.string.wear_exchange_reason_protection_unsupported,
     WearExchangeMessage.LIMIT_REACHED to R.string.wear_exchange_reason_limit_reached,

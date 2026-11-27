@@ -289,6 +289,32 @@ class ExchangeAccountEntryLifecycleTest {
     }
 
     @Test
+    fun `sign-out ends the announced broadcast before the revoke stream opens, with the server down too`() = runBlocking {
+        // LIVE-BROADCAST item T, DEVICE-EXCHANGE item DX: signing out is a deliberate end.
+        val order = mutableListOf<String>()
+        val publisher = io.mockk.mockk<com.sza.streamsplayer.data.exchange.publish.BroadcastExchangePublisher>()
+        io.mockk.coEvery { publisher.announceDeliberateEnd() } answers { order.add("broadcast-end"); false }
+        val unreachable = object : ExchangeConnector {
+            override fun connect(host: String, port: Int, trust: ExchangeTrust): ExchangeConnection {
+                order.add("revoke-stream")
+                throw IOException("Server is unreachable (Connection refused)")
+            }
+        }
+        val manager = ExchangeAccountManager(
+            entryStore, secretStore, unreachable, repository, broadcastPublisher = publisher,
+        )
+        val res = manager.createOrReplaceEntry(endpoint = "offline-server.net:44022", login = "user")
+        val entry = (res as ExchangeAccountManager.CreateEntryResult.Created).entry
+        secretStore.save(entry.toDeviceExchangeAccountEntry(), "offline-token")
+
+        val removeResult = manager.removeAccountEntry()
+
+        assertEquals(listOf("broadcast-end", "revoke-stream"), order)
+        assertTrue(removeResult is ExchangeAccountManager.RemoveEntryResult.ServerUnreachable)
+        assertFalse("The entry still goes when no broadcast-end could be written", entryStore.hasAccount())
+    }
+
+    @Test
     fun `undecryptable token moves entry to NeedsSignIn without silent deletion`() = runBlocking {
         val entry = ExchangeAccountEntry(
             endpoint = "test.server:44022",

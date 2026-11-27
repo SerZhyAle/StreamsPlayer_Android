@@ -5,10 +5,9 @@ import com.google.gson.annotations.SerializedName
 /**
  * S2531: what this watch sends when it asks the phone to cast something, and what comes back.
  *
- * Hand-kept in step with the phone module's copy at
- * `app_v2/src/main/java/com/sza/fastmediasorter/domain/model/WearCastPayload.kt`; the two modules share
- * no artifact, so the matching characters are the whole contract and the wire-vocabulary parity gate is
- * what keeps them matching.
+ * Hand-kept in step with FastMediaSorter's copy of the same vocabulary; the two products share no artifact,
+ * so the matching characters are the whole contract. The phone module declares the same cast message paths
+ * (`WearDataLayerPaths.CAST_*`), and `WearPayloadGoldenTest` parses fixtures of these shapes.
  */
 data class WearCastRequest(
     /** Correlates the answer with this request; this watch has at most one outstanding. */

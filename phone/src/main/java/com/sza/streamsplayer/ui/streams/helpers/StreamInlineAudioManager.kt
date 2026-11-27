@@ -22,11 +22,17 @@ import androidx.media3.extractor.metadata.icy.IcyInfo
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.core.playback.NowPlayingMetadata
 import com.sza.streamsplayer.core.playback.RadioStreamBufferConfig
-import com.sza.streamsplayer.core.playback.resilience.StreamAudioFailure
-import com.sza.streamsplayer.core.playback.resilience.StreamFailureClass
+import com.sza.streamsplayer.core.playback.StreamPlaybackFailureReader
+import com.sza.streamsplayer.domain.player.BroadcastPlaybackPairs
+import com.sza.streamsplayer.core.playback.resilience.StreamEndedOutcome
+import com.sza.streamsplayer.core.playback.resilience.StreamEndedRule
+import com.sza.streamsplayer.core.playback.resilience.StreamFailureReason
 import com.sza.streamsplayer.core.playback.resilience.StreamInlineRetryDecision
 import com.sza.streamsplayer.core.playback.resilience.StreamInlineRetryPolicy
+import com.sza.streamsplayer.core.playback.resilience.toReason
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
+import com.sza.streamsplayer.player.streaming.createRtspTcpMediaSource
+import com.sza.streamsplayer.player.streaming.isRtspAddress
 import com.sza.streamsplayer.ui.player.helpers.AudioServiceController
 import com.sza.streamsplayer.ui.player.helpers.StreamDataSourceFactoryProvider
 import com.sza.streamsplayer.ui.streams.StreamTitleFormatter
@@ -60,8 +66,24 @@ class StreamInlineAudioManager(
 
     private val retryPolicy = StreamInlineRetryPolicy()
     private var hasSuccessfulPlayback = false
+
+    // STREAM-BANK 06 sections 2.5 and 6.1, read per prepare: until audio flowed since this start or
+    // resume, the tolerance timer is the 15 s bound to the dialog, whatever the station did on earlier
+    // days. hasSuccessfulPlayback stays what the retry policy reads.
+    private var readySincePrepare = false
+
+    // STREAM-BANK 06 section 2.1: the listening session was counted at its first READY, so a resume after
+    // a pause records no second play. Cleared only by a new play.
+    private var playCounted = false
+    private var liveWhilePlaying = false
     private var noSignalVisible = false
     private var isResumablePaused = false
+
+    private fun updatePaused(value: Boolean) {
+        if (isResumablePaused == value) return
+        isResumablePaused = value
+        callbacks.onPausedChanged(value)
+    }
     private val toleranceRunnable = Runnable { handleToleranceTimeout() }
     private val retryRunnable = Runnable { retryLocalPlayback() }
 
@@ -85,7 +107,7 @@ class StreamInlineAudioManager(
             updatePlayPauseButton()
             callbacks.onPlaybackStateChanged(currentSource, isPlaying)
             if (isPlaying) {
-                isResumablePaused = false
+                updatePaused(false)
                 markPlaybackHealthy()
                 reportSuccessfulPlayback()
             }
@@ -93,7 +115,7 @@ class StreamInlineAudioManager(
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             updatePlayPauseButton()
-            isResumablePaused = !playWhenReady
+            updatePaused(!playWhenReady)
             if (!playWhenReady) {
                 clearRecoveryState()
                 callbacks.onPlaybackStateChanged(currentSource, false)
@@ -104,10 +126,12 @@ class StreamInlineAudioManager(
         override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
                 Player.STATE_READY -> {
+                    player?.let { liveWhilePlaying = it.isCurrentMediaItemLive || it.duration == C.TIME_UNSET }
                     markPlaybackHealthy()
                     reportSuccessfulPlayback()
                 }
-                Player.STATE_BUFFERING -> if (hasSuccessfulPlayback) scheduleToleranceTimeout()
+                Player.STATE_BUFFERING -> if (readySincePrepare) scheduleToleranceTimeout()
+                Player.STATE_ENDED -> handleEndedStream()
             }
             updatePlayPauseButton()
         }
@@ -116,7 +140,9 @@ class StreamInlineAudioManager(
             if (usingService && mediaItem == null) {
                 val failed = currentSource
                 fullStop()
-                failed?.let(callbacks.onError)
+                // A service end with no forwarded verdict (auto-stop, a password path) carries no
+                // class; the host shows the generic wording.
+                failed?.let { callbacks.onError(it, null) }
             }
         }
 
@@ -142,8 +168,18 @@ class StreamInlineAudioManager(
         override fun onPlayerError(error: PlaybackException) {
             val failed = currentSource
             Timber.w(error, "StreamInlineAudioManager: inline audio error - %s", failed?.url)
+            // The background service asks for the password of a stream it owns itself (AudioPlaybackService).
+            if (!usingService && BroadcastPlaybackPairs.isPasswordRefusal(error)) {
+                Timber.d("S0093: inline row refused by a protected broadcast - asking the host for the password")
+                stop()
+                failed?.let(callbacks.onPasswordRequired)
+                return
+            }
+            // On the service path this is the controller's copy, with no status to read: the policy then
+            // answers OwnedByService and the service forwards its own verdict (onServiceStreamFailure).
+            val failure = StreamPlaybackFailureReader.read(error)
             val decision = retryPolicy.onFailure(
-                failure = error.toStreamFailure(),
+                failure = failure,
                 hasEverPlayed = hasSuccessfulPlayback,
                 usingService = usingService,
                 nowMs = SystemClock.elapsedRealtime(),
@@ -153,13 +189,14 @@ class StreamInlineAudioManager(
                 StreamInlineRetryDecision.OwnedByService -> Unit
                 StreamInlineRetryDecision.GiveUp -> {
                     fullStop()
-                    failed?.let(callbacks.onError)
+                    failed?.let { callbacks.onError(it, failure.toReason()) }
                 }
             }
         }
     }
 
     init {
+        audioController.onStreamFailure = ::onServiceStreamFailure
         views.playStopButton.setOnClickListener { togglePlayPause() }
         views.closeButton?.setOnClickListener { fullStop() }
         lifecycleOwner.lifecycleScope.launch {
@@ -172,14 +209,22 @@ class StreamInlineAudioManager(
     }
 
     val playingId: String? get() = currentSource?.id
+    val playingUrl: String? get() = currentSource?.url
+    val playingEngine: Player? get() = player
     val isPlaying: Boolean get() = player?.isPlaying == true
 
-    fun play(source: StreamSourceEntity, useBackgroundService: Boolean = true) {
+    fun play(source: StreamSourceEntity, useBackgroundService: Boolean = true) =
+        startPlayback(source, useBackgroundService, isResume = false)
+
+    private fun startPlayback(source: StreamSourceEntity, useBackgroundService: Boolean, isResume: Boolean) {
         stopPlaybackInternal(keepResumable = false)
         currentSource = source
-        isResumablePaused = false
+        updatePaused(false)
         successReported = false
+        if (!isResume) playCounted = false
+        liveWhilePlaying = false
         hasSuccessfulPlayback = source.lastPlayedAt != null
+        readySincePrepare = false
         retryPolicy.onStreamStarted(SystemClock.elapsedRealtime())
         noSignalVisible = false
         scheduleToleranceTimeout()
@@ -219,7 +264,9 @@ class StreamInlineAudioManager(
                 .setAudioAttributes(audioAttributes, true)
                 .setHandleAudioBecomingNoisy(true)
                 .build()
-            local.setMediaItem(MediaItem.fromUri(source.url))
+            val localItem = MediaItem.fromUri(source.url)
+            // STREAM-BANK 06 section 9: an rtsp:// row plays over RTP/TCP, as the video player and the service do.
+            if (isRtspAddress(source.url)) local.setMediaSource(createRtspTcpMediaSource(localItem)) else local.setMediaItem(localItem)
             local.addListener(playerListener)
             local.addAnalyticsListener(underrunListener)
             local.prepare()
@@ -239,7 +286,7 @@ class StreamInlineAudioManager(
         val source = currentSource
         if (p != null && p.playWhenReady) {
             // Pause / stop playback but keep bar visible as resumable
-            isResumablePaused = true
+            updatePaused(true)
             clearRecoveryState()
             p.playWhenReady = false
             p.stop()
@@ -247,9 +294,36 @@ class StreamInlineAudioManager(
             updatePlayPauseButton()
             renderTitle()
         } else if (source != null) {
-            // Resume at live edge
-            play(source, usingService)
+            // Resume at the live edge; STREAM-BANK 06 section 2.1: a resume is not a new play.
+            val keptServiceItem = p?.takeIf { usingService && keptItemUrl(it) == source.url }
+            if (keptServiceItem != null) {
+                resumeKeptServiceItem(keptServiceItem)
+            } else {
+                startPlayback(source, usingService, isResume = true)
+            }
         }
+    }
+
+    /**
+     * The paused service item is still queued, so it is prepared again in place: the session player
+     * (`RadioSessionPlayer.play`) seeks to its default position, the live edge, and the service, which
+     * counts a play once per item, sees no new item and counts nothing again.
+     */
+    private fun resumeKeptServiceItem(servicePlayer: Player) {
+        updatePaused(false)
+        successReported = false
+        readySincePrepare = false
+        noSignalVisible = false
+        retryPolicy.onStreamStarted(SystemClock.elapsedRealtime())
+        scheduleToleranceTimeout()
+        servicePlayer.play()
+        renderTitle()
+        updatePlayPauseButton()
+    }
+
+    private fun keptItemUrl(servicePlayer: Player): String? {
+        val item = servicePlayer.currentMediaItem ?: return null
+        return item.requestMetadata.mediaUri?.toString() ?: item.localConfiguration?.uri?.toString()
     }
 
     /** Full stop: cleans up player and hides the bottom bar. */
@@ -287,7 +361,7 @@ class StreamInlineAudioManager(
     }
 
     private fun onPlayerAttached(attachedPlayer: Player) {
-        isResumablePaused = !attachedPlayer.playWhenReady
+        updatePaused(!attachedPlayer.playWhenReady)
         playerListener.onMediaMetadataChanged(attachedPlayer.mediaMetadata)
         callbacks.onPlaybackStateChanged(currentSource, attachedPlayer.isPlaying)
         if (attachedPlayer.isPlaying) {
@@ -318,6 +392,7 @@ class StreamInlineAudioManager(
         if (!keepResumable) {
             usingService = false
             currentSource = null
+            updatePaused(false)
             nowPlaying.value = null
             callbacks.onPlayingChanged(null)
         }
@@ -345,6 +420,7 @@ class StreamInlineAudioManager(
     }
 
     private fun markPlaybackHealthy() {
+        readySincePrepare = true
         recoveryHandler.removeCallbacks(toleranceRunnable)
         retryPolicy.onPlaybackHealthy()
         if (noSignalVisible) {
@@ -360,12 +436,14 @@ class StreamInlineAudioManager(
         renderTitle()
         // The service records its own play start, including when no screen is attached.
         // Reporting it again here double-counts starts and counts Activity recreation as a play.
+        if (playCounted) return
+        playCounted = true
         if (!usingService) currentSource?.let(callbacks.onSuccess)
     }
 
     private fun scheduleToleranceTimeout() {
         recoveryHandler.removeCallbacks(toleranceRunnable)
-        val delay = if (hasSuccessfulPlayback) {
+        val delay = if (readySincePrepare) {
             RadioStreamBufferConfig.PASSIVE_STATUS_TIMEOUT_MS
         } else {
             RadioStreamBufferConfig.DIALOG_TIMEOUT_MS
@@ -379,17 +457,26 @@ class StreamInlineAudioManager(
             markPlaybackHealthy()
             return
         }
-        if (hasSuccessfulPlayback) {
+        if (readySincePrepare) {
             noSignalVisible = true
             renderTitle()
         } else {
             fullStop()
-            callbacks.onError(source)
+            callbacks.onError(source, StreamFailureReason.UNREACHABLE)
         }
     }
 
-    private fun PlaybackException.toStreamFailure(): StreamAudioFailure =
-        StreamAudioFailure(StreamFailureClass.classify(errorCode, httpStatus = null), errorCode)
+    /**
+     * STREAM-BANK 2.10 section 2.5 (S0146): the service ended this station in failure and says why, so
+     * the surfacing opens now rather than at the tolerance timer. A url other than the current
+     * station's is another item the service is playing.
+     */
+    private fun onServiceStreamFailure(reason: StreamFailureReason?, url: String) {
+        val failed = currentSource?.takeIf { usingService && it.url == url } ?: return
+        Timber.i("StreamInlineAudioManager: service ended the stream - %s (%s)", url, reason)
+        fullStop()
+        callbacks.onError(failed, reason)
+    }
 
     private fun scheduleLocalRetry(delayMs: Long) {
         recoveryHandler.removeCallbacks(retryRunnable)
@@ -400,8 +487,50 @@ class StreamInlineAudioManager(
         val local = localPlayer ?: return
         val mayReconnect = retryPolicy.mayReconnect(hasSuccessfulPlayback, SystemClock.elapsedRealtime())
         if (currentSource == null || !mayReconnect) return
+        if (local.playbackState == Player.STATE_ENDED) {
+            // Document 06 section 2.4: a bare prepare() from the ended state is a no-op.
+            local.stop()
+            local.seekToDefaultPosition()
+        }
         local.prepare()
         local.playWhenReady = true
+    }
+
+    /**
+     * Document 06 section 2.4 (S0087): a live stream its server closed cleanly reaches the ended state
+     * with no error, so the ladder is fed a lost connection. A stream the service plays is its ladder's.
+     */
+    private fun handleEndedStream() {
+        val source = currentSource ?: return
+        val decision = StreamEndedRule.decide(
+            isBroadcast = source.sourceDeviceId != null || source.exchangeBroadcastId != null,
+            hasPlayed = successReported,
+            wasLiveOrDurationUnknown = liveWhilePlaying,
+        )
+        if (decision != StreamEndedOutcome.RECONNECT) {
+            // S4750: a finished finite track leaves nothing to pause or resume, so it clears the mini control
+            // and active row like Stop. A source that never played keeps its tolerance timer for the failure dialog.
+            Timber.d("S4750: finite track ended played=%b service=%b", successReported, usingService)
+            if (successReported) stop()
+            return
+        }
+        val retry = retryPolicy.onFailure(
+            failure = StreamEndedRule.CONNECTION_LOST,
+            hasEverPlayed = hasSuccessfulPlayback,
+            usingService = usingService,
+            nowMs = SystemClock.elapsedRealtime(),
+        )
+        when (retry) {
+            is StreamInlineRetryDecision.RetryAfter -> {
+                Timber.w("StreamInlineAudioManager: live stream closed by its server - reconnecting in %d ms", retry.delayMs)
+                scheduleLocalRetry(retry.delayMs)
+            }
+            StreamInlineRetryDecision.OwnedByService -> Unit
+            StreamInlineRetryDecision.GiveUp -> {
+                fullStop()
+                callbacks.onError(source, StreamFailureReason.UNREACHABLE)
+            }
+        }
     }
 
     private fun clearRecoveryState() {

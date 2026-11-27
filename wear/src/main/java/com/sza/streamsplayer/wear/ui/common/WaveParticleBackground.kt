@@ -38,14 +38,16 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-// WAVE-PARTICLES section 3: the animation is a cross-product contract shared with the phone
-// (`app_v2/.../ui/player/helpers/AudioWaveParticleView.kt`) and the website. Every constant under a
-// "section 3.x" label is the contract's; a value that differs is an exception row in the catalog
-// registry, never a local edit. A constant marked CHOSEN HERE is this renderer's own and the contract
-// does not define it. WaveParticlesContractConstantsTest (app_v2 unit tests) pairs each contract
-// constant with the reference implementation and fails on a drift. The watch runs the reduced profile
-// (rule 13): fewer lines and particles and one fixed stroke width, the same clock, opacities, wash and
-// ramp.
+// WAVE-PARTICLES section 3: the animation is a cross-product contract shared with the phone renderer
+// and the website. Every constant under a "section 3.x" label is the contract's; a value that differs
+// is an exception row in the catalog registry, never a local edit. A constant marked CHOSEN HERE is
+// this renderer's own and the contract does not define it. The contract constants were read by hand
+// against the contract at version 0.16, and phone's WaveParticlesContractConstantsTest (package
+// ui.player.helpers) pairs them with the reference implementation vendored under
+// phone/src/test/resources/wave-particles: it reads this file as text, so a drifted or renamed constant
+// fails that test. Of the CHOSEN HERE constants only the stroke is checked, against the range section 3.2
+// allows. The watch runs the reduced profile (rule 13): fewer lines and particles and one fixed stroke
+// width, the same clock, opacities, wash and ramp.
 
 // WAVE-PARTICLES section 3.1.
 private const val TIME_INCREMENT = 0.002f

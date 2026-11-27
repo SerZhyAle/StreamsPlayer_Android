@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="streams_list_side_padding">16dp</dimen>
+    <dimen name="streams_mini_control_min_height">48dp</dimen>
+    <dimen name="item_row_padding_vertical">6dp</dimen>
+</resources>

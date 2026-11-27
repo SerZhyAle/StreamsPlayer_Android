@@ -2,6 +2,8 @@ package com.sza.streamsplayer.wear.ui.pictures
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -20,14 +22,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Text
 import com.sza.streamsplayer.wear.R
 import com.sza.streamsplayer.wear.domain.delivery.DeliverableSet
 import com.sza.streamsplayer.wear.ui.common.StandardWearAlertDialog
 import com.sza.streamsplayer.wear.ui.common.StandardWearChip
+import com.sza.streamsplayer.wear.ui.common.WEAR_LIST_NO_ANCHOR
 import com.sza.streamsplayer.wear.ui.common.WearListColumn
 import com.sza.streamsplayer.wear.ui.common.WearScreenScaffold
 import com.sza.streamsplayer.wear.ui.common.rememberWearListState
+import com.sza.streamsplayer.wear.ui.common.wearBoundedViewportInset
+import com.sza.streamsplayer.wear.ui.common.wearClockClearedContentPadding
 
 private val STATUS_HORIZONTAL_PADDING = 8.dp
 
@@ -43,9 +49,27 @@ fun WearChannelPicturesScreen(viewModel: WearChannelPicturesViewModel = hiltView
     var confirming by remember { mutableStateOf<DeliverableSet?>(null) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.reload() }
 
-    WearScreenScaffold {
-        WearListColumn(state = rememberWearListState()) {
-            item { Text(stringResource(R.string.sp_channel_pictures), textAlign = TextAlign.Center) }
+    val listState = rememberWearListState(initialCenterItemIndex = WEAR_LIST_NO_ANCHOR)
+    WearScreenScaffold(
+        contentPadding = PaddingValues(0.dp),
+        scrollState = listState,
+        positionIndicator = { PositionIndicator(listState) }
+    ) {
+        WearListColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = wearBoundedViewportInset()),
+            state = listState,
+            contentPadding = wearClockClearedContentPadding(),
+            centered = false
+        ) {
+            item {
+                Text(
+                    text = stringResource(R.string.sp_channel_pictures),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             // The scope of the list is not composable: every string is read inside its own item.
             for (set in WEAR_PICTURE_SETS) {
                 val row = state.rowOf(set)

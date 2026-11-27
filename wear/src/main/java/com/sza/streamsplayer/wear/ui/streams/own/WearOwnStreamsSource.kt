@@ -2,12 +2,14 @@ package com.sza.streamsplayer.wear.ui.streams.own
 
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.exchange.ExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountState
 import com.sza.streamsplayer.data.exchange.directory.AccountBroadcastDirectory
 import com.sza.streamsplayer.wear.data.exchange.WearBroadcastDescriptorStore
 import com.sza.streamsplayer.wear.data.exchange.WearExchangeEntryStore
 import com.sza.streamsplayer.wear.data.exchange.WearExchangePresence
+import com.sza.streamsplayer.wear.domain.model.WearBroadcastPass
 import com.sza.streamsplayer.wear.domain.model.WearStreamChannel
 import com.sza.streamsplayer.wear.domain.model.WearStreamPlaybackTarget
 import com.sza.streamsplayer.wear.domain.model.WearTileKind
@@ -60,7 +62,10 @@ class WearOwnStreamsSource @Inject constructor(
         val dto = parser.parse(descriptorJson)
         if (dto == null || WearOwnStreamsProjector.limitOf(dto.mode, dto) != null) return KeepResult.Unsupported
         return try {
-            if (!descriptors.save(dto.url, dto)) return KeepResult.Failed
+            val pass = dto.credentials
+                ?.takeIf { it.user.isNotBlank() && it.password.isNotEmpty() }
+                ?.let { WearBroadcastPass(user = it.user, password = it.password) }
+            if (!descriptors.save(dto.url, dto, pass = pass, origin = BroadcastDescriptorOrigin.KEPT)) return KeepResult.Failed
             val all = repository.getAllChannels()
             val previous = row.saved?.let { saved -> all.firstOrNull { it.id == saved.id } }
                 ?: all.firstOrNull { it.url == dto.url.trim() && it.origin == WearStreamChannel.ORIGIN_PHONE }
@@ -102,7 +107,11 @@ class WearOwnStreamsSource @Inject constructor(
      */
     @Suppress("TooGenericExceptionCaught")
     suspend fun playUnsaved(dto: BroadcastDescriptorDto, title: String): WearStreamPlaybackTarget? = try {
-        if (descriptors.save(dto.url, dto)) playEphemeral(dto.url.trim(), title, isVideo = false) else null
+        val pass = dto.credentials
+            ?.takeIf { it.user.isNotBlank() && it.password.isNotEmpty() }
+            ?.let { WearBroadcastPass(user = it.user, password = it.password) }
+        val saved = descriptors.save(dto.url, dto, pass = pass, origin = BroadcastDescriptorOrigin.DIRECTORY)
+        if (saved) playEphemeral(dto.url.trim(), title, isVideo = false) else null
     } catch (e: Exception) {
         e.rethrowIfCancellation()
         Timber.w(e, "Failed to open a live broadcast")

@@ -53,6 +53,8 @@ class RecordStreamPlayOutcomeUseCase @Inject constructor(
     companion object {
         const val OUTCOME_OK = "OK"
         const val OUTCOME_FAIL = "FAIL"
+        // S4444: the broadcast was ended deliberately by its producer.
+        const val OUTCOME_ENDED = "ENDED"
         // S0700: an inconclusive probe; the row/tile bullet renders it as the amber "not yet confirmed" state.
         const val OUTCOME_UNKNOWN = "UNKNOWN"
 
@@ -62,6 +64,15 @@ class RecordStreamPlayOutcomeUseCase @Inject constructor(
          * two copies are what let the terminal dialog drift away from the probe path.
          */
         fun isChannelAttributableFailure(hasNetwork: Boolean): Boolean = hasNetwork
+
+        /**
+         * STREAM-BANK 2.8 (document 05 section 16): whether a probe or grid-capture result may be written to the
+         * status bullet. A reachable result is always conclusive; a failure is only when a transport is still up,
+         * so the device's own outage never replaces a stored OK.
+         */
+        fun isProbeResultWritable(reachable: Boolean, hasNetwork: Boolean): Boolean =
+            reachable || isChannelAttributableFailure(hasNetwork)
+
         // Mirrors StreamMediaKindClassifier's stored kind; AUDIO -> ViewKind.AUDIO, RTSP/VIDEO -> VIDEO.
         private const val MEDIA_KIND_AUDIO = "AUDIO"
     }

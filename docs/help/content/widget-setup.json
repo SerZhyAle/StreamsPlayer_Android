@@ -2,9 +2,9 @@
   "help": "widget-setup",
   "surface": "StreamLaunchWidgetConfigActivity",
   "elements": [
-    { "id": "close", "descKeys": ["action_close"], "labelKey": "action_close" },
-    { "id": "help", "descKeys": ["help"], "labelKey": "help" },
-    { "id": "search", "viewId": "etSearch", "labelKey": "search_channels" },
+    { "id": "close", "descKeys": ["action_close"], "labelKey": "action_close", "glyph": "nav.close" },
+    { "id": "help", "descKeys": ["help"], "labelKey": "help", "glyph": "app.help" },
+    { "id": "search", "viewId": "etSearch", "labelKey": "search_channels", "glyph": "action.search" },
     { "id": "channels", "viewId": "rvChannels" }
   ],
   "related": [

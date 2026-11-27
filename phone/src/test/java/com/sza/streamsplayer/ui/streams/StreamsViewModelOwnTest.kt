@@ -3,6 +3,7 @@ package com.sza.streamsplayer.ui.streams
 import androidx.lifecycle.ViewModelStore
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorStore
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.exchange.DeviceExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountState
@@ -327,7 +328,7 @@ class StreamsViewModelOwnTest {
         viewModel.onLiveSelected(row)
         scheduler.runCurrent()
         assertEquals(StreamsEvent.PlayLive("http://p/1", "b1"), nextEvent())
-        verify { descriptors.saveDescriptor("http://p/1", null, any()) }
+        verify { descriptors.saveDescriptor("http://p/1", null, any(), BroadcastDescriptorOrigin.DIRECTORY) }
         coVerify(exactly = 0) { importer.invoke(any(), any(), any(), any()) }
     }
 
@@ -343,7 +344,7 @@ class StreamsViewModelOwnTest {
         viewModel.onLiveSelected(rendered)
         scheduler.runCurrent()
         assertEquals(StreamsEvent.Message(R.string.own_live_ended), nextEvent())
-        verify(exactly = 0) { descriptors.saveDescriptor(any(), any(), any()) }
+        verify(exactly = 0) { descriptors.saveDescriptor(any(), any(), any(), any()) }
     }
 
     @Test
@@ -371,7 +372,7 @@ class StreamsViewModelOwnTest {
         viewModel.onLiveSelected(row)
         waitForRevalidation()
         assertEquals(StreamsEvent.Message(R.string.own_live_unconfirmed), nextEvent())
-        verify(exactly = 0) { descriptors.saveDescriptor(any(), any(), any()) }
+        verify(exactly = 0) { descriptors.saveDescriptor(any(), any(), any(), any()) }
     }
 
     @Test

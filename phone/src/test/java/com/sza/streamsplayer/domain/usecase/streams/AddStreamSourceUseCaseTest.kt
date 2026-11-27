@@ -62,6 +62,12 @@ class AddStreamSourceUseCaseTest {
     }
 
     @Test
+    fun blankCategory_isStoredAsNull() = runTest {
+        useCase("https://host/live", "Video", category = "   ")
+        assertNull(dao.getByUrl("https://host/live")!!.category)
+    }
+
+    @Test
     fun newUrl_isAdded_andReportsSuccess() = runTest {
         val result = useCase("http://host/a.mp3", null)
         assertEquals(AddStreamSourceUseCase.AddResult.Success, result)

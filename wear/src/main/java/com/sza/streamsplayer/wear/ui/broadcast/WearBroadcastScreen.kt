@@ -59,13 +59,19 @@ import com.sza.streamsplayer.wear.ui.common.WearDimOverlay
 import com.sza.streamsplayer.wear.ui.common.WearListColumn
 import com.sza.streamsplayer.wear.ui.common.WearScreenScaffold
 import com.sza.streamsplayer.wear.ui.common.rememberWearListState
+import com.sza.streamsplayer.wear.ui.common.wearBoundedViewportInset
+import com.sza.streamsplayer.wear.ui.common.wearClockClearedContentPadding
+import com.sza.streamsplayer.wear.ui.common.wearIsCompactScreen
 import com.sza.streamsplayer.wear.ui.common.wearScreenOffIcon
 import com.sza.streamsplayer.wear.ui.theme.WearAppTheme
 
 private val SECTION_GAP = 6.dp
+private val COMPACT_SECTION_GAP = 4.dp
 private val STATUS_ICON_SIZE = 32.dp
+private val COMPACT_STATUS_ICON_SIZE = 20.dp
 private val ACTION_ICON_SIZE = 24.dp
 private val STATUS_LABEL_TOP_PADDING = 4.dp
+private val COMPACT_STATUS_LABEL_TOP_PADDING = 2.dp
 private val TEXT_HORIZONTAL_PADDING = 8.dp
 
 /**
@@ -106,6 +112,7 @@ fun WearBroadcastScreen(
         .status
         .isGranted
 
+    val compact = wearIsCompactScreen()
     WearScreenScaffold(
         contentPadding = PaddingValues(0.dp),
         scrollState = listState,
@@ -117,15 +124,15 @@ fun WearBroadcastScreen(
         showTimeText = !dimmed
     ) {
         WearListColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = wearBoundedViewportInset()),
             state = listState,
-            verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
-            centered = true
+            contentPadding = wearClockClearedContentPadding(ringHorizontal = true),
+            verticalArrangement = Arrangement.spacedBy(if (compact) COMPACT_SECTION_GAP else SECTION_GAP),
+            centered = false
         ) {
-            item { BroadcastStatus(state = state) }
-            if (!microphoneGranted) {
-                item { BlockerText(textRes = R.string.wear_voice_note_permission_required) }
-            }
+            item { BroadcastStatus(state = state, compact = compact) }
             item {
                 BroadcastActions(
                     state = state,
@@ -136,6 +143,9 @@ fun WearBroadcastScreen(
                     onShowQr = onShowQr,
                     onDimScreen = { dimmed = true }
                 )
+            }
+            if (!microphoneGranted) {
+                item { BlockerText(textRes = R.string.wear_voice_note_permission_required) }
             }
             val connected = account?.state == com.sza.streamsplayer.data.exchange.ExchangeAccountState.Connected
             // DEVICE-EXCHANGE item DU: a producing entry gets the short state line; otherwise the broadcast stays on this network.
@@ -209,7 +219,7 @@ fun WearBroadcastScreen(
 }
 
 @Composable
-private fun BroadcastStatus(state: WearBroadcastSessionState) {
+private fun BroadcastStatus(state: WearBroadcastSessionState, compact: Boolean) {
     val live = state is WearBroadcastSessionState.Live
     // Resolved outside the semantics lambda, which is not a composable scope and cannot read a
     // resource; the description is only applied while the microphone is actually open.
@@ -230,16 +240,16 @@ private fun BroadcastStatus(state: WearBroadcastSessionState) {
             // glyph as well would make TalkBack read the state twice.
             contentDescription = null,
             tint = if (live) WearAppTheme.colors.recording else LocalContentColor.current,
-            modifier = Modifier.size(STATUS_ICON_SIZE)
+            modifier = Modifier.size(if (compact) COMPACT_STATUS_ICON_SIZE else STATUS_ICON_SIZE)
         )
         Text(
             text = stringResource(statusLabelOf(state)),
-            style = MaterialTheme.typography.title3,
+            style = if (compact) MaterialTheme.typography.caption1 else MaterialTheme.typography.title3,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    top = STATUS_LABEL_TOP_PADDING,
+                    top = if (compact) COMPACT_STATUS_LABEL_TOP_PADDING else STATUS_LABEL_TOP_PADDING,
                     start = TEXT_HORIZONTAL_PADDING,
                     end = TEXT_HORIZONTAL_PADDING
                 )

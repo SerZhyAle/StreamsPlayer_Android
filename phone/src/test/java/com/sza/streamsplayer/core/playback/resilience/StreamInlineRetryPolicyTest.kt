@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.core.playback.resilience
 
+import com.sza.streamsplayer.core.playback.RadioStreamBufferConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,6 +22,10 @@ class StreamInlineRetryPolicyTest {
         assertEquals(CONNECT_WINDOW_MS, StreamInlineRetryPolicy.CONNECT_WINDOW_MS)
         assertEquals(BASE_RETRY_DELAY_MS, StreamInlineRetryPolicy.BASE_RETRY_DELAY_MS)
         assertEquals(MAX_RETRY_DELAY_MS, StreamInlineRetryPolicy.MAX_RETRY_DELAY_MS)
+        // Both audio sites read these off RadioStreamBufferConfig, literally the same constants.
+        assertEquals(RadioStreamBufferConfig.DIALOG_TIMEOUT_MS, CONNECT_WINDOW_MS)
+        assertEquals(RadioStreamBufferConfig.BASE_RETRY_DELAY_MS, BASE_RETRY_DELAY_MS)
+        assertEquals(RadioStreamBufferConfig.MAX_RETRY_DELAY_MS, MAX_RETRY_DELAY_MS)
     }
 
     /** The delay is read off the counter before the counter is raised, as at the service site. */
@@ -118,6 +123,22 @@ class StreamInlineRetryPolicyTest {
         )
     }
 
+    /** STREAM-BANK 2.10 section 2.5: an observed 4xx other than 429 gives up at once, on either backend. */
+    @Test
+    fun `an observed client-error status gives up at once`() {
+        val policy = startedPolicy()
+
+        assertEquals(
+            GIVE_UP,
+            policy.onFailure(
+                badHttpStatus(httpStatus = HTTP_FORBIDDEN),
+                hasEverPlayed = true,
+                usingService = false,
+                nowMs = youngConnectionMs(),
+            ),
+        )
+    }
+
     @Test
     fun `audible playback refills the delay ladder`() {
         val policy = startedPolicy()
@@ -165,7 +186,7 @@ class StreamInlineRetryPolicyTest {
         failureOf(StreamFailureClass.ERROR_CODE_IO_BAD_HTTP_STATUS, httpStatus)
 
     private fun failureOf(errorCode: Int, httpStatus: Int? = null): StreamAudioFailure =
-        StreamAudioFailure(StreamFailureClass.classify(errorCode, httpStatus), errorCode)
+        StreamAudioFailure(StreamFailureClass.classify(errorCode, httpStatus), errorCode, httpStatus)
 
     private fun retryAfter(delayMs: Long): StreamInlineRetryDecision =
         StreamInlineRetryDecision.RetryAfter(delayMs)
@@ -197,5 +218,6 @@ class StreamInlineRetryPolicyTest {
 
         /** Far past any budget the other two ladders own - this one has none to exhaust. */
         const val UNBOUNDED_PROBE_ATTEMPTS = 100
+        const val HTTP_FORBIDDEN = 403
     }
 }

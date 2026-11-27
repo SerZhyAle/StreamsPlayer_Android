@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "product": "StreamsPlayer",
+  "family": null,
+  "master": {
+    "svg": "assets/identity/master/mark.svg",
+    "mono": "assets/identity/master/mark-mono.svg",
+    "background": "#092749",
+    "sha256": "7b7da00654fb1259694f900fc42a853b56ca02c36dbf64be6ca0f24b07959172"
+  },
+  "generator": "pwsh -NoProfile -File tools/identity/build-identity.ps1",
+  "renditions": [
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 108,
+      "height": 108,
+      "sha256": "6a378776fa4c66794cbc92c5257f91e5ac4c681e68195bc0555521570bfab667"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 162,
+      "height": 162,
+      "sha256": "b142f9181d50c4440fef5634d48191d590951e64dedf014c2346b2ded1e9b900"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 216,
+      "height": 216,
+      "sha256": "a6960962c9dc959c0451dc25bedcfd29458e5e5167b9da053f2447d7a82a0a26"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 324,
+      "height": 324,
+      "sha256": "50263250b484c9af8694161a0674ad8ef4e0c3bc8767d528675bcc6357652dc8"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 432,
+      "height": 432,
+      "sha256": "9a27d9c6ab0c720d115978e9d55acbd679a1d7df4c7e9b70659bab7c462f3e48"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 108,
+      "height": 108,
+      "sha256": "6a378776fa4c66794cbc92c5257f91e5ac4c681e68195bc0555521570bfab667"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 162,
+      "height": 162,
+      "sha256": "b142f9181d50c4440fef5634d48191d590951e64dedf014c2346b2ded1e9b900"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 216,
+      "height": 216,
+      "sha256": "a6960962c9dc959c0451dc25bedcfd29458e5e5167b9da053f2447d7a82a0a26"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 324,
+      "height": 324,
+      "sha256": "50263250b484c9af8694161a0674ad8ef4e0c3bc8767d528675bcc6357652dc8"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "width": 432,
+      "height": 432,
+      "sha256": "9a27d9c6ab0c720d115978e9d55acbd679a1d7df4c7e9b70659bab7c462f3e48"
+    },
+    {
+      "surface": "other.watchface-emblem",
+      "path": "watchface/src/main/res/drawable/brand_emblem.png",
+      "format": "png",
+      "width": 128,
+      "height": 128,
+      "sha256": "6a990f87dedc7a5109c6cf8a363ad9e3209c3b5bb95af52698fac391588630f9",
+      "source": "tools/store/derive-launcher-icons.ps1 from assets/identity/master/mark.svg (the vector master)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-preview",
+      "path": "watchface/src/main/res/drawable/preview.png",
+      "format": "png",
+      "width": 480,
+      "height": 480,
+      "sha256": "3632b42eb02102fa3a6e97a3a70bb4ca04319fbc3fba5110fcf9a904890163f5",
+      "source": "tools/store/derive-watchface-icons.ps1 from docs/play/face-capture-480.png (one capture of the real face on the Wear OS emulator, S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-launcher",
+      "path": "watchface/src/main/res/mipmap-mdpi/ic_watch_face_launcher.png",
+      "format": "png",
+      "width": 48,
+      "height": 48,
+      "sha256": "4fae9044bf8c13dacf88287d2b6c87f6103abc5d39efceef09b35b94812fa2f3",
+      "source": "tools/store/derive-watchface-icons.ps1 from docs/play/face-capture-480.png (one capture of the real face on the Wear OS emulator, S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-launcher",
+      "path": "watchface/src/main/res/mipmap-hdpi/ic_watch_face_launcher.png",
+      "format": "png",
+      "width": 72,
+      "height": 72,
+      "sha256": "6d9a16628a4ea202eca739669461c1912e3132f6902f9db6434bfd460b1b0f16",
+      "source": "tools/store/derive-watchface-icons.ps1 from docs/play/face-capture-480.png (one capture of the real face on the Wear OS emulator, S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-launcher",
+      "path": "watchface/src/main/res/mipmap-xhdpi/ic_watch_face_launcher.png",
+      "format": "png",
+      "width": 96,
+      "height": 96,
+      "sha256": "9bc1ce2ceb4795cf7fbeb35804eaa67ea790e2f4918e57939c1f5345c128181d",
+      "source": "tools/store/derive-watchface-icons.ps1 from docs/play/face-capture-480.png (one capture of the real face on the Wear OS emulator, S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-launcher",
+      "path": "watchface/src/main/res/mipmap-xxhdpi/ic_watch_face_launcher.png",
+      "format": "png",
+      "width": 144,
+      "height": 144,
+      "sha256": "24e40925c0aafc0c89406140d4c24abd9ad587e64bc6e18d0babc9579ce5fab5",
+      "source": "tools/store/derive-watchface-icons.ps1 from docs/play/face-capture-480.png (one capture of the real face on the Wear OS emulator, S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-launcher",
+      "path": "watchface/src/main/res/mipmap-xxxhdpi/ic_watch_face_launcher.png",
+      "format": "png",
+      "width": 192,
+      "height": 192,
+      "sha256": "c797548653a22b5401f0c537ac9bc2d8ca20ef39ad7c17de8027aa8a49e8f2a1",
+      "source": "tools/store/derive-watchface-icons.ps1 from docs/play/face-capture-480.png (one capture of the real face on the Wear OS emulator, S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "play.icon",
+      "path": "docs/play/icon-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "sha256": "462e52bfb509ddf4d24d321c55c14251ebffb76567e178521b56c52b2c5657cb"
+    },
+    {
+      "surface": "play.feature-graphic",
+      "path": "docs/play/feature-graphic-1024x500.png",
+      "format": "png",
+      "width": 1024,
+      "height": 500,
+      "sha256": "b93a4c60b04a19195ba89b0070f80db9b29687c914d7368e154fba51e2e5f5ed"
+    },
+    {
+      "surface": "github.social-preview",
+      "path": "docs/github/social-preview-1280x640.png",
+      "format": "png",
+      "width": 1280,
+      "height": 640,
+      "sha256": "6a3ede025897c1502218d0f675946252193d82ae428be908694742cd7e6c9c90"
+    },
+    {
+      "surface": "web.og-image",
+      "path": "docs/site/social-card-1200x630.png",
+      "format": "png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "479bc31da947b24842e123c2322fe33f41da9e0e71fd133f11535683031e55b1"
+    },
+    {
+      "surface": "other.watchface-listing-icon",
+      "path": "docs/play/icon-watchface-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "sha256": "87d24e18890096a99fa6a24e5c1e0f2bae16f497b61f9701dfb5faaf7bf5cda8",
+      "source": "tools/store/render-store-assets.ps1 from docs/play/face-capture-480.png",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.watchface-listing-feature",
+      "path": "docs/play/feature-graphic-watchface-1024x500.png",
+      "format": "png",
+      "width": 1024,
+      "height": 500,
+      "sha256": "313edd7a63b8207e0d6d3e1e3ff334ae212a92999daaccc99daf90e0ebe3b3c3",
+      "source": "tools/store/render-store-assets.ps1 from docs/play/face-capture-480.png",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "other.face-capture",
+      "path": "docs/play/face-capture-480.png",
+      "format": "png",
+      "width": 480,
+      "height": 480,
+      "sha256": "3632b42eb02102fa3a6e97a3a70bb4ca04319fbc3fba5110fcf9a904890163f5",
+      "source": "captured from the real face on the Wear OS emulator by tools/store/derive-watchface-icons.ps1 (S0099)",
+      "licence": "own work (MIT)"
+    },
+    {
+      "surface": "app.about",
+      "path": "phone/src/main/res/drawable/ic_notification_app_logo.xml",
+      "format": "xml",
+      "sha256": "704c191331cc69ebb226549cedf959273b43ef41bf68964278c3a55f22c83517"
+    },
+    {
+      "surface": "app.notification",
+      "path": "phone/src/main/res/drawable/ic_notification_app_logo.xml",
+      "format": "xml",
+      "sha256": "704c191331cc69ebb226549cedf959273b43ef41bf68964278c3a55f22c83517"
+    },
+    {
+      "surface": "app.notification",
+      "path": "wear/src/main/res/drawable/ic_notification_app_logo.xml",
+      "format": "xml",
+      "sha256": "7593d6634c7c020c64f21340d28cd96b0948b9bb5da9f669bd96cb07879a65fd"
+    },
+    {
+      "surface": "web.favicon-ico",
+      "path": "site/assets/favicon.ico",
+      "format": "ico",
+      "width": 48,
+      "height": 48,
+      "sha256": "de84a59d36efaf3bb848be5253218584f3a2d3b6865dea2d4529c5cc59aa7166"
+    },
+    {
+      "surface": "web.favicon-ico",
+      "path": "phone/src/main/assets/help/favicon.ico",
+      "format": "ico",
+      "width": 48,
+      "height": 48,
+      "sha256": "de84a59d36efaf3bb848be5253218584f3a2d3b6865dea2d4529c5cc59aa7166"
+    },
+    {
+      "surface": "web.favicon-svg",
+      "path": "site/assets/favicon.svg",
+      "format": "svg",
+      "sha256": "7b7da00654fb1259694f900fc42a853b56ca02c36dbf64be6ca0f24b07959172"
+    },
+    {
+      "surface": "help.head",
+      "path": "phone/src/main/assets/help/img/product-48.png",
+      "format": "png",
+      "width": 48,
+      "height": 48,
+      "sha256": "bb66e95279ca848d32574b85c965ca523162a24534684b2c5028eec3930b44e2"
+    },
+    {
+      "surface": "readme.head",
+      "path": "docs/brand/streamsplayer-icon-256.png",
+      "format": "png",
+      "width": 256,
+      "height": 256,
+      "sha256": "f4b2ca285bb30d12b9a5543b457517b693741043bf2964f80140be67b7e9cd96"
+    },
+    {
+      "surface": "hub.card",
+      "path": "docs/brand/streamsplayer-icon-256.png",
+      "format": "png",
+      "width": 256,
+      "height": 256,
+      "sha256": "f4b2ca285bb30d12b9a5543b457517b693741043bf2964f80140be67b7e9cd96"
+    }
+  ]
+}

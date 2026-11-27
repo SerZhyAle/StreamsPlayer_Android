@@ -3,6 +3,7 @@ package com.sza.streamsplayer.ui.exchange.helpers
 import android.content.Context
 import androidx.annotation.StringRes
 import com.sza.streamsplayer.R
+import com.sza.streamsplayer.data.exchange.BroadcastRouteRefusal
 import com.sza.streamsplayer.domain.model.ExchangeCheckStep
 import com.sza.streamsplayer.domain.model.ExchangeMessage
 
@@ -23,6 +24,7 @@ object ExchangeMessageText {
         ExchangeMessage.CAPACITY -> R.string.exchange_failure_capacity
         ExchangeMessage.PORT_UNAVAILABLE -> R.string.exchange_failure_port_unavailable
         ExchangeMessage.UNAVAILABLE -> R.string.exchange_failure_unavailable
+        ExchangeMessage.ENDED -> R.string.exchange_failure_ended
         ExchangeMessage.RATE_LIMITED -> R.string.exchange_failure_rate_limited
         ExchangeMessage.PROTECTION_UNSUPPORTED -> R.string.exchange_failure_protection_unsupported
         ExchangeMessage.INVITATION_INVALID -> R.string.exchange_failure_invitation_invalid
@@ -78,6 +80,18 @@ object ExchangeMessageText {
         val step = message.step ?: return whatText
         val adviceText = context.getString(advice(step))
         return "$whatText\n$adviceText"
+    }
+
+    /**
+     * What a person reads when none of a broadcast's endpoints could be played (S0042): which route needed what. The
+     * sealed route adds the table's own text of `sealed-failed` (item CZ) as its advice.
+     */
+    fun noRoute(context: Context, refusal: BroadcastRouteRefusal): String = when (refusal) {
+        BroadcastRouteRefusal.SEALED_KEYS_MISSING ->
+            context.getString(R.string.exchange_broadcast_no_route_sealed) + "\n" +
+                context.getString(what(ExchangeMessage.SEALED_FAILED))
+        BroadcastRouteRefusal.OWN_NETWORK_ONLY -> context.getString(R.string.exchange_broadcast_no_route_own_network)
+        BroadcastRouteRefusal.NOT_REACHED -> context.getString(R.string.exchange_broadcast_no_route_unanswered)
     }
 
     fun ofWire(reason: String?, isOneTimeCode: Boolean = false, clipboardSend: Boolean = false): ExchangeMessage =

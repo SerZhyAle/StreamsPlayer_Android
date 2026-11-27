@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- STRMOB-0168: REMOTE-CONTROL target - verb summaries and the consent channel; STRMOB-0196: the words of the device list
+     and the log the External control screen reads. The window's own words are strings_external_control.xml. -->
+<resources>
+    <string name="remote_command_consent_channel">Запросы с ваших устройств</string>
+    <string name="remote_command_verb_commands">Перечислить команды, которые принимает телефон</string>
+    <string name="remote_command_verb_version">Сообщить версию приложения</string>
+    <string name="remote_command_verb_status">Сообщить, работает ли приложение</string>
+    <string name="remote_command_verb_quit">Закрыть приложение</string>
+    <string name="remote_command_verb_playback_stop">Остановить звук, который играет</string>
+    <string name="remote_command_verb_playback_pause">Поставить на паузу звук, который играет</string>
+    <string name="remote_command_verb_playback_resume">Продолжить звук после паузы</string>
+    <string name="remote_command_verb_stream_next">Переключить на следующий закреплённый аудиоканал</string>
+    <string name="remote_command_verb_stream_previous">Переключить на предыдущий закреплённый аудиоканал</string>
+    <string name="remote_control_controllers_loading">Загружаем ваши устройства..</string>
+    <string name="remote_control_controllers_failed">Не удалось загрузить устройства - проверьте соединение и откройте список снова.</string>
+    <string name="remote_control_log_verb_unknown">неизвестная команда</string>
+    <string name="remote_control_outcome_refused">отказано</string>
+</resources>

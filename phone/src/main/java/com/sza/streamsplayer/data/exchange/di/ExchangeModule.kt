@@ -27,6 +27,12 @@ abstract class ExchangeModule {
         impl: com.sza.streamsplayer.data.repository.settings.KeystoreBroadcastPasswordStore
     ): com.sza.streamsplayer.domain.repository.BroadcastPasswordStore
 
+    @Binds
+    @Singleton
+    abstract fun bindBroadcastLinkPasswordStore(
+        impl: com.sza.streamsplayer.data.repository.settings.KeystoreBroadcastLinkPasswordStore
+    ): com.sza.streamsplayer.domain.repository.BroadcastLinkPasswordStore
+
 
     @Binds
     @Singleton

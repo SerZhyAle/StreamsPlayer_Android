@@ -26,6 +26,11 @@ class SendStreamToWatchUseCase @Inject constructor(
     private val wearableRepository: WearableDataLayerRepository,
     private val gson: Gson,
     private val descriptors: com.sza.streamsplayer.data.broadcast.BroadcastDescriptorStore? = null,
+    // S0098: where the pass of a protected broadcast comes from - the own devices' pair of the live broadcast,
+    // or the pair the person typed for a stored channel (LIVE-BROADCAST item P).
+    private val credentialRegistry: com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialRegistry? = null,
+    private val passwords: com.sza.streamsplayer.domain.repository.BroadcastPasswordStore? = null,
+    private val streams: com.sza.streamsplayer.data.repository.StreamSourceRepository? = null,
 ) {
 
     private val envelopeCodec = WearEventEnvelopeCodec()
@@ -46,6 +51,12 @@ class SendStreamToWatchUseCase @Inject constructor(
          * do rather than that something broke.
          */
         data object WatchAppNotOpen : Outcome
+
+        /** S4261: the watch has no endpoint of the broadcast it plays, or it is protected without its pass. */
+        data object Unplayable : Outcome
+
+        /** S4261: silence to the descriptor form, which a watch build older than the form never answers. */
+        data object NoReplyToBroadcast : Outcome
     }
 
     // Test seam: production keeps the default; unit tests shrink it so NoReply cases finish fast.
@@ -56,12 +67,29 @@ class SendStreamToWatchUseCase @Inject constructor(
         url: String,
         mediaKind: String,
         openNow: Boolean = false,
+        // S0098: the phone's own live broadcast; its descriptor travels when it has `auth` or a server endpoint.
+        live: com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto? = null,
     ): Outcome {
         val nodes = wearableRepository.getConnectedNodes()
         if (nodes.isEmpty()) return Outcome.WatchUnavailable
 
         val requestId = UUID.randomUUID().toString()
-        val descriptor = descriptors?.getByUrl(url)
+        val registry = credentialRegistry
+        val own = if (live != null && registry != null && registry.isProtected) registry.ownPair else null
+        val found = descriptors?.getByUrl(url)
+        val base = found ?: live?.takeIf { dto ->
+            own != null || dto.auth != null || dto.getEffectiveEndpoints().any { it.transport.uppercase() in SERVER_TRANSPORTS }
+        }
+        // DEVICE-EXCHANGE item BF: `credentials` never leaves the phone in a descriptor; the pair goes as the pass.
+        val descriptor = base?.let { dto ->
+            dto.copy(
+                credentials = null,
+                auth = dto.auth ?: own?.let { com.sza.streamsplayer.data.broadcast.BroadcastAuthDto(user = it.user) },
+            )
+        }
+        val pass = descriptor?.auth?.let { auth -> passFor(url, auth.user, own, base?.credentials) }
+        // Item P: a protected broadcast whose password the phone does not hold is not handed off at all.
+        if (descriptor?.auth != null && pass == null) return Outcome.Unplayable
         val payload = WearStreamTransferPayload(
             requestId = requestId,
             name = title,
@@ -77,7 +105,7 @@ class SendStreamToWatchUseCase @Inject constructor(
                 broadcastId = dto.getEffectiveEndpoints().firstNotNullOfOrNull { endpoint ->
                     val path = runCatching { java.net.URI(endpoint.url).rawPath }.getOrNull()
                     Regex("/v2/b/([^/]+)/stream").matchEntire(path.orEmpty())?.groupValues?.get(1)
-                }.orEmpty(), descriptor = gson.toJsonTree(dto).asJsonObject,
+                }.orEmpty(), descriptor = gson.toJsonTree(dto).asJsonObject, pass = pass,
             )
         }
         val path = if (transferred == null) WearDataLayerPaths.STREAM_TRANSFER else WearDataLayerPaths.STREAM_BROADCAST_PASS
@@ -108,13 +136,14 @@ class SendStreamToWatchUseCase @Inject constructor(
                 ack.cancel()
                 Outcome.WatchUnavailable
             } else {
-                mapAck(ack.await())
+                mapAck(ack.await(), transferred != null)
             }
         }
     }
 
-    private fun mapAck(ack: WearStreamTransferAck?): Outcome = when (ack?.outcome) {
-        null -> Outcome.NoReply
+    private fun mapAck(ack: WearStreamTransferAck?, isHandoff: Boolean): Outcome = when (ack?.outcome) {
+        null -> if (isHandoff) Outcome.NoReplyToBroadcast else Outcome.NoReply
+        WearStreamTransferAck.OUTCOME_UNPLAYABLE -> Outcome.Unplayable
         WearStreamTransferAck.OUTCOME_STORED -> Outcome.Delivered(updated = false)
         WearStreamTransferAck.OUTCOME_UPDATED -> Outcome.Delivered(updated = true)
         WearStreamTransferAck.OUTCOME_OPENED -> Outcome.Opened
@@ -122,7 +151,19 @@ class SendStreamToWatchUseCase @Inject constructor(
         else -> Outcome.Error(ack.message)
     }
 
+    private suspend fun passFor(
+        url: String,
+        user: String,
+        own: com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialPair?,
+        opened: com.sza.streamsplayer.data.broadcast.BroadcastCredentialsDto?,
+    ): com.sza.streamsplayer.domain.model.WearBroadcastPass? {
+        val password = own?.password ?: opened?.password
+            ?: streams?.getByUrl(url)?.let { passwords?.get(it.id) }?.password
+        return password?.let { com.sza.streamsplayer.domain.model.WearBroadcastPass(own?.user ?: opened?.user ?: user, it) }
+    }
+
     companion object {
         private const val ACK_TIMEOUT_MS = 15_000L
+        private val SERVER_TRANSPORTS = setOf("RELAY", "TUNNEL")
     }
 }

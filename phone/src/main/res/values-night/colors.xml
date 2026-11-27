@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="text_color_secondary">#99FFFFFF</color>
+    <!-- STRMOB-0192: night half of the startup brand frame's slogan - the teal of the product mark
+         (sampled from the launcher foreground, dominant #5DE2C3), readable on the dark splash. -->
+    <color name="splash_slogan">#FF5DE2C3</color>
+
+    <!-- STRMOB-0204: FMS_A night palette -->
+    <color name="blue_500">#FF64B5F6</color>
+    <color name="blue_700">#FF42A5F5</color>
+    <color name="teal_700">#FF4DB6AC</color>
+    <color name="m3_surface_variant">#FF49454F</color>
+    <color name="m3_tertiary">#FFEFB8C8</color>
+    <color name="m3_error">#FFF2B8B5</color>
+    <color name="error_color">#FFEF5350</color>
+    <color name="success_color">#FF81C784</color>
+
+    <color name="item_normal">#FF121212</color>
+    <color name="item_selected">#FF1565C0</color>
+    <color name="item_focused">#FF1E3A5F</color>
+    <color name="item_hovered">#FF2A2A2A</color>
+    <color name="item_pressed">#FF0D47A1</color>
+    <color name="item_overlay_pressed">#33FFFFFF</color>
+    <color name="item_overlay_hovered">#1AFFFFFF</color>
+    <color name="focus_indicator">#FF64B5F6</color>
+    <color name="focus_button_stroke">#FF64B5F6</color>
 </resources>

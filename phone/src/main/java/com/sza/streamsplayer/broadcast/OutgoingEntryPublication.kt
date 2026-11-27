@@ -30,7 +30,7 @@ internal class OutgoingEntryPublication(
      * [onWithdraw] after each end, so a feed of the relay upload runs only while there is a server to take it.
      */
     fun bind(
-        session: () -> BroadcastExchangePublisher.Session,
+        session: suspend () -> BroadcastExchangePublisher.Session,
         onAnnounce: () -> Unit = {},
         onWithdraw: () -> Unit = {},
     ) {

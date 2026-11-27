@@ -29,6 +29,7 @@ import com.sza.streamsplayer.ui.common.help.HelpOpenManager
 import com.sza.streamsplayer.ui.common.help.HelpSurfaceIds
 import com.sza.streamsplayer.ui.common.help.HelpTooltipManager
 import com.sza.streamsplayer.ui.common.support.ExchangePortalLinks
+import com.sza.streamsplayer.ui.common.widget.CollapsibleSectionsManager
 import com.sza.streamsplayer.ui.exchange.helpers.ExchangeMessageText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -54,7 +55,6 @@ class ExchangeDiagnosisDialog : DialogFragment() {
     private var diagnosisJob: Job? = null
     private var currentDiagnosis: ExchangeDiagnosis? = null
     private var shownAdviceStep: ExchangeCheckStep? = null
-    private var isDetailsExpanded = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -86,13 +86,13 @@ class ExchangeDiagnosisDialog : DialogFragment() {
     }
 
     private fun setupListeners() {
-        binding.btnToggleDetails.setOnClickListener {
-            isDetailsExpanded = !isDetailsExpanded
-            binding.layoutDetailsContent.isVisible = isDetailsExpanded
-            binding.btnToggleDetails.setIconResource(
-                if (isDetailsExpanded) R.drawable.ic_arrow_drop_up else R.drawable.ic_arrow_drop_down
-            )
-        }
+        CollapsibleSectionsManager(requireContext()).register(
+            binding.headerDetails,
+            binding.layoutDetailsContent,
+            key = SECTION_DETAILS_KEY,
+            defaultExpanded = false,
+        )
+        Timber.d("STRMOB-0180: diagnosis details group restored expanded=%b", binding.headerDetails.isExpanded())
 
         binding.btnNext.setOnClickListener {
             val diag = currentDiagnosis ?: return@setOnClickListener
@@ -240,6 +240,9 @@ class ExchangeDiagnosisDialog : DialogFragment() {
         private const val ARG_PORT = "arg_port"
         private const val ARG_TARGET = "arg_target"
         private const val ARG_TIME_INVALID = "arg_time_invalid"
+
+        /** STRMOB-0180: the Details group's stored state, first use folded. */
+        private const val SECTION_DETAILS_KEY = "exchange_diagnosis__details"
 
         fun show(
             fragmentManager: FragmentManager,

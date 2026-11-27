@@ -55,3 +55,13 @@ site/assets/sza-kit.css -text
 phone/src/main/res/drawable/ic_exchange_*.xml binary
 wear/src/main/res/drawable/ic_exchange_*.xml binary
 phone/src/main/assets/help/img/exchange-mark-*.svg binary
+
+# S0106: the WAVE-PARTICLES reference implementation, vendored from the catalog byte for byte; its sha256 is in the
+# PROVENANCE.txt beside it, and tools/contracts/check-sync.ps1 compares it with the catalog's copy.
+phone/src/test/resources/wave-particles/wave-particles.js -text
+
+# STRMOB-0193: the vector master is the StreamsPlayer for Windows file copied byte for byte and pinned by SHA-256 in
+# tools/store/brand-mark.ps1; the identity manifest and build-identity.ps1 -Check hash the SVGs the generator writes and
+# the vendored glyphs. With core.autocrlf they would come back from a checkout with CRLF and other hashes.
+assets/identity/**/*.svg binary
+site/assets/favicon.svg binary

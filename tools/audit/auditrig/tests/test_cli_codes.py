@@ -81,6 +81,43 @@ class ExitCodeTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertRegex(last, r'^big-m3u: PASS \(50 entries, \d+ bytes, sha256 [0-9a-f]{64}\)$')
 
+    def test_exchange_exits_0_after_its_self_test(self):
+        with tempdir() as d:
+            code, last, _ = rig('exchange', '--run-dir', d, '--port', '0')
+            self.assertEqual(code, 0)
+            self.assertRegex(last, r'^exchange: PASS \(11 self-test checks, port \d+, 6 stream\(s\)\)$')
+
+    def test_exchange_with_the_foreign_broadcaster_exits_0_after_both_self_tests(self):
+        with tempdir() as d:
+            code, last, _ = rig('exchange', '--run-dir', d, '--port', '0', '--foreign', '--lan-port', '0',
+                                '--audio', 'synthetic')
+            self.assertEqual(code, 0)
+            self.assertRegex(last, r'^exchange: PASS \(11 self-test checks \+ 15 foreign \(LAN port \d+\), port \d+, '
+                                   r'\d+ stream\(s\)\)$')
+
+    def test_phase_c_exits_2_when_the_watch_scene_has_no_wear_apk(self):
+        code, last, _ = rig('phase-c', '--serial', 'emulator-0', '--apk', RIG, '--run-id', 'never', '--watch-serial', 'emulator-1')
+        self.assertEqual((code, last), (2, 'phase-c: COULD NOT VERIFY (--watch-serial needs --wear-apk (the watch scene installs it and removes it again))'))
+
+    def test_phase_d_exits_2_on_an_unknown_scene(self):
+        code, last, _ = rig('phase-d', '--serial', 'emulator-0', '--apk', RIG, '--run-id', 'never', '--only', 'SC-02,SC-99')
+        self.assertEqual(code, 2)
+        self.assertTrue(last.startswith('phase-d: COULD NOT VERIFY (--only names an unknown scene: SC-99'), last)
+
+    def test_phase_d_long_exits_2_on_a_segment_longer_than_one_call(self):
+        code, last, _ = rig('phase-d-long', '--serial', 'emulator-0', '--apk', RIG, '--run-id', 'never', '--segment-seconds', '900')
+        self.assertEqual(code, 2)
+        self.assertTrue(last.startswith('phase-d-long: COULD NOT VERIFY (--segment-seconds 900 does not fit'), last)
+
+    def test_exchange_exits_2_when_its_port_is_taken(self):
+        import socket
+        with tempdir() as d, socket.socket() as taken:
+            taken.bind(('127.0.0.1', 0))
+            taken.listen(1)
+            code, last, _ = rig('exchange', '--run-dir', d, '--port', str(taken.getsockname()[1]))
+            self.assertEqual(code, 2)
+            self.assertRegex(last, r'^exchange: COULD NOT VERIFY \(exchange fixture port \d+ unavailable: ')
+
     def test_big_m3u_exits_2_on_an_empty_size(self):
         with tempdir() as d:
             code, last, _ = rig('big-m3u', '--entries', '0', '--out', os.path.join(d, 'big.m3u'))

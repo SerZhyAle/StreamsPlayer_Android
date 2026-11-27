@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Довідка</title>
 <link rel="stylesheet" href="../help.css">
 </head>
 <body class="help">
 <main class="container">
-<header class="hero">
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
 <h1>Довідка</h1>
 </header>
 <p class="lead">Кожен екран StreamsPlayer має тут сторінку з картинкою і зрозумілим описом кожної частини. Виберіть екран нижче або натисніть знак питання у верхній панелі екрана, на якому ви перебуваєте.</p>
 <ul class="related">
 <li><a href="catalog.html"><b>StreamsPlayer</b></a></li>
-<li><a href="filter-and-sort.html"><b>Фільтр і сортування</b></a></li>
-<li><a href="edit-channel.html"><b>Додати канал</b></a></li>
+<li><a href="filter-and-sort.html"><b>Фільтр</b></a></li>
+<li><a href="edit-channel.html"><b>Додавання або редагування каналу</b></a></li>
 <li><a href="player.html"><b>Відеопрогравач</b></a></li>
 <li><a href="broadcast.html"><b>Управління мовленням</b></a></li>
 <li><a href="settings.html"><b>Налаштування</b></a></li>
@@ -25,15 +27,18 @@
 <li><a href="qr-scanner.html"><b>Сканувати QR-код</b></a></li>
 <li><a href="widget-setup.html"><b>Оберіть канал</b></a></li>
 <li><a href="exchange.html"><b>Сервер обміну</b></a></li>
+<li><a href="external-control.html"><b>Зовнішнє керування</b></a></li>
 <li><a href="watch.html"><b>StreamsPlayer на годиннику</b></a></li>
 </ul>
 <h2 id="subjects">Предметний покажчик</h2>
 <ul class="subjects">
+<li><b>Cast на мої пристрої</b> <a href="broadcast.html#cast">Управління мовленням</a></li>
+<li><b>OK</b> <a href="edit-channel.html#save">Додавання або редагування каналу</a></li>
 <li><b>QR-код</b> <a href="watch.html#qr">StreamsPlayer на годиннику</a></li>
 <li><b>QR-код і посилання</b> <a href="broadcast.html#link">Управління мовленням</a></li>
 <li><b>StreamsPlayer</b> <a href="catalog.html">StreamsPlayer</a></li>
 <li><b>StreamsPlayer на годиннику</b> <a href="watch.html">StreamsPlayer на годиннику</a></li>
-<li><b>URL трансляції (http, https, rtsp)</b> <a href="edit-channel.html#address">Додати канал</a></li>
+<li><b>URL трансляції (http, https, rtsp)</b> <a href="edit-channel.html#address">Додавання або редагування каналу</a></li>
 <li><b>Автовідкриття екрана надсилання</b> <a href="broadcast-settings.html#auto-share">Налаштування мовлення</a></li>
 <li><b>Адреса сервера</b> <a href="exchange.html#address">Сервер обміну</a></li>
 <li><b>Аудіо та субтитри</b> <a href="player.html#tracks">Відеопрогравач</a></li>
@@ -41,20 +46,31 @@
 <li><b>Буферизація і відновлення з'єднання</b> <a href="player.html#waiting">Відеопрогравач</a></li>
 <li><b>Версія</b> <a href="settings.html#version">Налаштування</a></li>
 <li><b>Вибрати канал плитки</b> <a href="watch.html#tile">StreamsPlayer на годиннику</a></li>
+<li><b>Видалити всі завантажені</b> <a href="catalog.html#clear-downloaded">StreamsPlayer</a></li>
 <li><b>Видошукач камери</b> <a href="qr-scanner.html#viewfinder">Сканувати QR-код</a></li>
 <li><b>Вийти з Google Drive</b> <a href="exchange.html#drive-sign-out">Сервер обміну</a></li>
 <li><b>Вийти на цьому пристрої</b> <a href="exchange.html#sign-out">Сервер обміну</a></li>
 <li><b>Використані компоненти та бібліотеки</b> <a href="settings.html#resources">Налаштування</a></li>
 <li><b>Використовувати код сполучення замість пароля</b> <a href="exchange.html#pairing-code">Сервер обміну</a></li>
+<li><b>Відео, Радіо, Мої, Нещодавні</b> <a href="catalog.html#kinds">StreamsPlayer</a></li>
 <li><b>Відеопрогравач</b> <a href="player.html">Відеопрогравач</a></li>
+<li><b>Відкрити весь журнал</b> <a href="external-control.html#open-log">Зовнішнє керування</a></li>
+<li><b>Відкрити зовнішнє керування</b> <a href="exchange.html#external-open">Сервер обміну</a></li>
+<li><b>Відкрити налаштування обміну або Увійти знову</b> <a href="external-control.html#state-action">Зовнішнє керування</a></li>
 <li><b>Відкрити файл..</b> <a href="exchange.html#open-file">Сервер обміну</a></li>
 <li><b>Відтворити</b> <a href="player.html#play">Відеопрогравач</a></li>
 <li><b>Відтворювати трансляції з моїх пристроїв без підтвердження</b> <a href="exchange.html#play-immediately">Сервер обміну</a></li>
+<li><b>Відхилити</b> <a href="external-control.html#decline">Зовнішнє керування</a></li>
 <li><b>Вставити з буфера</b> <a href="qr-scanner.html#paste">Сканувати QR-код</a></li>
 <li><b>Вставити рядок підключення</b> <a href="exchange.html#paste">Сервер обміну</a></li>
+<li><b>Гості</b> <a href="broadcast.html#guests">Управління мовленням</a></li>
 <li><b>Грає у фоні</b> <a href="watch.html#now-playing">StreamsPlayer на годиннику</a></li>
-<li><b>Довідка</b> <a href="catalog.html#help">StreamsPlayer</a>, <a href="filter-and-sort.html#help">Фільтр і сортування</a>, <a href="edit-channel.html#help">Додати канал</a>, <a href="player.html#help">Відеопрогравач</a>, <a href="broadcast.html#help">Управління мовленням</a>, <a href="settings.html#help">Налаштування</a>, <a href="qr-scanner.html#help">Сканувати QR-код</a>, <a href="widget-setup.html#help">Оберіть канал</a>, <a href="exchange.html#help">Сервер обміну</a>, <a href="watch.html#help">StreamsPlayer на годиннику</a></li>
-<li><b>Додати канал</b> <a href="catalog.html#add-channel">StreamsPlayer</a>, <a href="edit-channel.html">Додати канал</a></li>
+<li><b>Добірка</b> <a href="filter-and-sort.html#collection">Фільтр</a></li>
+<li><b>Довідка</b> <a href="catalog.html#help">StreamsPlayer</a>, <a href="filter-and-sort.html#help">Фільтр</a>, <a href="edit-channel.html#help">Додавання або редагування каналу</a>, <a href="player.html#help">Відеопрогравач</a>, <a href="broadcast.html#help">Управління мовленням</a>, <a href="settings.html#help">Налаштування</a>, <a href="qr-scanner.html#help">Сканувати QR-код</a>, <a href="widget-setup.html#help">Оберіть канал</a>, <a href="exchange.html#help">Сервер обміну</a>, <a href="external-control.html#help">Зовнішнє керування</a>, <a href="watch.html#help">StreamsPlayer на годиннику</a></li>
+<li><b>Додавання або редагування каналу</b> <a href="edit-channel.html">Додавання або редагування каналу</a></li>
+<li><b>Додати трансляцію</b> <a href="catalog.html#add-channel">StreamsPlayer</a></li>
+<li><b>Дозволити</b> <a href="external-control.html#allow">Зовнішнє керування</a></li>
+<li><b>Дозволити годиннику бачити мою камеру</b> <a href="settings.html#watchCameraStandby">Налаштування</a></li>
 <li><b>Докладніше</b> <a href="exchange.html#broadcast-start-guide">Сервер обміну</a></li>
 <li><b>Документація та довідка</b> <a href="settings.html#docs">Налаштування</a></li>
 <li><b>Експорт діагностичного звіту</b> <a href="settings.html#diagnostics">Налаштування</a></li>
@@ -63,53 +79,62 @@
 <li><b>Закрити</b> <a href="player.html#close">Відеопрогравач</a>, <a href="qr-scanner.html#close">Сканувати QR-код</a>, <a href="widget-setup.html#close">Оберіть канал</a></li>
 <li><b>Закріпити</b> <a href="catalog.html#pin">StreamsPlayer</a></li>
 <li><b>Замінити відбиток</b> <a href="exchange.html#replace-pin">Сервер обміну</a></li>
-<li><b>Застосувати</b> <a href="filter-and-sort.html#apply">Фільтр і сортування</a></li>
 <li><b>Захист від петлі</b> <a href="broadcast-settings.html#feedback-guard">Налаштування мовлення</a></li>
-<li><b>Зберегти</b> <a href="edit-channel.html#save">Додати канал</a></li>
 <li><b>Зберегти всі поточні канали</b> <a href="exchange.html#keep-all">Сервер обміну</a></li>
 <li><b>Змінити камеру</b> <a href="broadcast.html#switch-camera">Управління мовленням</a></li>
 <li><b>Змінити пароль</b> <a href="exchange.html#change-password">Сервер обміну</a></li>
 <li><b>Змінити сервер</b> <a href="exchange.html#change-server">Сервер обміну</a></li>
 <li><b>Зображення каналів</b> <a href="watch.html#pictures">StreamsPlayer на годиннику</a></li>
+<li><b>Зовнішнє керування</b> <a href="exchange.html#external-control">Сервер обміну</a>, <a href="external-control.html">Зовнішнє керування</a>, <a href="watch.html#external-control">StreamsPlayer на годиннику</a></li>
 <li><b>Зупинити мовлення</b> <a href="broadcast.html#stop">Управління мовленням</a></li>
-<li><b>Імпорт списку відтворення (.m3u)</b> <a href="catalog.html#import-playlist">StreamsPlayer</a></li>
-<li><b>Імпорт трансляції</b> <a href="catalog.html#import-broadcast">StreamsPlayer</a></li>
+<li><b>Імпорт за URL</b> <a href="catalog.html#import-playlist">StreamsPlayer</a></li>
+<li><b>Імпорт каталогу</b> <a href="catalog.html#refresh">StreamsPlayer</a></li>
+<li><b>Імпорт трансляції (QR / файл)</b> <a href="catalog.html#import-broadcast">StreamsPlayer</a></li>
 <li><b>Інші програми</b> <a href="settings.html#related">Налаштування</a></li>
 <li><b>Камера</b> <a href="broadcast.html#camera">Управління мовленням</a></li>
+<li><b>Камера телефона</b> <a href="watch.html#phone-camera">StreamsPlayer на годиннику</a></li>
 <li><b>Камера УВІМК / ВИМК</b> <a href="broadcast.html#camera-toggle">Управління мовленням</a></li>
 <li><b>Канали</b> <a href="watch.html#channels">StreamsPlayer на годиннику</a></li>
 <li><b>Картинка в картинці</b> <a href="player.html#pip">Відеопрогравач</a></li>
+<li><b>Картинка в картинці у плеєрі</b> <a href="settings.html#pip">Налаштування</a></li>
 <li><b>Картка акаунта</b> <a href="exchange.html#account">Сервер обміну</a></li>
-<li><b>Категорія</b> <a href="filter-and-sort.html#category">Фільтр і сортування</a></li>
-<li><b>Категорія (необов'язково)</b> <a href="edit-channel.html#category">Додати канал</a></li>
+<li><b>Категорія</b> <a href="filter-and-sort.html#category">Фільтр</a></li>
+<li><b>Категорія (необовʼязково)</b> <a href="edit-channel.html#category">Додавання або редагування каналу</a></li>
 <li><b>Кількість слухачів</b> <a href="broadcast.html#listeners">Управління мовленням</a></li>
-<li><b>Колекції</b> <a href="filter-and-sort.html#collection">Фільтр і сортування</a></li>
+<li><b>Команди, які приймає ця програма</b> <a href="external-control.html#commands">Зовнішнє керування</a></li>
 <li><b>Копіювати посилання</b> <a href="broadcast.html#copy">Управління мовленням</a></li>
-<li><b>Країна</b> <a href="filter-and-sort.html#country">Фільтр і сортування</a></li>
-<li><b>Лише закріплені</b> <a href="filter-and-sort.html#pinned-only">Фільтр і сортування</a></li>
+<li><b>Країна</b> <a href="filter-and-sort.html#country">Фільтр</a></li>
+<li><b>Лише закріплені</b> <a href="filter-and-sort.html#pinned-only">Фільтр</a></li>
+<li><b>Ліхтарик ВИМК</b> <a href="broadcast.html#torch">Управління мовленням</a></li>
 <li><b>Ліцензія</b> <a href="settings.html#license">Налаштування</a></li>
 <li><b>Логін</b> <a href="exchange.html#login">Сервер обміну</a></li>
 <li><b>Логотипи станцій</b> <a href="settings.html#channelLogos">Налаштування</a></li>
 <li><b>Мікрофон УВІМК / ВИМК</b> <a href="broadcast.html#mic-toggle">Управління мовленням</a></li>
-<li><b>Мова</b> <a href="filter-and-sort.html#language">Фільтр і сортування</a>, <a href="settings.html#language">Налаштування</a></li>
+<li><b>Мова</b> <a href="filter-and-sort.html#language">Фільтр</a>, <a href="settings.html#language">Налаштування</a></li>
+<li><b>Мова аудіо</b> <a href="edit-channel.html#tracks">Додавання або редагування каналу</a></li>
+<li><b>Мова аудіо для трансляцій</b> <a href="settings.html#defaultAudioLanguage">Налаштування</a></li>
+<li><b>Мова субтитрів для трансляцій</b> <a href="settings.html#defaultSubtitleLanguage">Налаштування</a></li>
 <li><b>Мовлення на цьому сервері</b> <a href="exchange.html#broadcasts-here">Сервер обміну</a></li>
 <li><b>Надіслати</b> <a href="broadcast.html#send">Управління мовленням</a></li>
 <li><b>Надіслати на годинник</b> <a href="broadcast.html#to-watch">Управління мовленням</a></li>
-<li><b>Назва каналу</b> <a href="edit-channel.html#title">Додати канал</a>, <a href="player.html#title">Відеопрогравач</a></li>
+<li><b>Надрозумна буферизація трансляцій</b> <a href="settings.html#smartBuffering">Налаштування</a></li>
+<li><b>Назва (необовʼязково)</b> <a href="edit-channel.html#title">Додавання або редагування каналу</a></li>
+<li><b>Назва каналу</b> <a href="player.html#title">Відеопрогравач</a></li>
 <li><b>Назва мовлення</b> <a href="broadcast-settings.html#title">Налаштування мовлення</a></li>
 <li><b>Налаштування</b> <a href="catalog.html#settings">StreamsPlayer</a>, <a href="settings.html">Налаштування</a></li>
 <li><b>Налаштування мовлення</b> <a href="broadcast.html#settings">Управління мовленням</a>, <a href="broadcast-settings.html">Налаштування мовлення</a></li>
 <li><b>Наступний канал</b> <a href="player.html#next">Відеопрогравач</a></li>
-<li><b>Нещодавні канали</b> <a href="catalog.html#recent">StreamsPlayer</a></li>
+<li><b>Нещодавно відтворені</b> <a href="catalog.html#recent">StreamsPlayer</a></li>
 <li><b>Оберіть канал</b> <a href="widget-setup.html">Оберіть канал</a></li>
 <li><b>Обмін медіа та трансляції</b> <a href="catalog.html#portal">StreamsPlayer</a></li>
 <li><b>Оголосити через Google Drive: звук</b> <a href="broadcast-settings.html#drive">Налаштування мовлення</a></li>
 <li><b>Оголосити через Google Drive: камера</b> <a href="broadcast-settings.html#drive-camera">Налаштування мовлення</a></li>
-<li><b>Оновити</b> <a href="catalog.html#own-refresh">StreamsPlayer</a></li>
-<li><b>Оновити каталог</b> <a href="catalog.html#refresh">StreamsPlayer</a></li>
 <li><b>Оновити список каналів?</b> <a href="catalog.html#catalog-offer">StreamsPlayer</a></li>
+<li><b>Оновити стан каналів</b> <a href="catalog.html#check-channels">StreamsPlayer</a></li>
 <li><b>Оновлення списку каналів</b> <a href="settings.html#catalogRefresh">Налаштування</a></li>
+<li><b>Останні запити</b> <a href="external-control.html#recent-requests">Зовнішнє керування</a></li>
 <li><b>Офіційний портал</b> <a href="settings.html#portal">Налаштування</a></li>
+<li><b>Очистити позначки відтворення</b> <a href="settings.html#clearPlayStatuses">Налаштування</a></li>
 <li><b>Панель радіо</b> <a href="catalog.html#radio-bar">StreamsPlayer</a></li>
 <li><b>Пароль</b> <a href="exchange.html#password">Сервер обміну</a></li>
 <li><b>Підказка</b> <a href="qr-scanner.html#hint">Сканувати QR-код</a></li>
@@ -120,44 +145,58 @@
 <li><b>Політика конфіденційності</b> <a href="settings.html#privacy">Налаштування</a></li>
 <li><b>Попередній канал</b> <a href="player.html#previous">Відеопрогравач</a></li>
 <li><b>Порт</b> <a href="broadcast-settings.html#port">Налаштування мовлення</a>, <a href="exchange.html#port">Сервер обміну</a></li>
+<li><b>Порядок за замовчуванням</b> <a href="settings.html#defaultSort">Налаштування</a></li>
 <li><b>Посилення мікрофона</b> <a href="broadcast-settings.html#mic-gain">Налаштування мовлення</a></li>
 <li><b>Почати мовлення</b> <a href="broadcast.html#start">Управління мовленням</a></li>
-<li><b>Пошук каналів..</b> <a href="catalog.html#search">StreamsPlayer</a>, <a href="widget-setup.html#search">Оберіть канал</a></li>
+<li><b>Почати мовлення екрана</b> <a href="broadcast.html#screen">Управління мовленням</a></li>
+<li><b>Почати мовлення файлу</b> <a href="broadcast.html#file">Управління мовленням</a></li>
+<li><b>Пошук</b> <a href="catalog.html#search">StreamsPlayer</a></li>
+<li><b>Пошук каналів..</b> <a href="widget-setup.html#search">Оберіть канал</a></li>
 <li><b>Прев'ю каналів</b> <a href="settings.html#channelPreviews">Налаштування</a></li>
+<li><b>Приймати команди з моїх інших пристроїв</b> <a href="exchange.html#external-listening">Сервер обміну</a>, <a href="external-control.html#listening">Зовнішнє керування</a></li>
 <li><b>Прямі трансляції</b> <a href="exchange.html#broadcasts">Сервер обміну</a></li>
+<li><b>Радіо з візуалізацією</b> <a href="settings.html#visualizer">Налаштування</a></li>
 <li><b>Режим мовлення</b> <a href="broadcast.html#mode">Управління мовленням</a></li>
 <li><b>Репозиторій вихідного коду</b> <a href="settings.html#repository">Налаштування</a></li>
+<li><b>Розділи «Закріплені» і «Канали»</b> <a href="catalog.html#channels">StreamsPlayer</a></li>
+<li><b>Рубрика</b> <a href="filter-and-sort.html#topic">Фільтр</a></li>
+<li><b>Рядок стану</b> <a href="external-control.html#state">Зовнішнє керування</a></li>
 <li><b>Сервер обміну</b> <a href="catalog.html#exchange">StreamsPlayer</a>, <a href="exchange.html">Сервер обміну</a></li>
 <li><b>Сітка / Список</b> <a href="catalog.html#mode">StreamsPlayer</a></li>
 <li><b>Сканувати QR</b> <a href="exchange.html#scan-qr">Сервер обміну</a></li>
-<li><b>Сканувати QR-код</b> <a href="qr-scanner.html">Сканувати QR-код</a></li>
-<li><b>Скинути фільтри</b> <a href="catalog.html#clear-filters">StreamsPlayer</a>, <a href="filter-and-sort.html#clear">Фільтр і сортування</a></li>
-<li><b>Сортування</b> <a href="filter-and-sort.html#sort">Фільтр і сортування</a></li>
-<li><b>Список каналів</b> <a href="catalog.html#channels">StreamsPlayer</a>, <a href="widget-setup.html#channels">Оберіть канал</a></li>
+<li><b>Сканувати QR-код</b> <a href="edit-channel.html#scan-qr">Додавання або редагування каналу</a>, <a href="qr-scanner.html">Сканувати QR-код</a></li>
+<li><b>Скинути фільтри</b> <a href="filter-and-sort.html#clear">Фільтр</a></li>
+<li><b>Сортування</b> <a href="catalog.html#sort">StreamsPlayer</a></li>
+<li><b>Список каналів</b> <a href="widget-setup.html#channels">Оберіть канал</a></li>
 <li><b>Список сторінок</b> <a href="settings.html#pages">Налаштування</a></li>
 <li><b>Стан на сервері обміну</b> <a href="broadcast.html#publish-state">Управління мовленням</a></li>
-<li><b>Стан розділу «Мої»</b> <a href="catalog.html#own-status">StreamsPlayer</a></li>
 <li><b>Таймер сну</b> <a href="catalog.html#sleep-timer">StreamsPlayer</a></li>
 <li><b>Тема</b> <a href="settings.html#theme">Налаштування</a></li>
-<li><b>Тип медіа</b> <a href="edit-channel.html#kind">Додати канал</a></li>
+<li><b>Тип</b> <a href="edit-channel.html#kind">Додавання або редагування каналу</a></li>
+<li><b>Трансляції моїх пристроїв</b> <a href="catalog.html#device-broadcasts">StreamsPlayer</a></li>
 <li><b>Трансляція</b> <a href="watch.html#broadcast">StreamsPlayer на годиннику</a></li>
 <li><b>Увійти</b> <a href="exchange.html#sign-in">Сервер обміну</a></li>
 <li><b>Увійти знову</b> <a href="exchange.html#sign-in-again">Сервер обміну</a></li>
 <li><b>Увійти через Google</b> <a href="exchange.html#drive-sign-in">Сервер обміну</a></li>
 <li><b>Увімкнути мовлення</b> <a href="settings.html#enable">Налаштування</a></li>
 <li><b>Управління мовленням</b> <a href="catalog.html#broadcast">StreamsPlayer</a>, <a href="broadcast.html">Управління мовленням</a></li>
-<li><b>Усі, Радіо, Відео, Мої, Нещодавні</b> <a href="catalog.html#kinds">StreamsPlayer</a></li>
-<li><b>Фільтр і сортування</b> <a href="catalog.html#filter">StreamsPlayer</a>, <a href="filter-and-sort.html">Фільтр і сортування</a></li>
+<li><b>Усі, Радіо, Відео, Мої, Нещодавні</b> <a href="filter-and-sort.html#media-kind">Фільтр</a></li>
+<li><b>Фільтр</b> <a href="catalog.html#filter">StreamsPlayer</a>, <a href="filter-and-sort.html">Фільтр</a></li>
 <li><b>Формат аудіо</b> <a href="broadcast-settings.html#audio-format">Налаштування мовлення</a></li>
+<li><b>Хто може керувати цим пристроєм</b> <a href="external-control.html#who-can-control">Зовнішнє керування</a></li>
+<li><b>Цей пристрій</b> <a href="external-control.html#this-device">Зовнішнє керування</a></li>
+<li><b>Чекає на вашу відповідь</b> <a href="external-control.html#waiting">Зовнішнє керування</a></li>
 <li><b>Через Google Drive</b> <a href="exchange.html#drive">Сервер обміну</a></li>
 <li><b>Чому не підключається?</b> <a href="exchange.html#diagnose">Сервер обміну</a></li>
 <li><b>Ще</b> <a href="catalog.html#menu">StreamsPlayer</a></li>
 <li><b>Що бачить сервер</b> <a href="exchange.html#server-sees">Сервер обміну</a></li>
+<li><b>Що показувати спочатку</b> <a href="settings.html#defaultFilter">Налаштування</a></li>
 <li><b>Як видалити акаунт</b> <a href="exchange.html#deletion-guide">Сервер обміну</a></li>
 <li><b>Як прийняти трансляцію</b> <a href="exchange.html#broadcast-guide">Сервер обміну</a></li>
 <li><b>Як улаштовано акаунти й вхід</b> <a href="exchange.html#accounts-guide">Сервер обміну</a></li>
 <li><b>Як це дивитися</b> <a href="broadcast.html#guide">Управління мовленням</a></li>
 <li><b>Як це працює через Google Drive</b> <a href="exchange.html#drive-guide">Сервер обміну</a></li>
+<li><b>Яскрава рамка ВИМК</b> <a href="broadcast.html#light-frame">Управління мовленням</a></li>
 </ul>
 <h2 id="terms">Терміни</h2>
 <dl class="terms">
@@ -175,7 +214,7 @@
 <dt id="term-drive-channel">через Google Drive</dt><dd>Ваші пристрої повідомляють про свої трансляції через ваш власний акаунт Google, без сервера й без введення адреси.</dd>
 </dl>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Зміст довідки</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Поставити запитання або повідомити про проблему</a>
 </footer>

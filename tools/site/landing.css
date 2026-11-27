@@ -1,0 +1,14 @@
+/* S0045: page layer of the product landing. The source of site/assets/landing.css, copied there by tools/site/build-site.ps1
+   (never edit the copy). Linked after the byte-identical family kit (sza-kit.css), which is never edited; it only styles what
+   the kit has no rule for. No max-width on any page block: the page spans the viewport less the kit's gutter, and only running
+   prose inside a card is capped for reading (PAGE-CONTENT "Layout contract"). */
+.site-header .nav-link{color:var(--text-2);font-size:.9rem;padding-inline:calc(6px*var(--ui-scale))}
+.site-header .nav-link:hover{color:var(--text)}
+.hero .tagline{color:var(--text-2);font-size:1.05rem;margin:0}
+.section h2{font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800;margin:0 0 1rem}
+.card h3{font-size:1.05rem;margin:0 0 .45rem}
+.card p{color:var(--text-2);font-size:.94rem;margin:0;max-width:72ch}
+.card a{font-weight:700}
+.get h2{margin:0}
+.get .quickstart{padding:0;margin-bottom:0}
+details.sec>p{color:var(--text-2);max-width:78ch}

@@ -1,0 +1,241 @@
+{"kind":"scope","schema":1,"source":"P:\\ANDROID\\FastMediaSorter_mob_v2\\docs\\ALL_FEATURES.jsonl, status active","ticket":"S0081","decidedOn":"2026-11-14","areas":["Streams","Broadcast"],"wearKeyword":"stream|broadcast|radio|channel|watch face","extras":["sources-storage.streaming-playback-cache","settings.pip-toggle-in-streams-group","video.pip_host_task","launcher.stream_window_cell","launcher.stream_window_overlay_controls","launcher.stream_desktop_window_menu","launcher.stream-shortcut-picker-responsiveness","launcher.empty-channel-picker-routes-to-streams-settings","main.panel_menu_configure_shortcut","launcher.pinned-shortcut-restore","wear-os.watch-listen-and-record"],"pendingD1":[],"note":"The scope row declares what check-features.ps1 compares: the active records of the areas, the wear keyword rule and the extras. The extras are the records of other areas that the owner placed inside the boundary or decided out of it with the D1 answer of 2026-11-14 (S0081 quiz); pendingD1 held them until that answer and is empty now, kept so the check can read it. Other-area records are attached to the sorter sub-programs and stay outside."}
+{"kind":"fms","fmsId":"streaming.internet_streams","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/StreamSourceRepository.kt"}
+{"kind":"fms","fmsId":"streams.streams-feature-master-toggle-with-per-device-profile","status":"not-applicable","reason":"FMS streams master switch and device profiles; SP ships streams always-on"}
+{"kind":"fms","fmsId":"streams.background-playback-and-exit","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/SleepTimerBottomSheet.kt"}
+{"kind":"fms","fmsId":"streams.category-language-filter","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamsFilterDialogManager.kt"}
+{"kind":"fms","fmsId":"streams.stream-catalog-import-timeout","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"streaming.player-channel-name-title","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt"}
+{"kind":"fms","fmsId":"streams.row-play-status","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamSourceAdapter.kt"}
+{"kind":"fms","fmsId":"streaming.player-stream-control-profile","status":"present","pointer":"docs/help/content/player.json"}
+{"kind":"fms","fmsId":"streaming.live-stream-chromecast-cast","status":"not-applicable","reason":"FMS Google Cast engine; SP cast is the exchange cast (S0095/S0098)"}
+{"kind":"fms","fmsId":"streaming.live-stream-auto-recovery","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/core/playback/resilience/StreamVideoRetryPolicy.kt"}
+{"kind":"fms","fmsId":"streams.live-audio-stream-reconnects-after-a-clean-server","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/core/playback/resilience/StreamEndedRule.kt"}
+{"kind":"fms","fmsId":"internet-streams.player-channel-navigation","status":"present","pointer":"docs/help/content/player.json"}
+{"kind":"fms","fmsId":"internet-streams.player-trimmed-controls","status":"present","pointer":"docs/help/content/player.json"}
+{"kind":"fms","fmsId":"internet-streams.player-hide-copy-move","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt"}
+{"kind":"fms","fmsId":"streams.tv-remote-mouse-input","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/core/input/GamepadNavigationTranslator.kt"}
+{"kind":"fms","fmsId":"streams.card-overflow-actions-menu","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamMenuBinder.kt"}
+{"kind":"fms","fmsId":"streams.streams-settings-now-offer-a-default-sort-order","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/model/AppSettings.kt"}
+{"kind":"fms","fmsId":"streams.channel-favicon-thumbnails","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.streams-catalog-actionable-empty-state","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"streams.stream-browser-grid-mode-live-channels-shown-as","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamFrameSnapshotManager.kt"}
+{"kind":"fms","fmsId":"streaming.wait-phase-label","status":"present","pointer":"docs/help/content/player.json"}
+{"kind":"fms","fmsId":"streaming.bandwidth-adaptive-stream-buffer","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/core/playback/RadioStreamBufferConfig.kt"}
+{"kind":"fms","fmsId":"streams.retap-to-stop","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.duplicate-title-suppression","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetFolding.kt"}
+{"kind":"fms","fmsId":"streams.landscape-multi-column-list","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.fullscreen-video-player","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt"}
+{"kind":"fms","fmsId":"streams.long-press-pin","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamSourceAdapter.kt"}
+{"kind":"fms","fmsId":"streams.pinned-only-filter","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamsFilterDialogManager.kt"}
+{"kind":"fms","fmsId":"streams.persist-filter-sort","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/model/AppSettings.kt"}
+{"kind":"fms","fmsId":"streams.persist-scroll-position","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.refresh-health-probe","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamHealthProbeManager.kt"}
+{"kind":"fms","fmsId":"streams.grid-tile-status-and-menu","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.offline-stream-play-soft-fail","status":"present","pointer":"docs/help/content/player.json"}
+{"kind":"fms","fmsId":"streams.stream-country-metadata-filter-sort","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.main_window_panel","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.persist-last-frame-thumbnail","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.panel_inline_audio","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamInlineAudioManager.kt"}
+{"kind":"fms","fmsId":"streams.panel-hide-from-entry-menu","status":"not-applicable","reason":"FMS main-window entry menu machinery; SP streams is the home screen"}
+{"kind":"fms","fmsId":"streams.favorite-channel-entry","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamSourceAdapter.kt"}
+{"kind":"fms","fmsId":"streams.country_flag_fallback","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.double-tapping-the-same-inline-audio-stream-during","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamInlineAudioManager.kt"}
+{"kind":"fms","fmsId":"streams.reorder-pinned-streams","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamMenuBinder.kt"}
+{"kind":"fms","fmsId":"streams.grid-tile-pin-unpin-badge","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.panel-empty-hint","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"internet-streams.region-locked-badge","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.player-viewed-frame-thumbnail","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.stream-preview-disk-cache-size-budget","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.adaptive-stream-quality-step-down-under-repeated-stalls","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/local/db/StreamQualityMemoryEntity.kt"}
+{"kind":"fms","fmsId":"streams.duplicate-url-guard-on-manual-stream-add","status":"present","pointer":"docs/help/content/edit-channel.json"}
+{"kind":"fms","fmsId":"streams.pinned-main-split-collapsible-sections","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamsSectionsManager.kt"}
+{"kind":"fms","fmsId":"streams.manual-stream-edit-type-override-persists-on-reopen","status":"present","pointer":"docs/help/content/edit-channel.json"}
+{"kind":"fms","fmsId":"streams.audio-stream-now-playing-metadata","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamInlineAudioManager.kt"}
+{"kind":"fms","fmsId":"streams.channel-preview-atlas","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.thumbnail-update-policy","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"internet-streams.filter-by-topic","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.now-playing-programme-name-for-video-streams","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamInlineAudioManager.kt"}
+{"kind":"fms","fmsId":"streams.radio-resume-on-launch","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.grid-artwork-fallback","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.station-logos-for-channels-without-a-preview","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.per-channel-stream-track-memory","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/local/db/StreamQualityMemoryEntity.kt"}
+{"kind":"fms","fmsId":"streams.atlas-tile-decode-survives-cache-invalidation","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.left-aligned-background-playback-bar","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.artwork-tiles-appear-at-once","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"internet-streams.offline-preview-gate","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"internet-streams.rubric-taxonomy","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"internet-streams.community-sources","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"internet-streams.artwork-instant-delivery","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.inline-media-kind-filter-and-command-menu","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamsMediaKindTriggerManager.kt"}
+{"kind":"fms","fmsId":"streams.about-channel","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/dialog/StreamInfoDialog.kt"}
+{"kind":"fms","fmsId":"internet-streams.offline-aware-failure-dialog","status":"present","pointer":"docs/help/content/player.json"}
+{"kind":"fms","fmsId":"streams.clear-all-downloaded-channels","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.catalog-update-reachable-from-the-toolbar","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"streams.channel-preview-atlas-full-coverage","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"internet-streams.channel-identity-survives-prune","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/local/db/StreamSourceDao.kt"}
+{"kind":"fms","fmsId":"streams.station-logo-pack-covers-every-cached-station","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/repository/streams/ChannelPreviewAtlasStore.kt"}
+{"kind":"fms","fmsId":"streams.favourite-star-survives-address-change","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/local/db/StreamSourceDao.kt"}
+{"kind":"fms","fmsId":"streams.send-manual-stream-to-watch","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/SendStreamToWatchUseCase.kt"}
+{"kind":"fms","fmsId":"internet-streams.home-screen-widget","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/widget/StreamLaunchWidgetProvider.kt"}
+{"kind":"fms","fmsId":"streams.preset-enabled-catalog-autoload","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"streams.open-stream-on-watch","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/SendStreamToWatchUseCase.kt"}
+{"kind":"fms","fmsId":"streams.canonical-localized-filter-facets","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetVocabulary.kt"}
+{"kind":"fms","fmsId":"streams.persistent_audio_default_on","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamInlineAudioManager.kt"}
+{"kind":"fms","fmsId":"streams.catalog-names-repaired-at-the-source","status":"present","pointer":"docs/help/content/catalog.json"}
+{"kind":"fms","fmsId":"streams.streams-grid-flag-fallback","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.broadcast-share-url-visible","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/BroadcastShareActivity.kt"}
+{"kind":"fms","fmsId":"broadcast.live-indicator-elapsed-time","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt"}
+{"kind":"fms","fmsId":"streams.curated-collections","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt"}
+{"kind":"fms","fmsId":"streams.catalog-refresh-suggestion-banner","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/streams/ResolveStreamCatalogOfferUseCase.kt"}
+{"kind":"fms","fmsId":"streams.stream-close-button-auto-hide","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt"}
+{"kind":"fms","fmsId":"streams.audio-stream-music-visualizer-player","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/player/StreamVisualizerActivity.kt","ticket":"S0106","note":"owner decision 2026-11-14 (S0106 Q2): the lyrics overlay of the donor is not carried - no new outbound data flow"}
+{"kind":"fms","fmsId":"streams.playlist-import-hls-refusal-and-normalized-dedupe","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/streams/ImportStreamPlaylistUseCase.kt","ticket":"S0123","note":"carried earlier in the local shape and sent outbound (docs/port-outbound.jsonl, fmsRef fms-a:S4585): ImportResult.HlsManifest with its own message in three locales, Success(inserted, duplicate, skipped), normalized dedupe in the file and against stored rows (StreamSourceRepository.addAllIgnoringDuplicates)"}
+{"kind":"fms","fmsId":"streams.http-stream-reading-rejection","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/core/playback/resilience/StreamServiceRetryPolicy.kt"}
+{"kind":"fms","fmsId":"streams.broadcast-descriptor-v2-endpoints","status":"present","pointer":"exchange-core/src/main/kotlin/com/sza/streamsplayer/data/exchange/publish/BroadcastEndpointsBuilder.kt"}
+{"kind":"fms","fmsId":"streams.phone-camera-broadcast-lens-choice-and-camera-mute","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/ListBroadcastCameraLensesUseCase.kt"}
+{"kind":"fms","fmsId":"streams.send-live-broadcast-to-watch","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/SendStreamToWatchUseCase.kt"}
+{"kind":"fms","fmsId":"streams.broadcast-descriptor-file-hand-off","status":"present","pointer":"docs/help/content/qr-scanner.json"}
+{"kind":"fms","fmsId":"streams.clickable-broadcast-import-link","status":"present","pointer":"docs/help/content/qr-scanner.json"}
+{"kind":"fms","fmsId":"broadcast.settings-on-the-broadcast-screen","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastControlManager.kt"}
+{"kind":"fms","fmsId":"streams.unrecognised-media-kind-falls-back-to-url-classification","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetFolding.kt"}
+{"kind":"fms","fmsId":"streams.generic-access-restriction-badge","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.stream-link-download-assembles-one-playable-mp4","status":"not-applicable","reason":"FMS HTML-sniffer streaming downloader machinery of the sorter"}
+{"kind":"fms","fmsId":"streams.closed-language-country-facets","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"streams.broadcast-from-any-exchange-server","status":"present","pointer":"exchange-core/src/main/kotlin/com/sza/streamsplayer/data/exchange/BroadcastEndpointResolver.kt"}
+{"kind":"fms","fmsId":"streams.device-exchange-broadcasts-and-cast","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastCastManager.kt"}
+{"kind":"fms","fmsId":"streams.broadcast-row-follows-the-broadcaster-s-current-mode","status":"present","pointer":"exchange-core/src/main/kotlin/com/sza/streamsplayer/data/broadcast/BroadcastDescriptorParser.kt"}
+{"kind":"fms","fmsId":"streams.own-broadcasts-exchange-server","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/own/OwnStreams.kt"}
+{"kind":"fms","fmsId":"streams.scan-a-broadcast-qr-from-the-add-stream","status":"present","pointer":"docs/help/content/qr-scanner.json"}
+{"kind":"fms","fmsId":"streams.casts-arrive-through-every-exchange-server","status":"not-applicable","reason":"SP holds at most one exchange account entry (owner ruling 2026-10-10), which is its outgoing entry; its one control stream already receives casts and answers on the stream the offer came on, and the donor's receive-only streams exist only for non-outgoing entries (S0161)"}
+{"kind":"fms","fmsId":"streams.unopenable-account-broadcast-shown-with-its-reason","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/exchange/ExchangeViewModel.kt"}
+{"kind":"fms","fmsId":"streams.tell-a-deliberately-ended-broadcast-from-a-lost","status":"gap","ticket":"STRMOB-0043"}
+{"kind":"fms","fmsId":"streams.automatic-catalog-refresh-only-for-a-new-list","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/model/StreamsCatalogRefreshPolicy.kt"}
+{"kind":"fms","fmsId":"streams.three-letter-language-codes-in-the-closed-language","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/streams/facets/StreamFacetTables.kt"}
+{"kind":"fms","fmsId":"broadcast.neutral-default-stream-title","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastSessionConfig.kt"}
+{"kind":"fms","fmsId":"broadcast.preview-before-start","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastPreviewBinder.kt"}
+{"kind":"fms","fmsId":"broadcast.viewer-help-link","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/BroadcastShareActivity.kt"}
+{"kind":"fms","fmsId":"broadcast.unified-broadcast-screen","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastControlManager.kt"}
+{"kind":"fms","fmsId":"broadcast.broadcast-settings-survive-a-backup-restore","status":"not-applicable","reason":"SP v1 has no settings backup-restore machinery"}
+{"kind":"fms","fmsId":"broadcast.broadcast-share-row-caption-fits-without-mid-word","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/BroadcastShareActivity.kt"}
+{"kind":"fms","fmsId":"broadcast.broadcast-lens-choice-remembered","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastEntryUi.kt"}
+{"kind":"fms","fmsId":"broadcast.acoustic-feedback-guard","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastFeedbackGuard.kt"}
+{"kind":"fms","fmsId":"broadcast.live-mode-and-lens-switch-full-screen-broadcast","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastControlManager.kt"}
+{"kind":"fms","fmsId":"broadcast.instant-first-picture-for-new-viewers","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/VideoBroadcastService.kt"}
+{"kind":"fms","fmsId":"broadcast.ready-file-broadcast","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastFileVideoService.kt"}
+{"kind":"fms","fmsId":"broadcast.phone-screen-broadcast","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastScreenService.kt"}
+{"kind":"fms","fmsId":"broadcast.password-protected-broadcast-through-the-exchange-server","status":"gap","ticket":"STRMOB-0028"}
+{"kind":"fms","fmsId":"broadcast.guest-grant","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/broadcast/ManageBroadcastGuestsUseCase.kt"}
+{"kind":"fms","fmsId":"broadcast.flashlight-during-video-broadcast","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/VideoBroadcastService.kt"}
+{"kind":"fms","fmsId":"broadcast.bright-frame-for-dark-broadcasts","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastLightFrameManager.kt"}
+{"kind":"fms","fmsId":"broadcast.lens-choice-survives-a-rotation-during-a-live","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastControlManager.kt"}
+{"kind":"fms","fmsId":"broadcast.broadcast-control-re-entry","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/BroadcastEntryActivity.kt"}
+{"kind":"fms","fmsId":"broadcast.broadcast-torch-and-bright-frame","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastControlManager.kt"}
+{"kind":"fms","fmsId":"broadcast.broadcast-screen-collapsible-groups-and-list-selectors","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastSelectionRowsManager.kt"}
+{"kind":"fms","fmsId":"broadcast.live-control-buttons-even-grid-at-large-font","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastControlManager.kt"}
+{"kind":"fms","fmsId":"broadcast.camera-broadcast-orientation-and-aspect","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/VideoBroadcastService.kt"}
+{"kind":"fms","fmsId":"broadcast.landscape-fullscreen-live-picture","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/helpers/BroadcastLandscapeVideoManager.kt"}
+{"kind":"fms","fmsId":"broadcast.exchange-auto-publish","status":"present","pointer":"exchange-core/src/main/kotlin/com/sza/streamsplayer/data/exchange/publish/BroadcastExchangePublisher.kt"}
+{"kind":"fms","fmsId":"broadcast.link-before-start","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/broadcast/BroadcastShareActivity.kt"}
+{"kind":"fms","fmsId":"broadcast.link-password-dialog-shows-the-live-protection","status":"gap","ticket":"STRMOB-0028"}
+{"kind":"fms","fmsId":"broadcast.deliberate-broadcast-end-viewers-can-tell-from-a","status":"gap","ticket":"STRMOB-0043"}
+{"kind":"fms","fmsId":"broadcast.phone-live-broadcast-over-lan","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastHttpServer.kt"}
+{"kind":"fms","fmsId":"wear-os.stream-network-channel","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/domain/repository/WearStreamChannelRepository.kt"}
+{"kind":"fms","fmsId":"wear.home-sections-and-view-modes","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.mini-programs-suite","status":"not-applicable","reason":"mini-programs are the sorter watch apps; SP watch is streams only"}
+{"kind":"fms","fmsId":"wear.rectangular-grid-cells","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/util/GridColumnFit.kt"}
+{"kind":"fms","fmsId":"wear-os.remembered-video-frame-mode","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/preferences/WearSettingsDataStore.kt"}
+{"kind":"fms","fmsId":"wear-os.stream-pinning-in-favourites","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"wear-os.stream-toolbar-sticky","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.phone-initiated-open-when-app-closed","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/wear/WatchWearListenerService.kt"}
+{"kind":"fms","fmsId":"wear.tiles","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/tile/WearStreamTileService.kt"}
+{"kind":"fms","fmsId":"wear.watch-app-background-from-phone","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/preferences/WearSettingsDataStore.kt"}
+{"kind":"fms","fmsId":"wear.complication_data_sources","status":"not-applicable","reason":"SP watch face is the declarative watchface/ module (owner decision 4.4) and cannot host code"}
+{"kind":"fms","fmsId":"wear-os.video-player-bezel-volume-and-long-press-seek","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/player/common/RotarySeek.kt"}
+{"kind":"fms","fmsId":"wear.streams-phone-pinned-ranking","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"wear.streams-facet-labels-and-usage-order","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"wear.companion","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/wear/WatchWearListenerService.kt"}
+{"kind":"fms","fmsId":"wear.background-audio-playback-service","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/service/WearPlaybackService.kt"}
+{"kind":"fms","fmsId":"wear-settings.wear-unified-toggles","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/preferences/WearSettingsDataStore.kt"}
+{"kind":"fms","fmsId":"wear-os.stream-list-counter-and-pin","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os-ui.home-recent-row-includes-last-channel","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.streams-initial-loading-state","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear.shortcut-grid-tiles","status":"not-applicable","reason":"program and section tiles of the mini-app shell; SP ships the stream tile only"}
+{"kind":"fms","fmsId":"wear.streams-pin-source-precedence","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"wear.wear-round-glass-reachability","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/theme/Theme.kt"}
+{"kind":"fms","fmsId":"wear-os.watch-audio-broadcast","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/broadcast/WearBroadcastScreen.kt"}
+{"kind":"fms","fmsId":"wear.player-composition-per-screen-size","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/player/audio/AudioPlayerScreen.kt"}
+{"kind":"fms","fmsId":"wear.streams_filtered_empty_reset","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.broadcast-stable-address","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/broadcast/WearBroadcastIdentityStore.kt"}
+{"kind":"fms","fmsId":"wear.watch-video-player-screen-off-mode","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/domain/playback/WearPlayerDisplayHoldPolicy.kt"}
+{"kind":"fms","fmsId":"wear.cast-from-watch","status":"not-applicable","reason":"FMS cast of watch file content to a TV; SP cast is the exchange cast of streams"}
+{"kind":"fms","fmsId":"wear-os.broadcast-audio-from-the-watch","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/broadcast/WearBroadcastScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.watch-listener-work-survives-service-teardown","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/wear/WatchWearListenerService.kt"}
+{"kind":"fms","fmsId":"wear-os.one-watch-name","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/wear/WatchWearListenerService.kt"}
+{"kind":"fms","fmsId":"wear.watch-picker-lists-only-transferable-resources","status":"not-applicable","reason":"resource transfer is the sorter file work"}
+{"kind":"fms","fmsId":"wear-os.watch-streams-video-audio-and-own-categories","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"wear-os.send-live-broadcast-to-watch","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/domain/usecase/SendStreamToWatchUseCase.kt"}
+{"kind":"fms","fmsId":"wear-os.live-stream-station-line","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear.clock-battery-bar","status":"not-applicable","reason":"FMS watch chrome; SP wears its own shell"}
+{"kind":"fms","fmsId":"wear-os.readable-watch-stream-filter-types","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.wrapping-stream-topic-filters","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.watch-screenshot-on-request","status":"not-applicable","reason":"screenshot companion file work of the sorter"}
+{"kind":"fms","fmsId":"wear-os-ui.home-row-offers-last-opened-program","status":"not-applicable","reason":"programs are the sorter watch apps"}
+{"kind":"fms","fmsId":"wear.background-broadcast-recovery","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/domain/broadcast/WearBroadcastSessionState.kt"}
+{"kind":"fms","fmsId":"wear-os.background-broadcast-recovery","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/domain/broadcast/WearBroadcastSessionState.kt"}
+{"kind":"fms","fmsId":"wear-os.stream-jump-to-live","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/player/audio/AudioPlayerScreen.kt"}
+{"kind":"fms","fmsId":"wear.stopwatch-ongoing-activity","status":"not-applicable","reason":"stopwatch is a sorter watch mini-app"}
+{"kind":"fms","fmsId":"wear.clock-style-mirror","status":"not-applicable","reason":"FMS clock-style family; SP watch face is the declarative watchface/ module"}
+{"kind":"fms","fmsId":"wear.face-slots-from-phone","status":"not-applicable","reason":"FMS face-slot family; SP watch face is the declarative watchface/ module"}
+{"kind":"fms","fmsId":"wear-os.watch-face-and-watch-backdrop-follow-the-app","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.watch-face-shows-the-watch-backdrop-photo","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.watch-face-battery-bars","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.watch-face-buttons-in-dial-colour-and-larger","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.phone-battery-report-heartbeat","status":"not-applicable","reason":"companion battery display of the sorter"}
+{"kind":"fms","fmsId":"wear.watch-face-store-links","status":"not-applicable","reason":"the FastMediaSorter watch face is a different product; SP ships its own face"}
+{"kind":"fms","fmsId":"wear.watch-install-offer-on-first-launch","status":"not-applicable","reason":"FMS install-offer machinery of its own suite"}
+{"kind":"fms","fmsId":"wear-os.watch-stream-pins-in-the-companion","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/service/PhoneWearListenerService.kt"}
+{"kind":"fms","fmsId":"wear-os.watch-face-screen-off-button","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.watch-face-follows-app-backdrop","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.store-watch-face-default-slots","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.store-watch-build-full-surface","status":"present","pointer":"docs/play/PLAY_LISTING.md"}
+{"kind":"fms","fmsId":"wear-os.watch-face-larger-brighter-date-line","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"wear-os.watch-broadcasts-and-receives-through-exchange","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/exchange/WearExchangeRuntime.kt"}
+{"kind":"fms","fmsId":"wear.streams-lists-fit-round-glass","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear.home-list-fits-round-glass","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/StreamsScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.watch-plays-the-account-s-broadcast-list-through","status":"not-applicable","reason":"needs the donor wear exchange stack; S0098 quiz 2026-11-14 Q1 ports only the pass hand-off, the publish state line and the cast offer onto exchange-core"}
+{"kind":"fms","fmsId":"wear-os.protected-broadcast-handed-to-the-watch-with-a-pass","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/wear/WearBroadcastHandoffReceiver.kt"}
+{"kind":"fms","fmsId":"wear-os.watch-skips-a-lan-endpoint-that-accepts-and","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/data/exchange/WearBroadcastPlaybackResolver.kt"}
+{"kind":"fms","fmsId":"wear-os.audio-player-stream-failure-and-ended-state","status":"gap","ticket":"STRMOB-0097"}
+{"kind":"fms","fmsId":"wear-os.watch-face-battery-bar-frame","status":"not-applicable","reason":"FMS dynamic watch face family; SP face is branded static (S0046)"}
+{"kind":"fms","fmsId":"internet-streams.home-screen-shortcut","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamShortcutPinManager.kt"}
+{"kind":"fms","fmsId":"internet-streams.shortcut-starts-background-playback","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/widget/StreamPlayLaunchActivity.kt"}
+{"kind":"fms","fmsId":"streams.recent-stream-shortcut-favicon-icon","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamShortcutPinManager.kt"}
+{"kind":"fms","fmsId":"sources-storage.streaming-playback-cache","status":"not-applicable","reason":"FMS cache that downloads the media files of its SMB, SFTP and cloud sources when streaming over the protocol is not viable; it does not serve internet streams (S0081 D1 row 3, owner 2026-11-14)"}
+{"kind":"fms","fmsId":"settings.pip-toggle-in-streams-group","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/settings/SettingsActivity.kt"}
+{"kind":"fms","fmsId":"video.pip_host_task","status":"not-applicable","reason":"FMS Picture-in-Picture for streams and videos opened from its launcher home screen; the host is the sorter launcher, which this product does not have (S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"launcher.stream_window_cell","status":"not-applicable","reason":"a stream window cell of the FMS desktop launcher; this product has no launcher (CLAUDE.md section 1, S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"launcher.stream_window_overlay_controls","status":"not-applicable","reason":"overlay controls of a stream window cell of the FMS desktop launcher; this product has no launcher (S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"launcher.stream_desktop_window_menu","status":"not-applicable","reason":"window menu of a stream cell of the FMS desktop launcher; this product has no launcher (S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"launcher.stream-shortcut-picker-responsiveness","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/widget/StreamLaunchWidgetConfigActivity.kt"}
+{"kind":"fms","fmsId":"launcher.empty-channel-picker-routes-to-streams-settings","status":"not-applicable","reason":"route from the FMS launcher channel picker to its Streams settings; this product has no launcher (S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"main.panel_menu_configure_shortcut","status":"not-applicable","reason":"a shortcut-configuring entry of the FMS main-window panel menu; this product has no main-window panel (S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"launcher.pinned-shortcut-restore","status":"not-applicable","reason":"restores shortcuts other apps pinned to the FMS launcher desktop after its reset; this product has no launcher desktop (S0081 quiz 2026-11-14)"}
+{"kind":"fms","fmsId":"wear-os.watch-listen-and-record","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/listen/ListenRequestScreen.kt"}
+{"kind":"fms","fmsId":"wear-os.phone-camera-on-the-watch","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/phonecamera/PhoneCameraScreen.kt"}
+{"kind":"fms","fmsId":"streams.vr-entry-for-video-streams","status":"not-applicable","reason":"VR launch of a video stream; this product has no VR flavor and no immersive player, the FMS flavor matrix is not inherited (S0081 D1 row 2, owner 2026-11-14)"}
+{"kind":"fms","fmsId":"streams.own-channel-category","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamEditDialog.kt"}
+{"kind":"fms","fmsId":"streams.refresh-offline-rule","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamHealthProbeManager.kt"}
+{"kind":"sp-only","name":"Exchange account and device-broadcast stack (Drive announce, E2E sealing, portal links, sealed relay)","pointer":"exchange-core/src/main/kotlin/com/sza/streamsplayer/data/exchange/publish/BroadcastExchangePublisher.kt","source":"S0012/S0021/S0028/S0029/S0032","note":"built from the Windows scenarios; FMS has its own exchange shape"}
+{"kind":"sp-only","name":"Phone standalone catalog integrations (Wave 1, Settings rail, Exchange shell) and facet vocabulary","pointer":"phone/src/main/java/com/sza/streamsplayer/MainActivity.kt","source":"S0011/S0004/STRMOB-0204","note":"STRMOB-0204 ported the FastMediaSorter phone catalog shell, adapters, filter/sort/info dialogs, 6 accent themes and live grid frame capture while preserving SP standalone integrations, Wave 1 features and Settings rail"}
+{"kind":"sp-only","name":"Branded declarative watch face (own id, own fonts, WFF)","pointer":"watchface/src/main/res/raw/watchface.xml","source":"S0046/S0047","note":"SP ships its own com.sza.streamsplayer.watchface"}
+{"kind":"fms","fmsId":"streams.free-text-search-by-rubric-label","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"streams.group-headers-with-one-marker-and-remembered-state","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/common/widget/CollapsibleSectionHeader.kt","ticket":"STRMOB-0180","note":"every group header of the phone is the shared header: marker by CollapsibleMarker (STRMOB-0174, its test ported by STRMOB-0180), state by CollapsibleSectionsManager (exchange__*, broadcast_control__*, exchange_diagnosis__details); the donor's streams sections and watch resource picker have no counterpart here (S0011, S0028; no resources), the launcher is outside the product, the Wear app shows no group"}
+{"kind":"fms","fmsId":"streams.inline-radio-failure-class-surfaced-at-once","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/core/playback/StreamPlaybackFailureReader.kt"}
+{"kind":"fms","fmsId":"streams.recently-played-streams-category","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamsViewModel.kt"}
+{"kind":"fms","fmsId":"streams.saved-broadcast-keys-sealed-on-the-device","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/data/broadcast/BroadcastDescriptorStore.kt"}
+{"kind":"fms","fmsId":"wear-os.broadcast-endpoint-failover","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/player/audio/AudioPlayerViewModel.kt"}
+{"kind":"fms","fmsId":"wear-os.video-broadcast-endpoint-failover-on-the-watch","status":"not-applicable","reason":"S4629 walks a video broadcast in the watch video player; here the watch plays AUDIO_ONLY broadcasts only (S0098 quiz 2026-11-14 Q1, DEVICE-EXCHANGE item CE/CH: it declares only what it plays), so no broadcast reaches the video player; the audio walk is wear-os.broadcast-endpoint-failover; decided by STRMOB-0181"}
+{"kind":"fms","fmsId":"wear-os.waiting-for-a-prepared-broadcast-on-the-watch","status":"present","pointer":"wear/src/main/java/com/sza/streamsplayer/wear/ui/streams/BroadcastWaitingScreen.kt"}
+{"kind":"fms","fmsId":"streams.paused-channel-row-state","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamSourceAdapter.kt"}
+{"kind":"fms","fmsId":"streams.finite-track-end-clears-the-mini-control","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/helpers/StreamInlineAudioManager.kt"}
+{"kind":"fms","fmsId":"streams.unconfirmed-channel-state-wording","status":"present","pointer":"phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamSourceAdapter.kt"}

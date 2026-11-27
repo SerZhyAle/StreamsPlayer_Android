@@ -1,9 +1,22 @@
+<!-- The product mark's shapes (the declared mono form of PRODUCT-IDENTITY, derived from the vector master
+     assets/identity/master/mark.svg), written by tools/identity/build-identity.ps1 - never edit them by hand.
+     STRMOB-0167, STRMOB-0193. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M10,9h4L14,6h3l-5,-5 -5,5h3v3zM9,10L6,10L6,7l-5,5 5,5v-3h3v-4zM23,12l-5,-5v3h-3v4h3v3l5,-5zM14,15h-4v3L7,18l5,5 5,-5h-3v-3z" />
+    android:viewportWidth="950.73"
+    android:viewportHeight="950.73">
+    <group
+        android:translateX="-151.64"
+        android:translateY="-142.29">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M 207 604 h 44 c 20 0 27 -12 28 -36 l 2 -34 c 1 -20 12 -29 30 -29 19 0 30 14 30 34 v 158 c 0 41 35 41 35 0 V 447 c 0 -20 12 -29 28 -29 18 0 28 12 28 30 v 172 c 0 31 25 31 25 0 V 439 c 0 -48 46 -70 84 -46 l 208 134 c 14 9 23 20 27 37 L 541 419 c -29 -18 -58 0 -58 30 v 237 c 0 48 -56 60 -57 6 0 -38 -24 -38 -24 0 v 70 c 0 69 -91 69 -91 0 V 633 c 0 -28 -10 -30 -26 -17 -9 8 -21 16 -38 16 h -40 c -21 0 -21 -28 0 -28 z" />
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M 491 825 c 13 14 30 13 48 1 l 220 -146 c 18 -12 31 -22 40 -34 v 81 c 0 40 42 40 42 0 V 441 c 0 -38 58 -38 58 0 v 238 c 0 26 31 26 31 0 V 563 c 0 -44 55 -45 59 -2 3 31 14 43 36 43 h 22 c 21 0 21 29 0 29 h -34 c -16 0 -25 -7 -37 -10 -13 -3 -18 8 -18 27 v 93 c 0 48 -57 49 -58 0 0 -30 -23 -30 -23 0 v 49 c 0 78 -96 78 -96 0 v -30 c 0 -30 -14 -35 -37 -20 L 543 845 c -24 16 -45 3 -52 -20 z" />
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M 504 468 c 0 -18 20 -24 35 -15 l 232 146 c 19 12 19 34 0 46 L 539 796 c -16 10 -35 3 -35 -15 z" />
+    </group>
 </vector>

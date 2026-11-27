@@ -7,4 +7,7 @@ class NoLegalDistribution @Inject constructor() : Distribution {
 
     // The sideload edition is published as release assets of the product repository.
     override val updatesUrl: String = "https://github.com/SerZhyAle/StreamsPlayer_Android/releases"
+
+    // S0135: the watch is answered by StandbyCameraSessionConsentPolicy (CameraConsentModule), armed in advance.
+    override val offersWatchCameraStandby: Boolean = true
 }

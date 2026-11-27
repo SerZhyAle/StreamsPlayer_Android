@@ -19,7 +19,7 @@ import com.sza.streamsplayer.core.notification.NotificationIds
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastEndpointDto
 import com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialRegistry
-import com.sza.streamsplayer.data.broadcast.auth.BroadcastLinkChoice
+import com.sza.streamsplayer.domain.usecase.broadcast.ResolveBroadcastLinkChoiceUseCase
 import com.sza.streamsplayer.data.exchange.OutgoingExchangeEntry
 import com.sza.streamsplayer.data.exchange.drive.DriveBroadcastAnnouncer
 import com.sza.streamsplayer.data.exchange.publish.BroadcastExchangePublisher
@@ -54,10 +54,16 @@ class BroadcastCaptureService : Service() {
     lateinit var driveAnnouncer: DriveBroadcastAnnouncer
 
     @Inject
+    lateinit var announceBroadcastEnd: AnnounceBroadcastEndUseCase
+
+    @Inject
     lateinit var credentialRegistry: BroadcastCredentialRegistry
 
     @Inject
     lateinit var outgoingEntry: OutgoingExchangeEntry
+
+    @Inject
+    lateinit var resolveLinkChoice: ResolveBroadcastLinkChoiceUseCase
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -221,8 +227,8 @@ class BroadcastCaptureService : Service() {
                     localPath = BroadcastHttpServer.ENDPOINT,
                     lanEndpoint = lanEndpoint,
                     tunnelPort = { scheme -> if (scheme == "http") port else null },
-                    // Item BF: this server checks the registry's pairs, so the announced broadcast is protected.
-                    linkChoice = BroadcastLinkChoice.Generated,
+                    // Item BF: this server checks the registry's pairs, so the announced broadcast follows the person's link choice.
+                    linkChoice = resolveLinkChoice(),
                 )
             },
         )
@@ -366,11 +372,18 @@ class BroadcastCaptureService : Service() {
     }
 
     private fun stopBroadcast() {
+        publication.unbind()
+        // A live session ends in contract order (LIVE-BROADCAST item T, DEVICE-EXCHANGE item DX): the exchange server
+        // and the relay hear it first, then the viewers get the end signal of the stream, then the source stops.
+        val live = _state.value is BroadcastState.Live
+        if (live) {
+            announceBroadcastEnd()
+            httpServer?.end(AnnounceBroadcastEndUseCase.STREAM_END_TIMEOUT_MS)
+        }
         // The capture loop sees the flag on its next read() return and releases the recorder itself.
         isRecording.set(false)
-        httpServer?.stop()
+        if (!live) httpServer?.stop()
         httpServer = null
-        publication.unbind()
         exchangePublisher.end()
         driveAnnouncer.end()
         _state.value = BroadcastState.Idle

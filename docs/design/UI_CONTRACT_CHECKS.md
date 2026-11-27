@@ -1,8 +1,10 @@
 # UI contract checks - clause, surface, reproducible check
 
-Every clause of the five unified UI contracts that binds a phone or Wear surface, the surface it binds, and the check
-that proves it (S0049). Versions read: `UI-SIZING` 1.1, `BUTTONS` 2.0, `BOOLEAN-OPTION` 2.0, `COLLAPSIBLE-GROUP` 1.1,
-`SETTINGS-NAVIGATION` 2.0. Decisions are in `docs/design/UI_SIZE_PROFILE.md`.
+Every clause of the five unified UI contracts that applies to a phone or Wear surface (plus the preserved phone settings
+design checks under `SETTINGS-NAVIGATION` 2.0/2.1), the surface it covers, and the check that proves it (S0049;
+`SETTINGS-NAVIGATION` scope updated 2026-11-16 in S0147 for 2.3 item F). Versions read: `UI-SIZING` 1.1, `BUTTONS` 2.0,
+`BOOLEAN-OPTION` 2.0, `COLLAPSIBLE-GROUP` 1.1, `SETTINGS-NAVIGATION` 2.0 (scope in `UI_SIZE_PROFILE.md` updated to 2.3
+item F). Decisions are in `docs/design/UI_SIZE_PROFILE.md`.
 
 A component unit test alone proves no row. The check column names a procedure of the next section. **None of them has
 run yet**: they need a release build on a device, so nothing here is measured conformance, and the registry rows do not
@@ -24,6 +26,11 @@ locale, font scale, density, contract version, date.
 | `GROW` | Repeated switching between all pages for 2 minutes with Perfetto recording: no growth in layout work, no partial frame. `adb shell dumpsys gfxinfo com.sza.streamsplayer framestats` for frame evidence. |
 
 ## SETTINGS-NAVIGATION 2.0
+
+Scope note (S0147, 2026-11-16): `SETTINGS-NAVIGATION` 2.3 item F excludes Android phone settings surfaces from contract
+obligation ("no obligation and no withdrawal"), while Wear settings pages stay in scope as in 2.2 (permanent variant:
+page lists, no rail; currently `:wear` has no settings page). StreamsPlayer Android preserves the adopted phone
+navigation shape in `docs/design/UI_SIZE_PROFILE.md` section 5, so the phone checks below stay as product design checks.
 
 | Clause | Surface | Check |
 | --- | --- | --- |
@@ -54,10 +61,10 @@ locale, font scale, density, contract version, date.
 
 | Clause | Surface | Check |
 | --- | --- | --- |
-| 2.1-2.3 one topic per group, no redundant wrapper, independent groups, recorded first-use state | Exchange server; single-topic screens | `CAP`; profile section 6 |
+| 2.1-2.3 one topic per group, no redundant wrapper, independent groups, recorded first-use state | Exchange server; Catalog sections (Device broadcasts, Pinned, Channels); single-topic screens | `CAP`; profile section 6 |
 | 3.1 header distinct from body in every theme | Exchange server | `CAP` light, dark, high contrast; `CON` |
-| 3.2 filled triangle, state not action, RTL | Exchange server | `CAP` collapsed, expanded, RTL |
-| 3.3 whole header toggles once, body does not | Exchange server | `NEG`: tap triangle, caption, empty space, body |
+| 3.2 filled triangle, state not action, RTL | Exchange server, Connection check | `CAP` collapsed, expanded, RTL |
+| 3.3 whole header toggles once, body does not | Exchange server, Connection check | `NEG`: tap triangle, caption, empty space, body |
 | 3.4 collapsed body has no space, focus or accessibility; captions wrap | Exchange server | `A11Y`; `CAP` 2.0 font scale |
 | 3.5 full content width | Exchange server | `GEO` |
 | 3.6 tokens | Exchange server | `GEO`; `CON` |
@@ -66,9 +73,9 @@ locale, font scale, density, contract version, date.
 | 4.3-4.4 packing | not enabled: profile section 6 | - |
 | 4.5 semantics, keyboard, focus before hiding | Exchange server | `A11Y` |
 | 4.6 drag cancels activation, reduced motion | Exchange server | `NEG`; animator scale 0 |
-| 4.7 state remembered, restore is no edit | Exchange server | reopen the screen, restart the process |
+| 4.7 state remembered, restore is no edit | Exchange server, Broadcast Control, Connection check | reopen the screen or the dialog, restart the process |
 | 5 examples | Exchange server, Settings pages | `CAP` |
-| 6 presentation only, stored values and defaults kept | Exchange server | static: the groups add `exchange__*` keys of their own and rename no existing preference |
+| 6 presentation only, stored values and defaults kept | Exchange server, Broadcast Control, Connection check | static: the groups add `exchange__*`, `broadcast_control__*` and `exchange_diagnosis__details` keys of their own and rename no existing preference |
 
 ## BUTTONS 2.0
 
@@ -95,7 +102,7 @@ locale, font scale, density, contract version, date.
 
 | Clause | Surface | Check |
 | --- | --- | --- |
-| 2 anatomy, geometry | Broadcast page, General, Exchange server, Filter & Sort | `GEO`; `CAP` |
+| 2 anatomy, geometry | Broadcast page, General, Exchange server, Filter dialog (`dialog_streams_filter`) | `GEO`; `CAP` |
 | 3.1 checkbox, caption, glyph toggle once; explanation and help do not | same | `NEG` |
 | 3.2 scroll cancels activation | same | `NEG` |
 | 3.3-3.4 one named checkbox, keyboard | same | `A11Y` |

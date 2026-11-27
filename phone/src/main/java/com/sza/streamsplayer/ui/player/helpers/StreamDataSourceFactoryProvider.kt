@@ -38,7 +38,8 @@ object StreamDataSourceFactoryProvider {
             .setReadTimeoutMs(READ_TIMEOUT_MS)
             .setKeepPostFor302Redirects(false)
         val authAwareFactory = DataSource.Factory {
-            RadioHttpDataSource(httpFactory.createDataSource(), requestIcyMetadata)
+            val http = RadioHttpDataSource(httpFactory.createDataSource(), requestIcyMetadata)
+            if (openSink == null) http else ListenRecordingTeeDataSource(http, openSink)
         }
         return DefaultDataSource.Factory(context, authAwareFactory)
     }

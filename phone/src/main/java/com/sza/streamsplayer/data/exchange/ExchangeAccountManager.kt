@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.data.exchange
 
+import com.sza.streamsplayer.data.exchange.publish.BroadcastExchangePublisher
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeAccountClient
 import com.sza.streamsplayer.data.exchange.session.ExchangeProductVersion
 import com.sza.streamsplayer.data.repository.StreamSourceRepository
@@ -24,6 +25,8 @@ class ExchangeAccountManager @Inject constructor(
     private val streamSourceRepository: StreamSourceRepository,
     private val watchRemoval: WatchExchangeLeaveCoordinator? = null,
     private val product: ExchangeProductVersion = ExchangeProductVersion.UNKNOWN,
+    /** The publisher of the broadcast this device announces through the account; null announces none. */
+    private val broadcastPublisher: BroadcastExchangePublisher? = null,
 ) {
     var lastWatchRemoval: WatchExchangeLeaveResult = WatchExchangeLeaveResult()
         private set
@@ -56,11 +59,11 @@ class ExchangeAccountManager @Inject constructor(
                     state = ExchangeAccountState.Connected,
                 )
                 entryStore.saveAccountEntry(updated)
-                Timber.d("S0018: re-enrolled entry deviceId=${hashId(updated.deviceId)}")
+                Timber.d("Exchange account: re-enrolled entry deviceId=${hashId(updated.deviceId)}")
                 return CreateEntryResult.Reenrolled(updated)
             } else {
                 // Replace old entry (Scope 3): remove old entry first via removal order!
-                Timber.d("S0018: replacing existing entry with new server $normalizedEndpoint")
+                Timber.d("Exchange account: replacing existing entry with a new server")
                 removeAccountEntry()
             }
         }
@@ -75,13 +78,25 @@ class ExchangeAccountManager @Inject constructor(
             state = ExchangeAccountState.Connected,
         )
         entryStore.saveAccountEntry(newEntry)
-        Timber.d("S0018: created new entry deviceId=${hashId(newEntry.deviceId)}")
+        Timber.d("Exchange account: created new entry deviceId=${hashId(newEntry.deviceId)}")
         return CreateEntryResult.Created(newEntry)
     }
 
     /**
+     * Step 0 of the removal order: signing out is a deliberate end of the broadcast this device announces through the
+     * account (LIVE-BROADCAST item T, DEVICE-EXCHANGE item DX), so `broadcast-end` goes out on the held control stream
+     * and the relay upload ends cleanly before the caller closes that stream (step 1). The LAN broadcast itself goes
+     * on, and the broadcast's own service lets the exchange holders go when the entry is removed (step 4). Bounded and
+     * never waiting for a publish in progress; with no announced broadcast or no control stream it returns at once.
+     * True when `broadcast-end` was written.
+     */
+    suspend fun endAnnouncedBroadcast(): Boolean = broadcastPublisher?.announceDeliberateEnd() ?: false
+
+    /**
      * Removes the current account entry according to Scope 8:
      * In this order, each best effort:
+     * 0. End the announced broadcast deliberately ([endAnnouncedBroadcast]; the caller runs it before step 1, and it
+     *    runs here again for a caller that holds the stream, as a replacement does).
      * 1. Close the held control stream (caller).
      * 2. Authenticate a separate stream and send `revoke` with its own `deviceId`, without `bye`.
      * 3. Forget the token
@@ -92,6 +107,7 @@ class ExchangeAccountManager @Inject constructor(
      */
     suspend fun removeAccountEntry(): RemoveEntryResult {
         val entry = entryStore.getAccountEntry() ?: return RemoveEntryResult.Success
+        endAnnouncedBroadcast()
         val devEntry = entry.toDeviceExchangeAccountEntry()
         lastWatchRemoval = watchRemoval?.remove(devEntry) ?: WatchExchangeLeaveResult()
         if (watchRemoval != null) {
@@ -116,7 +132,7 @@ class ExchangeAccountManager @Inject constructor(
                     val welcome = DeviceExchangeFrameCodec.read(connection.input, DeviceExchangeFrameCodec.MAX_FRAME_BODY)
 
                     if (welcome?.type == DeviceExchangeEnvelope.TYPE_WELCOME) {
-                        Timber.d("S0018: sending revoke own deviceId=${hashId(entry.deviceId)} on removal")
+                        Timber.d("Exchange account: sending revoke for own deviceId=${hashId(entry.deviceId)} on removal")
                         val revoke = DeviceExchangeEnvelope.of(DeviceExchangeEnvelope.TYPE_REVOKE) {
                             addProperty(DeviceExchangeAccountClient.KEY_DEVICE_ID, entry.deviceId)
                         }
@@ -126,10 +142,10 @@ class ExchangeAccountManager @Inject constructor(
                     }
                 }
             } catch (e: IOException) {
-                Timber.d(e, "S0018: server unreachable during remove; proceeding locally")
+                Timber.d(e, "Exchange account: server unreachable during remove; proceeding locally")
                 serverUnreachable = true
             } catch (e: Exception) {
-                Timber.d(e, "S0018: exception during remove wire handshake; proceeding locally")
+                Timber.d(e, "Exchange account: exception during remove wire handshake; proceeding locally")
                 serverUnreachable = true
             }
         } else {

@@ -23,8 +23,10 @@ interface WearableDataLayerRepository {
      * platform refuses to create a microphone service from the background on two counts. The answer
      * arrives separately, on `WearSyncEvents.listenAckFlow`, carrying either an address or a reason.
      */
+    suspend fun sendListenStart(nodeId: String, requestId: String)
 
     /** S2550: ends the listening session on [nodeId]. Safe to send without knowing what is running. */
+    suspend fun sendListenStop(nodeId: String, requestId: String)
 
     /**
      * S2981: whether the owner left the Wear Companion switch on.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S0105: the channel row's play-status bullet (STREAM-BANK 05 section 9.2) and the sweep that refreshes it (05 section 16). -->
+<resources>
+    <string name="stream_status_ok">Проверено онлайн</string>
+    <string name="stream_status_failed">Последний запуск не удался</string>
+    <string name="stream_status_unknown">Ещё не проверялось</string>
+    <string name="stream_status_unconfirmed">Не подтверждено онлайн</string>
+    <string name="menu_check_channels">Проверить каналы</string>
+    <string name="streams_check_probing">Проверка каналов..</string>
+</resources>

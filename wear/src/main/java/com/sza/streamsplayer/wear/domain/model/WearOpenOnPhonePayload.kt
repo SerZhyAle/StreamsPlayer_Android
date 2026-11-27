@@ -42,6 +42,7 @@ const val WEAR_PORTAL_MEDIA_KIND = "portal"
  */
 const val WEAR_HELP_TOKEN_PREFIX = "help:"
 const val WEAR_HELP_TOKEN_HOME = "${WEAR_HELP_TOKEN_PREFIX}wear:WearRoutes.HOME"
+const val WEAR_HELP_TOKEN_EXTERNAL_CONTROL = "${WEAR_HELP_TOKEN_PREFIX}wear:WearRoutes.EXTERNAL_CONTROL"
 const val WEAR_HELP_MEDIA_KIND = "help"
 
 /** S2004: what the phone did with the request. */

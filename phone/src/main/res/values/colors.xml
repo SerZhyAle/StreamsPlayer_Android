@@ -4,4 +4,159 @@
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
     <color name="color_icon_plate_teal">#FF00796B</color>
+    <!-- STRMOB-0192: the slogan of the startup brand frame - the brand navy of the icon circle in
+         the light theme; night keeps the mark's teal (values-night). -->
+    <color name="splash_slogan">@color/ic_launcher_background</color>
+
+    <!-- STRMOB-0204: FMS_A core theme palette and 6 custom accent theme tokens -->
+    <color name="blue_500">#FF1976D2</color>
+    <color name="blue_700">#FF0D47A1</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="m3_surface_variant">#FFE7E0EC</color>
+    <color name="m3_tertiary">#FF7D5260</color>
+    <color name="m3_error">#FFB3261E</color>
+    <color name="error_color">#FFD32F2F</color>
+    <color name="success_color">#FF2E7D32</color>
+
+    <color name="item_normal">#FFFFFFFF</color>
+    <color name="item_selected">#FFE3F2FD</color>
+    <color name="item_focused">#FFBBDEFB</color>
+    <color name="item_hovered">#FFF5F5F5</color>
+    <color name="item_pressed">#FFE1F5FE</color>
+    <color name="item_overlay_pressed">#22000000</color>
+    <color name="item_overlay_hovered">#11000000</color>
+    <color name="focus_indicator">#FF1976D2</color>
+    <color name="focus_button_stroke">#FF1976D2</color>
+    <color name="white_50_alpha">#80FFFFFF</color>
+    <color name="player_overlay_standard">#CC000000</color>
+    <color name="streams_media_filter_active">#FFE53935</color>
+    <color name="stream_grid_overlay_scrim">#99000000</color>
+    <color name="stream_pin_badge_bg">#FFC62828</color>
+    <item name="browse_scroll_button_tint" type="color">@color/selector_player_button_tint</item>
+
+    <!-- Dark Green accent theme -->
+    <color name="theme_dark_green_primary">#FF81C784</color>
+    <color name="theme_dark_green_primary_variant">#FF1B5E20</color>
+    <color name="theme_dark_green_on_primary">#FF0A2E0A</color>
+    <color name="theme_dark_green_background">#FF0F1A0F</color>
+    <color name="theme_dark_green_surface">#FF152015</color>
+    <color name="theme_dark_green_on_surface">#FFE6E6E6</color>
+    <color name="theme_dark_green_surface_container_lowest">#FF0B140B</color>
+    <color name="theme_dark_green_surface_container_low">#FF182418</color>
+    <color name="theme_dark_green_surface_container">#FF1C2B1C</color>
+    <color name="theme_dark_green_surface_container_high">#FF263826</color>
+    <color name="theme_dark_green_surface_container_highest">#FF314A31</color>
+    <color name="theme_dark_green_surface_variant">#FF1C2B1C</color>
+    <color name="theme_dark_green_on_surface_variant">#FFC2D0C2</color>
+    <color name="theme_dark_green_outline">#FF8A9C8A</color>
+    <color name="theme_dark_green_outline_variant">#FF455045</color>
+    <color name="theme_dark_green_primary_container">#FF2E5A30</color>
+    <color name="theme_dark_green_on_primary_container">#FFC8E6C9</color>
+    <color name="theme_dark_green_secondary_container">#FF33472F</color>
+    <color name="theme_dark_green_on_secondary_container">#FFD6E8C8</color>
+
+    <!-- Dark Blue accent theme -->
+    <color name="theme_dark_blue_primary">#FF64B5F6</color>
+    <color name="theme_dark_blue_primary_variant">#FF0D47A1</color>
+    <color name="theme_dark_blue_on_primary">#FF06243B</color>
+    <color name="theme_dark_blue_background">#FF0F1420</color>
+    <color name="theme_dark_blue_surface">#FF151B2A</color>
+    <color name="theme_dark_blue_on_surface">#FFE6E6E6</color>
+    <color name="theme_dark_blue_surface_container_lowest">#FF0A1018</color>
+    <color name="theme_dark_blue_surface_container_low">#FF172033</color>
+    <color name="theme_dark_blue_surface_container">#FF1B2638</color>
+    <color name="theme_dark_blue_surface_container_high">#FF243551</color>
+    <color name="theme_dark_blue_surface_container_highest">#FF2E4060</color>
+    <color name="theme_dark_blue_surface_variant">#FF1B2638</color>
+    <color name="theme_dark_blue_on_surface_variant">#FFC0C8D6</color>
+    <color name="theme_dark_blue_outline">#FF8893A0</color>
+    <color name="theme_dark_blue_outline_variant">#FF404A58</color>
+    <color name="theme_dark_blue_primary_container">#FF1565C0</color>
+    <color name="theme_dark_blue_on_primary_container">#FFD6E8FF</color>
+    <color name="theme_dark_blue_secondary_container">#FF2A3F5A</color>
+    <color name="theme_dark_blue_on_secondary_container">#FFCAD9EC</color>
+
+    <!-- Dark Red accent theme -->
+    <color name="theme_dark_red_primary">#FFEF9A9A</color>
+    <color name="theme_dark_red_primary_variant">#FF8E0000</color>
+    <color name="theme_dark_red_on_primary">#FF3B0A0A</color>
+    <color name="theme_dark_red_background">#FF1A0F0F</color>
+    <color name="theme_dark_red_surface">#FF241515</color>
+    <color name="theme_dark_red_on_surface">#FFE6E6E6</color>
+    <color name="theme_dark_red_surface_container_lowest">#FF160B0B</color>
+    <color name="theme_dark_red_surface_container_low">#FF261818</color>
+    <color name="theme_dark_red_surface_container">#FF2D1C1C</color>
+    <color name="theme_dark_red_surface_container_high">#FF3F2626</color>
+    <color name="theme_dark_red_surface_container_highest">#FF4A3131</color>
+    <color name="theme_dark_red_surface_variant">#FF2D1C1C</color>
+    <color name="theme_dark_red_on_surface_variant">#FFD6C2C2</color>
+    <color name="theme_dark_red_outline">#FF9C8A8A</color>
+    <color name="theme_dark_red_outline_variant">#FF504545</color>
+    <color name="theme_dark_red_primary_container">#FFC62828</color>
+    <color name="theme_dark_red_on_primary_container">#FFFFEAE7</color>
+    <color name="theme_dark_red_secondary_container">#FF4A2F2F</color>
+    <color name="theme_dark_red_on_secondary_container">#FFECCACA</color>
+
+    <!-- Light Green accent theme -->
+    <color name="theme_light_green_primary">#FF2E7D32</color>
+    <color name="theme_light_green_primary_variant">#FF1B5E20</color>
+    <color name="theme_light_green_on_primary">#FFFFFFFF</color>
+    <color name="theme_light_green_background">#FFF1F8E9</color>
+    <color name="theme_light_green_surface">#FFFFFFFF</color>
+    <color name="theme_light_green_on_surface">#FF1B1B1B</color>
+    <color name="theme_light_green_surface_container_lowest">#FFFFFFFF</color>
+    <color name="theme_light_green_surface_container_low">#FFF2F7EC</color>
+    <color name="theme_light_green_surface_container">#FFEDF4E5</color>
+    <color name="theme_light_green_surface_container_high">#FFEDF4E5</color>
+    <color name="theme_light_green_surface_container_highest">#FFE6F0DC</color>
+    <color name="theme_light_green_surface_variant">#FFEDF4E5</color>
+    <color name="theme_light_green_on_surface_variant">#FF42493E</color>
+    <color name="theme_light_green_outline">#FF72796C</color>
+    <color name="theme_light_green_outline_variant">#FFC2C9BC</color>
+    <color name="theme_light_green_primary_container">#FFB8E6BA</color>
+    <color name="theme_light_green_on_primary_container">#FF0A2E0A</color>
+    <color name="theme_light_green_secondary_container">#FFD6E8C8</color>
+    <color name="theme_light_green_on_secondary_container">#FF26331C</color>
+
+    <!-- Light Blue accent theme -->
+    <color name="theme_light_blue_primary">#FF1565C0</color>
+    <color name="theme_light_blue_primary_variant">#FF0D47A1</color>
+    <color name="theme_light_blue_on_primary">#FFFFFFFF</color>
+    <color name="theme_light_blue_background">#FFE3F2FD</color>
+    <color name="theme_light_blue_surface">#FFFFFFFF</color>
+    <color name="theme_light_blue_on_surface">#FF1B1B1B</color>
+    <color name="theme_light_blue_surface_container_lowest">#FFFFFFFF</color>
+    <color name="theme_light_blue_surface_container_low">#FFEFF4FB</color>
+    <color name="theme_light_blue_surface_container">#FFE6EFF8</color>
+    <color name="theme_light_blue_surface_container_high">#FFDCE8F4</color>
+    <color name="theme_light_blue_surface_container_highest">#FFD2E1F0</color>
+    <color name="theme_light_blue_surface_variant">#FFE6EFF8</color>
+    <color name="theme_light_blue_on_surface_variant">#FF3E4650</color>
+    <color name="theme_light_blue_outline">#FF6C747F</color>
+    <color name="theme_light_blue_outline_variant">#FFBFC7D2</color>
+    <color name="theme_light_blue_primary_container">#FFCFE3FB</color>
+    <color name="theme_light_blue_on_primary_container">#FF06243B</color>
+    <color name="theme_light_blue_secondary_container">#FFCAD9EC</color>
+    <color name="theme_light_blue_on_secondary_container">#FF1B2A3A</color>
+
+    <!-- Light Red accent theme -->
+    <color name="theme_light_red_primary">#FFC62828</color>
+    <color name="theme_light_red_primary_variant">#FF8E0000</color>
+    <color name="theme_light_red_on_primary">#FFFFFFFF</color>
+    <color name="theme_light_red_background">#FFFFEBEE</color>
+    <color name="theme_light_red_surface">#FFFFFFFF</color>
+    <color name="theme_light_red_on_surface">#FF1B1B1B</color>
+    <color name="theme_light_red_surface_container_lowest">#FFFFFFFF</color>
+    <color name="theme_light_red_surface_container_low">#FFFCF1F2</color>
+    <color name="theme_light_red_surface_container">#FFF9E8E9</color>
+    <color name="theme_light_red_surface_container_high">#FFF9E8E9</color>
+    <color name="theme_light_red_surface_container_highest">#FFF5DEDF</color>
+    <color name="theme_light_red_surface_variant">#FFF9E8E9</color>
+    <color name="theme_light_red_on_surface_variant">#FF50403F</color>
+    <color name="theme_light_red_outline">#FF7F6C6C</color>
+    <color name="theme_light_red_outline_variant">#FFD6C2C2</color>
+    <color name="theme_light_red_primary_container">#FFF8CFCF</color>
+    <color name="theme_light_red_on_primary_container">#FF3B0A0A</color>
+    <color name="theme_light_red_secondary_container">#FFECCACA</color>
+    <color name="theme_light_red_on_secondary_container">#FF3A1B1B</color>
 </resources>

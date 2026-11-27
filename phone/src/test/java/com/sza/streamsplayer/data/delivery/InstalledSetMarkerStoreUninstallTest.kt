@@ -1,17 +1,16 @@
 package com.sza.streamsplayer.data.delivery
 
 import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.sza.streamsplayer.domain.delivery.DeliverableSet
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -22,27 +21,33 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 /**
- * S0064: the two marker-store operations the uninstall path rests on, run against real files and a real
- * DataStore - a payload goes with its directory and nothing beside it, and a stamp goes without touching
- * the flag or the other set's stamp.
+ * S0064: the two marker-store operations the uninstall path rests on - a payload goes with its
+ * directory and nothing beside it, and a stamp goes without touching the flag or the other set's
+ * stamp. The payload cases run against real files; the preferences run in memory, since the unit
+ * under test owns its prefs keys, not DataStore's file persistence.
  */
 class InstalledSetMarkerStoreUninstallTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-
-    @After
-    fun tearDown() {
-        scope.cancel()
-    }
-
     private fun store(): InstalledSetMarkerStore {
         val context = mockk<Context>()
         every { context.filesDir } returns tmp.root
-        val dataStore = PreferenceDataStoreFactory.create(scope = scope) { File(tmp.root, "markers.preferences_pb") }
-        return InstalledSetMarkerStore(context, dataStore)
+        // In-memory DataStore: the unit under test owns its own prefs keys, not the file-rename
+        // persistence of PreferenceDataStoreFactory, whose desktop-JVM storage cannot rename over
+        // its own read handle on Windows (as KeystoreBroadcastPasswordStoreTest records). The
+        // payload-directory cases below stay on real files.
+        return InstalledSetMarkerStore(context, MemoryPreferencesDataStore())
+    }
+
+    private class MemoryPreferencesDataStore : DataStore<Preferences> {
+        private val state = MutableStateFlow<Preferences>(emptyPreferences())
+        override val data: Flow<Preferences> = state
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences {
+            state.value = transform(state.value)
+            return state.value
+        }
     }
 
     private fun payloadFile(set: DeliverableSet, name: String): File =

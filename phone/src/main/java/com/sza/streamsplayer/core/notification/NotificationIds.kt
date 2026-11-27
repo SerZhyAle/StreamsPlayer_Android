@@ -64,6 +64,9 @@ object NotificationIds {
     /** S3908: the system refused a watch-initiated SOS from the background; a tap opens the window. */
     const val SOS_START_FROM_WATCH = 4214
 
+    /** S4609: a broadcast the background audio service gave up on with no window in front; a tap opens the catalog. */
+    const val BROADCAST_STOPPED_IN_BACKGROUND = 4215
+
     /** Foreground notification of the shared-link download worker. */
     const val LINK_DOWNLOAD_PROGRESS = 7100
 
@@ -81,6 +84,21 @@ object NotificationIds {
 
     /** Installed/failed notification of the deliverable download worker, one slot per deliverable set. */
     val DELIVERABLE_DOWNLOAD_RESULTS: IntRange = IntRange(start = 7600, endInclusive = 7699)
+
+    /** S4116: a cast offered by another device of the account, one slot per broadcast id. */
+    val EXCHANGE_CAST: IntRange = IntRange(start = 7700, endInclusive = 7799)
+
+    /** S4211: one failed-run notification per scheduled operation, so one failing schedule never hides another. */
+    val SCHEDULED_OPERATION_FAILURES: IntRange = IntRange(start = 7800, endInclusive = 7899)
+
+    /** S4226: a clipboard value travelling to or from the exchange server, carrying its Cancel action. */
+    const val EXCHANGE_CLIPBOARD_PROGRESS = 7900
+
+    /** S4226: how the last clipboard send or get ended. */
+    const val EXCHANGE_CLIPBOARD_RESULT = 7901
+
+    /** STRMOB-0168: a consent question for a request from another device of the account, one slot per request. */
+    val REMOTE_COMMAND_CONSENT: IntRange = IntRange(start = 8000, endInclusive = 8099)
 
     /** MediaProjection screenshot capture service. */
     const val SCREEN_CAPTURE = 0x4053

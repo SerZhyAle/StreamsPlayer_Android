@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    STRMOB-0192: the phone's startup brand frame - the launcher icon with the product slogan
+    underneath, held over the main screen for one beat right after the platform starting window
+    hands over (the donor's S2556 pattern, the slogan in place of its clock).
+
+    The platform starting window cannot host the line: it is assembled by the system from theme
+    attributes and its icon slot accepts a picture, never live text, so a localized slogan on the
+    phone's startup can only be drawn by a surface the app owns. The background is the window
+    background, the colour that window continues, so the two read as one splash rather than two.
+
+    No layout-land counterpart on purpose: the composition is a single centred column and is
+    identical in both orientations; a short landscape window shrinks the weight-carried icon slot
+    rather than pushing the slogan off screen.
+
+    clickable without focusable: the root is a scrim that swallows taps aimed at the main screen
+    underneath during the beat, not a control anyone activates - taking D-pad focus would hand the
+    user a focus target that disappears from under them 700 ms later.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/startup_brand_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/windowBackground"
+    android:clickable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp">
+
+        <!-- fitCenter, not centerInside: the adaptive icon's intrinsic canvas is 108dp and would
+             render far smaller than the circle the platform starting window shows; fitCenter
+             scales it up to the 240dp slot, whose visible circle matches that window's icon
+             (measured 418 px on the API 35 emulator against this slot's ~420 px). The fixed slot
+             caps the growth, so it cannot blow up past it on a tablet. -->
+        <ImageView
+            android:id="@+id/startup_brand_icon"
+            android:layout_width="240dp"
+            android:layout_height="240dp"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
+
+        <!-- Serif italic: the donor draws its slogan in Georgia Italic (baked to contours); Georgia
+             is not an Android font and is a licensed Microsoft face, so the platform serif italic
+             carries the same look. Colour is the dedicated splash_slogan pair (brand navy in the
+             light theme, the mark's teal in night), the donor's dedicated slogan-colour pattern. -->
+        <TextView
+            android:id="@+id/startup_brand_slogan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/splash_slogan"
+            android:textColor="@color/splash_slogan"
+            android:fontFamily="serif"
+            android:textStyle="italic"
+            android:textSize="18sp"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+</FrameLayout>

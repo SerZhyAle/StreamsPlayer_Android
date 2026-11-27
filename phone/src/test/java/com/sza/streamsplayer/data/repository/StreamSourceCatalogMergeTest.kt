@@ -114,6 +114,53 @@ class StreamSourceCatalogMergeTest {
     }
 
     @Test
+    fun playlistImport_014_preservesExistingRowAndStoresSuppliedUrlVerbatim() = runTest {
+        repo.add(manualEntry("existing-1", "http://example.test/"))
+
+        val inserted = repo.addAllIgnoringDuplicates(
+            listOf(
+                manualEntry("dup-1", "HTTP://EXAMPLE.test:80").copy(sourceOrigin = "IMPORTED", title = "Changed"),
+                manualEntry("new-1", "HTTP://Other.test:80/live/").copy(sourceOrigin = "IMPORTED"),
+            ),
+        )
+
+        assertEquals(1, inserted)
+        val existing = dao.getById("existing-1")!!
+        assertEquals("http://example.test/", existing.url)
+        assertEquals("My channel", existing.title)
+        assertNull(dao.getById("dup-1"))
+        assertEquals("HTTP://Other.test:80/live/", dao.getById("new-1")!!.url)
+    }
+
+    @Test
+    fun playlistImport_014_keepsDistinctNonRootSlashSchemeQueryFragmentAndUserinfoVerbatim() = runTest {
+        val urls = listOf(
+            "http://example.test/",
+            "https://example.test/",
+            "http://example.test/live",
+            "http://example.test/live/",
+            "http://example.test/Live",
+            "http://example.test/live?a=1&b=2",
+            "http://example.test/live?b=2&a=1",
+            "http://example.test/live?A=1&b=2",
+            "http://example.test/live#One",
+            "http://example.test/live#two",
+            "http://User@example.test/live",
+            "http://user@example.test/live",
+            "rtsp://example.test",
+            "rtsp://example.test/",
+        )
+        val entities = urls.mapIndexed { index, url ->
+            manualEntry("id-$index", url).copy(sourceOrigin = "IMPORTED")
+        }
+
+        val inserted = repo.addAllIgnoringDuplicates(entities)
+
+        assertEquals(urls.size, inserted)
+        assertEquals(urls.toSet(), dao.allUrls().toSet())
+    }
+
+    @Test
     fun mergeCatalog_prunedChannelReturns_keepsPinPositionAndOutcome() = runTest {
         repo.mergeCatalog(listOf(catalogEntry(0), catalogEntry(1)))
         repo.pinToTop("cat-1")

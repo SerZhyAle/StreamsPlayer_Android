@@ -44,6 +44,7 @@ class BroadcastPublishFakeServerTest {
 
     private companion object {
         const val TEST_TOKEN = "TEST_DEVICE_TOKEN_CANARY_32_BYTES"
+        const val UPLOAD_END = "upload-end"
     }
 
     private val capturedLogs = mutableListOf<String>()
@@ -309,6 +310,64 @@ class BroadcastPublishFakeServerTest {
         assertEquals(0, ByteBuffer.wrap(endChunk).int)
     }
 
+    // ---------------------------------------------------------------- deliberate end (item T, item DX)
+
+    private suspend fun publishedWithRunningUpload() {
+        publisher.start(session())
+        val live = awaitState { it is BroadcastExchangePublisher.PublishState.Published }
+        assertTrue("expected Published, was $live", live is BroadcastExchangePublisher.PublishState.Published)
+        assertNotNull(awaitEnvelope(type = DeviceExchangeEnvelope.TYPE_UPLOAD))
+        publisher.writeFrame(byteArrayOf(0xFF.toByte(), 0xF1.toByte(), 1, 2, 3))
+        assertNotNull("the upload carries a chunk before the end", server.chunks.poll(5, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun `a deliberate end writes broadcast-end before the relay upload's zero-length end, once`() = runBlocking {
+        publishedWithRunningUpload()
+
+        assertTrue("broadcast-end was written", publisher.endDeliberately())
+
+        val endChunk = server.chunks.poll(5, TimeUnit.SECONDS)
+        assertEquals(0, ByteBuffer.wrap(endChunk).int)
+        val off = awaitState { it is BroadcastExchangePublisher.PublishState.Off }
+        assertTrue("the holders let go, was $off", off is BroadcastExchangePublisher.PublishState.Off)
+        assertEquals(listOf(DeviceExchangeEnvelope.TYPE_BROADCAST_END, UPLOAD_END), endWrites.toList())
+        val end = awaitEnvelope(type = DeviceExchangeEnvelope.TYPE_BROADCAST_END)
+        assertEquals(server.lastBroadcastId(), end?.string("broadcastId"))
+        assertEquals("no second broadcast-end", null, awaitEnvelope(timeoutMs = 500, type = DeviceExchangeEnvelope.TYPE_BROADCAST_END))
+    }
+
+    @Test
+    fun `with no control stream the deliberate end waits for nothing and the upload still ends cleanly`() = runBlocking {
+        publishedWithRunningUpload()
+        // The control stream is gone (sign-out closed it, or the network dropped it); the upload is its own stream.
+        controlStream.setEntry(null)
+
+        val began = System.nanoTime()
+        val written = publisher.endDeliberately()
+        val tookMs = (System.nanoTime() - began) / 1_000_000
+
+        assertFalse("nothing to write broadcast-end on", written)
+        assertTrue(
+            "never held for the server: $tookMs ms",
+            tookMs < BroadcastExchangePublisher.END_ANNOUNCE_TIMEOUT_MS + BroadcastExchangePublisher.RELAY_FINISH_TIMEOUT_MS,
+        )
+        val endChunk = server.chunks.poll(5, TimeUnit.SECONDS)
+        assertEquals(0, ByteBuffer.wrap(endChunk).int)
+        assertEquals(listOf(UPLOAD_END), endWrites.toList())
+    }
+
+    @Test
+    fun `the plain end writes broadcast-end before it closes the relay upload`() = runBlocking {
+        publishedWithRunningUpload()
+
+        publisher.endAndAwait()
+
+        val endChunk = server.chunks.poll(5, TimeUnit.SECONDS)
+        assertEquals(0, ByteBuffer.wrap(endChunk).int)
+        assertEquals(listOf(DeviceExchangeEnvelope.TYPE_BROADCAST_END, UPLOAD_END), endWrites.toList())
+    }
+
     // ---------------------------------------------------------------- video relay upload
 
     @Test
@@ -557,7 +616,33 @@ class BroadcastPublishFakeServerTest {
     /** Plain-socket stand-in for the TLS connector, as in DeviceExchangeFakeServerTest. */
     private inner class FakeConnector : ExchangeConnector {
         override fun connect(host: String, port: Int, trust: ExchangeTrust): ExchangeConnection =
-            ExchangeConnection(Socket(host, port), "SHA256:fakecert")
+            ExchangeConnection(RecordingSocket(host, port), "SHA256:fakecert")
+    }
+
+    /**
+     * The end signals in the order this device wrote them, over every stream it opened: a frame naming
+     * `broadcast-end` on the control stream, the zero-length chunk on the upload stream. Read on the writing side,
+     * so the order is the client's own and no server thread can reorder it.
+     */
+    private val endWrites = CopyOnWriteArrayList<String>()
+
+    private inner class RecordingSocket(host: String, port: Int) : Socket(host, port) {
+        private val raw: java.io.OutputStream get() = super.getOutputStream()
+        private val recording by lazy {
+            object : java.io.FilterOutputStream(raw) {
+                override fun write(b: ByteArray, off: Int, len: Int) {
+                    out.write(b, off, len)
+                    val bytes = b.copyOfRange(off, off + len)
+                    when {
+                        len == RelayChunk.LENGTH_FIELD_BYTES && bytes.all { it == 0.toByte() } -> endWrites.add(UPLOAD_END)
+                        String(bytes, Charsets.UTF_8).contains("\"${DeviceExchangeEnvelope.TYPE_BROADCAST_END}\"") ->
+                            endWrites.add(DeviceExchangeEnvelope.TYPE_BROADCAST_END)
+                    }
+                }
+            }
+        }
+
+        override fun getOutputStream(): java.io.OutputStream = recording
     }
 
     /**

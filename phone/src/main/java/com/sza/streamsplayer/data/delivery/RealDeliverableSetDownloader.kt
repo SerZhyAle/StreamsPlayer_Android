@@ -131,7 +131,7 @@ class RealDeliverableSetDownloader @Inject constructor(
     ): Boolean {
         for (url in file.sources) {
             try {
-                if (downloadOne(url, dest, baseBytes, totalEstimate)) {
+                if (downloadOne(url, dest, baseBytes, totalEstimate, capBytes = file.sha256.isBlank())) {
                     return true
                 }
                 Timber.w("Delivery source returned no payload: %s", url)
@@ -152,7 +152,8 @@ class RealDeliverableSetDownloader @Inject constructor(
         url: String,
         dest: File,
         baseBytes: Long,
-        totalEstimate: Long
+        totalEstimate: Long,
+        capBytes: Boolean
     ): Boolean {
         val request = Request.Builder().url(url).build()
         val outcome = StreamBankFetchRetry.fetch<Boolean>(
@@ -165,7 +166,7 @@ class RealDeliverableSetDownloader @Inject constructor(
                     if (body == null) {
                         StreamBankFetchRetry.Attempt.Done(false)
                     } else {
-                        writeBody(body.byteStream(), dest, baseBytes, totalEstimate)
+                        writeBody(body.byteStream(), dest, baseBytes, totalEstimate, capBytes)
                         StreamBankFetchRetry.Attempt.Done(true)
                     }
                 } else {
@@ -181,7 +182,8 @@ class RealDeliverableSetDownloader @Inject constructor(
         source: java.io.InputStream,
         dest: File,
         baseBytes: Long,
-        totalEstimate: Long
+        totalEstimate: Long,
+        capBytes: Boolean
     ) {
         source.use { input ->
             dest.outputStream().use { output ->
@@ -196,8 +198,10 @@ class RealDeliverableSetDownloader @Inject constructor(
                     output.write(buffer, 0, read)
                     fileBytes += read
                     // STREAM-BANK rule 8: stop at the ceiling instead of filling filesDir first and
-                    // refusing afterwards; the failover loop treats this like any other dead source.
-                    if (fileBytes > PayloadIntegrityVerifier.MAX_UNVERIFIED_RESOURCE_BYTES) {
+                    // refusing afterwards; the failover loop treats this like any other dead source. The
+                    // verifier applies the ceiling only to a file with no pinned hash ([capBytes]), so
+                    // stopping the stream at the same line refuses earlier, never differently.
+                    if (capBytes && fileBytes > PayloadIntegrityVerifier.MAX_UNVERIFIED_RESOURCE_BYTES) {
                         throw IOException("payload over the ${PayloadIntegrityVerifier.MAX_UNVERIFIED_RESOURCE_BYTES} byte ceiling")
                     }
                     val cumulative = baseBytes + fileBytes

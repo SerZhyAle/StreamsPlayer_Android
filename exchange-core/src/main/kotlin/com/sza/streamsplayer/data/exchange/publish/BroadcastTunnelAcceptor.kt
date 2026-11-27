@@ -96,6 +96,7 @@ class BroadcastTunnelAcceptor(
         val local = Socket().apply { connect(java.net.InetSocketAddress(localHost, port), 5_000) }
         local.soTimeout = READ_TIMEOUT_MS.toInt()
         connection.socket.soTimeout = READ_TIMEOUT_MS.toInt()
+        Timber.d("S0032: tunnel id=$tunnelHash bridging, inner TLS=${tunnelIdentity != null} sealed=$sealed")
         val tls = if (tunnelIdentity != null) {
             BroadcastTunnelTls.serve(tunnelIdentity.context, connection.input, connection.output, connection)
         } else null

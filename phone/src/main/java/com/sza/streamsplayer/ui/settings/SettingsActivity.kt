@@ -1,7 +1,9 @@
 package com.sza.streamsplayer.ui.settings
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -12,7 +14,9 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ScrollView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -26,17 +30,23 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sza.streamsplayer.R
+import com.sza.streamsplayer.broadcast.ArmWatchCameraStandbyUseCase
 import com.sza.streamsplayer.core.util.LocaleHelper
 import com.sza.streamsplayer.core.util.ThemeModeStore
 import com.sza.streamsplayer.core.util.UiLanguageCatalog
+import com.sza.streamsplayer.core.util.errorUnlessCancellation
 import com.sza.streamsplayer.databinding.ActivitySettingsBinding
 import com.sza.streamsplayer.databinding.PageSettingsBroadcastBinding
 import com.sza.streamsplayer.databinding.PageSettingsGeneralBinding
 import com.sza.streamsplayer.distribution.Distribution
 import com.sza.streamsplayer.domain.delivery.DeliverableSet
 import com.sza.streamsplayer.domain.delivery.ExtensionItem
+import com.sza.streamsplayer.domain.model.StreamDefaultSort
+import com.sza.streamsplayer.domain.model.StreamMediaTypeFilter
+import com.sza.streamsplayer.domain.model.StreamTrackLanguage
 import com.sza.streamsplayer.domain.model.StreamsCatalogRefreshPolicy
 import com.sza.streamsplayer.domain.repository.SettingsRepository
+import com.sza.streamsplayer.domain.usecase.streams.ClearStreamPlayOutcomesUseCase
 import com.sza.streamsplayer.ui.broadcast.helpers.BroadcastSettingsPanelManager
 import com.sza.streamsplayer.ui.common.help.HelpKeys
 import com.sza.streamsplayer.ui.common.help.HelpOpenManager
@@ -71,6 +81,8 @@ class SettingsActivity : AppCompatActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var broadcastPanelManager: BroadcastSettingsPanelManager
     @Inject lateinit var distribution: Distribution
+    @Inject lateinit var armWatchCameraStandby: ArmWatchCameraStandbyUseCase
+    @Inject lateinit var clearStreamPlayOutcomes: ClearStreamPlayOutcomesUseCase
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var screenStore: SettingsScreenStore
@@ -80,6 +92,14 @@ class SettingsActivity : AppCompatActivity() {
 
     private val pages = mutableMapOf<String, Page>()
     private var flushBroadcastPanel: (() -> Unit)? = null
+
+    // S0135: the standby row asks for the camera and the microphone together. The launcher is registered here, in the
+    // field initialiser, so a result that arrives after a recreation still reaches the row of the rebuilt page.
+    private var watchCameraStandbyRow: WatchCameraStandbyRowManager? = null
+    private val watchCameraStandbyPermissions =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+            watchCameraStandbyRow?.onPermissionResult(grants[Manifest.permission.CAMERA] == true)
+        }
 
     /** The page being prepared; a newer activation cancels it, so an old result never replaces the current page. */
     private var pageWork: Job? = null
@@ -96,6 +116,7 @@ class SettingsActivity : AppCompatActivity() {
         get() = resources.configuration.screenWidthDp >= TWO_PANE_MIN_WIDTH_DP
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -281,13 +302,25 @@ class SettingsActivity : AppCompatActivity() {
                 getString(R.string.settings_theme_system),
                 getString(R.string.settings_theme_light),
                 getString(R.string.settings_theme_dark),
+                getString(R.string.settings_theme_dark_green),
+                getString(R.string.settings_theme_dark_blue),
+                getString(R.string.settings_theme_dark_red),
+                getString(R.string.settings_theme_light_green),
+                getString(R.string.settings_theme_light_blue),
+                getString(R.string.settings_theme_light_red),
             )
         )
         page.rowTheme.setSelection(ThemeModeStore.read(this).ordinal)
         page.rowTheme.setOnItemSelectedListener { index ->
             Timber.d("S0049: theme row chosen")
             val mode = modes[index]
-            if (mode != ThemeModeStore.read(this)) ThemeModeStore.save(this, mode)
+            val previous = ThemeModeStore.read(this)
+            if (mode != previous) {
+                ThemeModeStore.save(this, mode)
+                if (mode.nightMode == previous.nightMode) {
+                    recreate()
+                }
+            }
         }
 
         UiLanguageCatalog.ensureInitialized(this)
@@ -338,6 +371,138 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // S0141: the entries follow each enum's declaration order, so the chosen position maps back with entries[index];
+        // they are the labels of the catalog screen itself (Filter & Sort and the media chips), the audio kind as "Radio".
+        val sorts = StreamDefaultSort.entries
+        page.rowDefaultSort.setEntries(
+            listOf(
+                getString(R.string.sort_name),
+                getString(R.string.sort_topic),
+                getString(R.string.sort_language),
+                getString(R.string.sort_country),
+                getString(R.string.sort_recent),
+            )
+        )
+        page.rowDefaultSort.setSelection(settings.streamsDefaultSort.ordinal)
+        page.rowDefaultSort.setOnItemSelectedListener { index ->
+            Timber.d("S0141: default order row chosen")
+            val sort = sorts[index]
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.streamsDefaultSort == sort) latest else latest.copy(streamsDefaultSort = sort)
+                }
+            }
+        }
+
+        val mediaFilters = StreamMediaTypeFilter.entries
+        page.rowDefaultMediaFilter.setEntries(
+            listOf(
+                getString(R.string.filter_all),
+                getString(R.string.filter_radio),
+                getString(R.string.filter_video),
+            )
+        )
+        page.rowDefaultMediaFilter.setSelection(settings.streamsDefaultMediaFilter.ordinal)
+        page.rowDefaultMediaFilter.setOnItemSelectedListener { index ->
+            Timber.d("S0141: default media kind row chosen")
+            val filter = mediaFilters[index]
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.streamsDefaultMediaFilter == filter) latest else latest.copy(streamsDefaultMediaFilter = filter)
+                }
+            }
+        }
+
+        // STRMOB-0206: global default audio and subtitle track languages for streams; order matches StreamTrackLanguage.entries.
+        val trackLanguages = StreamTrackLanguage.entries
+        val trackLanguageEntries = listOf(
+            getString(R.string.language_default),
+            getString(R.string.language_english),
+            getString(R.string.language_russian),
+            getString(R.string.language_ukrainian),
+        )
+        page.rowDefaultAudioLanguage.setEntries(trackLanguageEntries)
+        page.rowDefaultAudioLanguage.setSelection(settings.streamsDefaultAudioLanguage.ordinal)
+        page.rowDefaultAudioLanguage.setOnItemSelectedListener { index ->
+            Timber.d("STRMOB-0206: default audio language row chosen")
+            val language = trackLanguages[index]
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.streamsDefaultAudioLanguage == language) {
+                        latest
+                    } else {
+                        latest.copy(streamsDefaultAudioLanguage = language)
+                    }
+                }
+            }
+        }
+
+        page.rowDefaultSubtitleLanguage.setEntries(trackLanguageEntries)
+        page.rowDefaultSubtitleLanguage.setSelection(settings.streamsDefaultSubtitleLanguage.ordinal)
+        page.rowDefaultSubtitleLanguage.setOnItemSelectedListener { index ->
+            Timber.d("STRMOB-0206: default subtitle language row chosen")
+            val language = trackLanguages[index]
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.streamsDefaultSubtitleLanguage == language) {
+                        latest
+                    } else {
+                        latest.copy(streamsDefaultSubtitleLanguage = language)
+                    }
+                }
+            }
+        }
+
+        // STRMOB-0206: opt-in resilient buffering profile (5 s start-up cushion + silent loader reconnects).
+        page.rowSmartBuffering.setCheckedSilently(settings.streamsSmartBuffering)
+        page.rowSmartBuffering.setOnCheckedChangeListener { checked ->
+            Timber.d("STRMOB-0206: smart buffering row chosen")
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.streamsSmartBuffering == checked) latest else latest.copy(streamsSmartBuffering = checked)
+                }
+            }
+        }
+
+        // S0106: the audio visualizer switch; the catalog reads it at each radio tap.
+        page.rowVisualizeAudio.setCheckedSilently(settings.visualizeAudioAsMusic)
+        page.rowVisualizeAudio.setOnCheckedChangeListener { checked ->
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.visualizeAudioAsMusic == checked) latest else latest.copy(visualizeAudioAsMusic = checked)
+                }
+            }
+        }
+
+        // S0132: the Picture-in-Picture switch. The row follows the test of PictureInPictureManager.isSupported, so it is
+        // absent exactly where the player offers no window.
+        val pipSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        page.rowPictureInPicture.isVisible = pipSupported
+        page.rowPictureInPicture.setCheckedSilently(settings.enablePictureInPicture)
+        page.rowPictureInPicture.setOnCheckedChangeListener { checked ->
+            Timber.d("S0132: picture-in-picture row chosen")
+            lifecycleScope.launch {
+                settingsRepository.updateSettings { latest ->
+                    if (latest.enablePictureInPicture == checked) latest else latest.copy(enablePictureInPicture = checked)
+                }
+            }
+        }
+
+        // S0135: the watch camera standby switch. The row is present only in the edition that answers the watch from a
+        // standing arrangement; the other one confirms each request on the phone's notification.
+        if (distribution.offersWatchCameraStandby) {
+            watchCameraStandbyRow = WatchCameraStandbyRowManager(
+                activity = this,
+                row = page.rowWatchCameraStandby,
+                standby = armWatchCameraStandby,
+                settingsRepository = settingsRepository,
+                requestPermissions = { permissions -> watchCameraStandbyPermissions.launch(permissions) },
+            ).also { it.bind() }
+        }
+
+        page.btnClearPlayStatuses.setOnClickListener { confirmClearPlayStatuses() }
+
         bindChannelPictures(
             page.rowChannelPreviews,
             DeliverableSet.CHANNEL_PREVIEW_ATLAS,
@@ -378,6 +543,32 @@ class SettingsActivity : AppCompatActivity() {
             megabytes = channelPictures.sizeMegabytes(set)
             row.render(state, megabytes)
         }
+    }
+
+    // STRMOB-0206: clearing every channel's OK/FAIL play-status mark is irreversible, so confirmation is mandatory;
+    // channels and pins themselves are never touched.
+    @Suppress("TooGenericExceptionCaught")
+    private fun confirmClearPlayStatuses() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings_streams_clear_statuses)
+            .setMessage(R.string.settings_streams_clear_statuses_confirm)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                Timber.d("STRMOB-0206: clear play statuses confirmed")
+                lifecycleScope.launch {
+                    try {
+                        clearStreamPlayOutcomes()
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            R.string.settings_streams_clear_statuses_done,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } catch (e: Exception) {
+                        e.errorUnlessCancellation("SettingsActivity: failed to clear stream play statuses")
+                    }
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .showBoundToHost(this)
     }
 
     // The action is destructive, so the confirmation cannot be skipped and names what goes and how much it frees.

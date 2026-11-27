@@ -2,6 +2,7 @@ package com.sza.streamsplayer.wear.domain.usecase
 
 import android.net.Uri
 import com.sza.streamsplayer.wear.domain.model.SOURCE_ID_STREAM
+import com.sza.streamsplayer.wear.domain.model.WearBroadcastStartState
 import com.sza.streamsplayer.wear.domain.model.WearMediaFile
 import com.sza.streamsplayer.wear.domain.model.WearStreamChannel
 import com.sza.streamsplayer.wear.domain.model.WearStreamPlaybackTarget
@@ -11,6 +12,7 @@ import com.sza.streamsplayer.wear.domain.repository.PlaybackSetManager
 import com.sza.streamsplayer.wear.domain.repository.SelectedMediaManager
 import com.sza.streamsplayer.wear.domain.repository.WearPreferencesRepository
 import com.sza.streamsplayer.wear.domain.repository.WearStreamUsageRepository
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 /**
@@ -28,6 +30,7 @@ class PrepareWearStreamPlaybackUseCase @Inject constructor(
     private val playbackSetManager: PlaybackSetManager,
     private val usageRepository: WearStreamUsageRepository,
     private val preferencesRepository: WearPreferencesRepository,
+    private val watchStart: WatchWearBroadcastStartUseCase? = null,
 ) {
 
     /**
@@ -44,6 +47,15 @@ class PrepareWearStreamPlaybackUseCase @Inject constructor(
         channel: WearStreamChannel,
         siblings: List<WearStreamChannel> = emptyList(),
     ): WearStreamPlaybackTarget {
+        // S4692, LIVE-BROADCAST item S: the relay bridge opens without asking the relay, so a link whose broadcast
+        // has not started would hand the player a 404; one look at the relay decides between waiting and playing.
+        // Nothing is counted or selected for a channel that waits.
+        val start = watchStart
+        if (start != null && start.pendingUntilMs(channel.url) != null &&
+            start(channel.url).first() != WearBroadcastStartState.Started
+        ) {
+            return WearStreamPlaybackTarget(fileId = 0L, isVideo = false, waitingForStart = true)
+        }
         val isVideo = channel.isVideoKind()
         val mediaFile = channel.toWearMediaFile(isVideo)
 

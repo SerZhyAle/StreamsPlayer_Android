@@ -13,9 +13,15 @@
 
       record-port.ps1 -Source .../Foo.kt -Destination .../Foo.kt -Refresh
           the destination now carries FastMediaSorter's newer version of the file: the row takes the
-          source's current hash, gets carriedOn, and loses any decision made about an older version
+          source's current hash, gets carriedOn, and loses any decision made about an older version. The
+          destination's normalized hash (destSha256, S0078) is re-recorded as it is now, and the row loses
+          its outboundBaseline marker and any outboundJudgment (S0107): from the carry on, an edit here is
+          measured against the carried version, at the carriedOn date.
 
-    Run it after the destination file is in place. The destination must exist.
+    Run it after the destination file is in place. The destination must exist. The row also records
+    destSha256 (S0078), the SHA-256 of the destination after normalization (line endings to LF, the
+    package com.sza.streamsplayer renamed back to com.sza.fastmediasorter): the ledger then watches both
+    directions - a FastMediaSorter edit arrives as drift, an edit made here shows up in check-outbound.ps1.
 
 .PARAMETER Source
     Path of the source file relative to the FastMediaSorter root.
@@ -63,6 +69,7 @@ if (-not (Test-Path -LiteralPath $destinationFile -PathType Leaf)) {
 $rows = Read-PortLedger $ledgerPath
 $existing = Find-LedgerRow $rows $sourcePath $destinationPath
 $hash = Get-Sha256 $sourceFile
+$destHash = Get-NormalizedDestinationSha256 $destinationFile
 
 if ($Refresh) {
     if ($existing.Count -ne 1) { throw "-Refresh: no ledger row for $sourcePath -> $destinationPath." }
@@ -70,10 +77,13 @@ if ($Refresh) {
     $was = $row['sourceSha256']
     $row['sourceSha256'] = $hash
     $row['carriedOn'] = $Date
+    $row['destSha256'] = $destHash
+    $row.Remove('outboundBaseline')
     $row.Remove('decision')
+    $row.Remove('outboundJudgment')
     Write-PortLedger $ledgerPath $rows
-    if ($was -eq $hash) { Write-Host "record-port: $sourcePath was already at $($hash.Substring(0, 12)); carriedOn set to $Date." }
-    else { Write-Host "record-port: $sourcePath carried, $($was.Substring(0, 12)) -> $($hash.Substring(0, 12))." }
+    if ($was -eq $hash) { Write-Host "record-port: $sourcePath was already at $($hash.Substring(0, 12)); carriedOn set to $Date; destSha256 $($destHash.Substring(0, 12))." }
+    else { Write-Host "record-port: $sourcePath carried, $($was.Substring(0, 12)) -> $($hash.Substring(0, 12)); destSha256 $($destHash.Substring(0, 12))." }
     exit 0
 }
 
@@ -83,7 +93,7 @@ if ($sameDestination.Count -gt 0) {
     throw "The ledger already ports $($sameDestination[0]['source']) to $destinationPath; one destination has one source."
 }
 
-$rows.Add(@{ source = $sourcePath; sourceSha256 = $hash; destination = $destinationPath; portedOn = $Date })
+$rows.Add(@{ source = $sourcePath; sourceSha256 = $hash; destination = $destinationPath; portedOn = $Date; destSha256 = $destHash })
 Write-PortLedger $ledgerPath $rows
-Write-Host "record-port: $sourcePath -> $destinationPath at $($hash.Substring(0, 12))."
+Write-Host "record-port: $sourcePath -> $destinationPath at $($hash.Substring(0, 12)); destSha256 $($destHash.Substring(0, 12))."
 exit 0

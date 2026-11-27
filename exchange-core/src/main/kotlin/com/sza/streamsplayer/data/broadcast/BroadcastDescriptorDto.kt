@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.data.broadcast
 
+import com.google.gson.annotations.JsonAdapter
 import com.google.gson.annotations.SerializedName
 
 /**
@@ -26,8 +27,14 @@ data class BroadcastDescriptorDto(
     @SerializedName("auth") val auth: BroadcastAuthDto? = null,
     /** The own pair from an opened directory record's box (DEVICE-EXCHANGE item BF); never on a shared descriptor. */
     @SerializedName("credentials") val credentials: BroadcastCredentialsDto? = null,
+    /** LIVE-BROADCAST item S: present when the broadcast has not started yet. Optional at schema version 1. */
+    @JsonAdapter(BroadcastPendingDeserializer::class)
+    @SerializedName("pending") val pending: BroadcastPendingDto? = null,
 ) {
     val isProtected: Boolean get() = auth?.isPasswordV1 == true
+
+    /** True for a link handed out before its broadcast started (LIVE-BROADCAST item S). */
+    val isPending: Boolean get() = pending != null
 
     /**
      * Returns explicit [endpoints] if present and non-empty, or synthesizes a single legacy endpoint

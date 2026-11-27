@@ -29,4 +29,15 @@ object WearSyncEvents {
     val watchPlaybackStateFlow = _watchPlaybackStateFlow.asSharedFlow()
     suspend fun emitStreamTransferAck(ack: WearStreamTransferAck) = _streamTransferAckFlow.emit(ack)
     suspend fun emitWatchPlaybackState(state: WearPlaybackStatePayload?) = _watchPlaybackStateFlow.emit(state)
+
+    /**
+     * S2550: the watch's answer to a listen command - an address to play, or a reason it refused.
+     *
+     * Replays the last one because the answer waits on a tap on the watch and may arrive minutes
+     * later; the collector tells a stale answer from the awaited one by its request id.
+     */
+    private val _listenAckFlow =
+        MutableSharedFlow<com.sza.streamsplayer.domain.model.WearListenAckPayload>(replay = 1, extraBufferCapacity = 4)
+    val listenAckFlow: SharedFlow<com.sza.streamsplayer.domain.model.WearListenAckPayload> = _listenAckFlow.asSharedFlow()
+    suspend fun emitListenAck(ack: com.sza.streamsplayer.domain.model.WearListenAckPayload) = _listenAckFlow.emit(ack)
 }

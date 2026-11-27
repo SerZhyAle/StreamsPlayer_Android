@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S0105: the three colours of the play-status bullet, STREAM-BANK 05 section 9.2. Shape and description carry the meaning too. -->
+<resources>
+    <color name="stream_status_ok">#FF2E7D32</color>
+    <color name="stream_status_failed">#FFC62828</color>
+    <color name="stream_status_unknown">#FFF9A825</color>
+</resources>

@@ -7,5 +7,16 @@
 -keep class com.sza.streamsplayer.data.exchange.WatchExchangeLeaveRequest { *; }
 -keep class com.sza.streamsplayer.data.exchange.WatchExchangeLeaveAck { *; }
 
+# Gson reflects on the pending descriptor fields and constructs the field adapter at runtime.
+-keepclassmembers,allowobfuscation class com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto {
+    @com.google.gson.annotations.JsonAdapter <fields>;
+}
+-keepclassmembers,allowobfuscation class com.sza.streamsplayer.data.broadcast.BroadcastPendingDto {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+-keep,allowobfuscation class com.sza.streamsplayer.data.broadcast.BroadcastPendingDeserializer {
+    public <init>();
+}
+
 # Channel actions retain a Gson snapshot in Fragment arguments across recreation.
 -keep class com.sza.streamsplayer.data.local.db.StreamSourceEntity { *; }

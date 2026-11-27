@@ -1,0 +1,56 @@
+{
+  "shape": 1,
+  "contract": "GOOGLE-PLAY 0.1",
+  "apps": {
+    "com.sza.streamsplayer": {
+      "consoleAppId": "4972961129584993008",
+      "usedVersionCodes": [],
+      "modules": {
+        "phone": {
+          "formFactor": "phone",
+          "targetApiFloor": 36,
+          "floorReadDate": "2026-11-16",
+          "declaredFgsTypes": [
+            "mediaPlayback",
+            "microphone",
+            "mediaProjection"
+          ],
+          "declaredFgsPermissions": [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+          ],
+          "baseline": null
+        },
+        "wear": {
+          "formFactor": "wear",
+          "targetApiFloor": 35,
+          "floorReadDate": "2026-11-16",
+          "declaredFgsTypes": [
+            "mediaPlayback",
+            "microphone"
+          ],
+          "declaredFgsPermissions": [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+          ],
+          "baseline": null
+        }
+      }
+    },
+    "com.sza.streamsplayer.watchface": {
+      "consoleAppId": "4976077107533670611",
+      "usedVersionCodes": [],
+      "modules": {
+        "watchface": {
+          "formFactor": "wear",
+          "targetApiFloor": 35,
+          "floorReadDate": "2026-11-16",
+          "declaredFgsTypes": [],
+          "declaredFgsPermissions": [],
+          "baseline": null
+        }
+      }
+    }
+  }
+}

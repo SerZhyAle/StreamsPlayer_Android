@@ -2,7 +2,7 @@
 <!-- S0038: Own on the watch - personal channels together with the live broadcasts of the account's other devices. -->
 <resources>
     <string name="wear_own_section_live">В ефірі на моїх пристроях</string>
-    <string name="wear_own_section_saved">Збережені потоки</string>
+    <string name="wear_own_section_saved">Збережені канали</string>
     <string name="wear_own_device_unnamed">Пристрій без назви</string>
     <string name="wear_own_live_untitled">Пряма трансляція</string>
     <string name="wear_own_kind_audio">Звук</string>
@@ -17,7 +17,7 @@
     <string name="wear_own_live_save">Зберегти</string>
     <string name="wear_own_live_save_desc">Зберегти «%1$s» як канал</string>
     <string name="wear_own_live_empty">Зараз інші пристрої нічого не транслюють.</string>
-    <string name="wear_own_saved_empty">Тут з’являться потоки, надіслані з телефона, і трансляції, які ви збережете.</string>
+    <string name="wear_own_saved_empty">Тут з’являться канали, надіслані з телефона, і трансляції, які ви збережете.</string>
     <string name="wear_own_filtered_empty">Нічого не знайдено за пошуком.</string>
     <string name="wear_own_refresh">Оновити</string>
     <string name="wear_own_retry">Повторити</string>

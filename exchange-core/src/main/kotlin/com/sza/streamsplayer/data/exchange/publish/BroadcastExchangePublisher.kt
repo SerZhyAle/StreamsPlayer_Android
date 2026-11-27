@@ -23,7 +23,9 @@ import com.sza.streamsplayer.data.exchange.session.DeviceExchangeE2eKeyStore
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeWelcome
 import com.sza.streamsplayer.data.security.e2e.E2eBroadcastSeals
 import com.sza.streamsplayer.data.security.e2e.E2eBytes
+import com.sza.streamsplayer.data.exchange.directory.ExchangeGrantAudiences
 import com.sza.streamsplayer.data.security.e2e.E2ePeer
+import com.sza.streamsplayer.data.security.e2e.E2eRecipient
 import com.sza.streamsplayer.data.security.e2e.E2eRecipients
 import com.sza.streamsplayer.data.security.e2e.E2eRelayRecords
 import com.sza.streamsplayer.data.security.e2e.E2eSealedBox
@@ -32,14 +34,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import com.sza.streamsplayer.data.exchange.ExchangeLog as Timber
+import java.util.concurrent.ConcurrentLinkedDeque
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,6 +75,8 @@ class BroadcastExchangePublisher @Inject constructor(
     private val e2eTrust: ExchangeE2eTrust? = null,
     /** Item BF: the pairs of a protected broadcast; a session with no [Session.linkChoice] never begins one. */
     private val credentials: BroadcastCredentialRegistry? = null,
+    /** Item BD: the live broadcast's guest grants, sent as `grant` after `broadcast-started`; null sends none. */
+    private val grants: ExchangeBroadcastGrants? = null,
 ) : DeviceExchangeControlStream.Listener {
 
 
@@ -156,8 +164,18 @@ class BroadcastExchangePublisher @Inject constructor(
     private var lastEndpoints: List<BroadcastEndpointDto> = emptyList()
 
     private val active = AtomicReference<Session?>(null)
+
+    /** Written under [mutex]; read without it only by [announceDeliberateEnd], which must never wait for the lock. */
+    @Volatile
     private var broadcastId: String? = null
+
+    /** Written under [mutex]; read without it only by [announceDeliberateEnd]. */
+    @Volatile
     private var uploader: BroadcastRelayUploader? = null
+
+    /** The id whose `broadcast-end` [announceDeliberateEnd] already wrote, so [endAndAwait] does not write it twice. */
+    @Volatile
+    private var endWrittenFor: String? = null
     private var tunnels: BroadcastTunnelAcceptor? = null
     private var cast: CastRequestSender? = null
     private var refusedOnce = false
@@ -175,6 +193,31 @@ class BroadcastExchangePublisher @Inject constructor(
     /** The [BroadcastCredentialRegistry.revision] the server last heard; read and written under [mutex] only. */
     private var announcedRevision: Long? = null
     private var revisionJob: Job? = null
+
+    /**
+     * Item DJ: the guest devices of every grant, from the member's `directory`; null until one arrives. Written on
+     * the reading thread, so pushes keep their order.
+     */
+    @Volatile
+    private var grantAudience: Map<String, List<E2eRecipient>>? = null
+
+    /** The [grantAudience] the grants were last sealed to; read and written under [mutex] only. */
+    private var grantKey: String? = null
+
+    /** Item BD: grant ids written and not answered yet, oldest first; a grant sent again is answered again. */
+    private val unansweredGrants = ConcurrentLinkedDeque<String>()
+
+    /** Item BD: the source's kept guests, given each new broadcast at its start; null keeps none. */
+    @Volatile
+    var guestKeeper: BroadcastGuestKeeper? = null
+
+    /** The live broadcast's id while the server holds it, for the guests it is given to (item BD); else null. */
+    val announcedBroadcastId: String?
+        get() = broadcastId?.takeIf { _state.value is PublishState.Published }
+
+    /** The source the announced broadcast's guests are kept for: its `sourceId`, else its mode. */
+    val announcedSourceKey: String?
+        get() = active.get()?.takeIf { announcedBroadcastId != null }?.let { sourceKeyOf(it) }
 
     /** Cast answers for the UI; settable any time, independent of the publish state. */
     var onCastResult: ((CastRequestSender.CastResult) -> Unit)? = null
@@ -196,7 +239,15 @@ class BroadcastExchangePublisher @Inject constructor(
             relayKeys?.begin(id)
             tunnelIdentities?.ensure(id)
             // Item BF: announced through the server, the broadcast is protected from here until [endAndAwait].
-            session.linkChoice?.let { choice -> credentials?.begin(id, choice) }
+            session.linkChoice?.let { choice ->
+                credentials?.begin(id, choice)
+                Timber.d("S0028: link choice set id=${BroadcastTunnelAcceptor.hashId(id)} mode=${choice::class.simpleName}")
+            }
+            // Item BD: the source's kept guests get this broadcast again, each with a new pair and key, before the
+            // first upload so the first epoch's ring carries their keys too.
+            grants?.clear()
+            unansweredGrants.clear()
+            grants?.let { held -> keptGuests(sourceKeyOf(session)).forEach { guest -> held.add(id, guest) } }
             refusedOnce = false
             relayGivenUp = false
             announcedMaxListeners = null
@@ -258,6 +309,34 @@ class BroadcastExchangePublisher @Inject constructor(
         if (_state.value is PublishState.Published) cast?.cast(id, receiverDeviceId)
     }
 
+    /**
+     * The receivers of the account the live broadcast can be cast to (S0095): another device than this one, whose
+     * declared `plays` pairs or summary cover an endpoint of the record. Null while nothing is published or the
+     * server has sent no directory yet - the picker then says it could not get the list; empty when no device
+     * can play it.
+     */
+    suspend fun castTargets(): List<CastEligibility.Target>? = mutex.withLock {
+        if (_state.value !is PublishState.Published || directoryState == null) return@withLock null
+        CastEligibility.targets(directoryDevices, entryStore.getEntry()?.deviceId, lastEndpoints)
+    }
+
+    /** Sends every guest grant again on the live control stream (item BD), so a grant made now reaches the server now. */
+    fun resendGrants() {
+        scope.launch {
+            mutex.withLock {
+                val id = broadcastId ?: return@withLock
+                if (_state.value is PublishState.Published) sendGrants(id)
+            }
+        }
+    }
+
+    /**
+     * Withdraws one guest grant at the server (item BD); false when no control stream is welcomed. The grant's pair
+     * leaves the `verifiers` through [ExchangeBroadcastGrants.remove], which the caller makes as well.
+     */
+    suspend fun ungrant(grantId: String): Boolean =
+        controlStream.post(ExchangeBroadcastGrantEnvelopes.ungrant(grantId))
+
     /** One encoded frame for the relay upload; nothing when no upload is running. */
     fun writeFrame(frame: ByteArray) {
         uploader?.writeFrame(frame)
@@ -275,19 +354,28 @@ class BroadcastExchangePublisher @Inject constructor(
         cast?.stop(broadcastId, receiverDeviceId)
     }
 
-    /** Ends the publish: the zero-length chunk, `broadcast-end`, and the holders let go. */
+    /** Ends the publish: `broadcast-end`, the zero-length chunk, and the holders let go. */
     fun end() { scope.launch { endAndAwait() } }
 
     suspend fun endAndAwait() {
         mutex.withLock {
             val id = broadcastId
             active.set(null)
+            // Item DX: `broadcast-end` goes out before any stream of the broadcast closes - the relay upload and the
+            // tunnels below. No answer exists for it (7.4); with no control stream it is skipped at once, and a
+            // dropped stream ends the broadcast anyway, because a device going offline ends its broadcasts (7.3).
+            if (id != null && endWrittenFor != id) postEnd(id)
             broadcastId = null
+            endWrittenFor = null
             relayKeys?.end()
             tunnelIdentities?.end()
             revisionJob?.cancel()
             revisionJob = null
             announcedRevision = null
+            // Item BD: a broadcast's guest grants live and end with it; the server drops them with `broadcast-end`.
+            grants?.clear()
+            grantKey = null
+            unansweredGrants.clear()
             credentials?.end()
             uploader?.close()
             uploader = null
@@ -300,19 +388,43 @@ class BroadcastExchangePublisher @Inject constructor(
             announcedMaxListeners = null
             _published.value = null
             lastRecipientsKey = null
-            if (id != null) {
-                // No answer exists for `broadcast-end` (7.4); a dropped stream ends it anyway,
-                // because a device going offline ends its broadcasts (7.3).
-                controlStream.post(
-                    DeviceExchangeEnvelope.of(DeviceExchangeEnvelope.TYPE_BROADCAST_END) {
-                        addProperty(KEY_BROADCAST_ID, id)
-                    }
-                )
-            }
             controlStream.updateBroadcastActive(false)
             _state.value = PublishState.Off
         }
     }
+
+    /**
+     * The deliberate end of the live broadcast (`LIVE-BROADCAST` item T, `DEVICE-EXCHANGE` item DX) - the person's
+     * stop, signing out, closing the app - called by the broadcast's own stop path before it closes any stream of
+     * the broadcast: `broadcast-end` first, then the relay upload's clean end, then the holders let go on this
+     * publisher's scope. Safe on the main thread: the write runs on this publisher's scope and every wait is bounded,
+     * so a dead server delays the stop by at most [END_ANNOUNCE_TIMEOUT_MS] and [RELAY_FINISH_TIMEOUT_MS], and with
+     * no control stream nothing is waited for. True when `broadcast-end` was written.
+     */
+    fun endDeliberately(): Boolean = runBlocking { announceDeliberateEnd() }.also { end() }
+
+    /**
+     * The two ordered, bounded steps of a deliberate end that need no lock - `broadcast-end`, then the relay upload's
+     * clean end - for a stop path whose own flow lets the holders go later with [endAndAwait]. A publish still waiting
+     * for its answer holds [mutex] for up to the request window, and the stop is never held for the server (item DX).
+     */
+    suspend fun announceDeliberateEnd(): Boolean {
+        val id = broadcastId ?: return false
+        // A `welcome` or an answer arriving from here on opens nothing for this broadcast.
+        active.set(null)
+        val write = scope.async { postEnd(id) }
+        val written = withTimeoutOrNull(END_ANNOUNCE_TIMEOUT_MS) { write.await() } == true
+        endWrittenFor = id
+        uploader?.finish(RELAY_FINISH_TIMEOUT_MS)
+        Timber.d("Deliberate end id=${BroadcastTunnelAcceptor.hashId(id)} written=$written")
+        return written
+    }
+
+    private suspend fun postEnd(id: String): Boolean = controlStream.post(
+        DeviceExchangeEnvelope.of(DeviceExchangeEnvelope.TYPE_BROADCAST_END) {
+            addProperty(KEY_BROADCAST_ID, id)
+        }
+    )
 
     /**
      * 27 item DK: the outward descriptor - the one a person hands over as a link, a file or a barcode -
@@ -411,6 +523,8 @@ class BroadcastExchangePublisher @Inject constructor(
                 ),
             )
             when {
+                // Item DX: a deliberate end wrote `broadcast-end` while this start waited; nothing opens after it.
+                active.get() !== session -> return
                 answer == null -> {
                     Timber.d("S0021: broadcast-start unanswered for id=${BroadcastTunnelAcceptor.hashId(id)}")
                 }
@@ -424,6 +538,10 @@ class BroadcastExchangePublisher @Inject constructor(
                     startExchangePaths(session, entry, welcome, id)
                     _published.value = PublishedEndpoints(id, lastEndpoints)
                     _state.value = PublishState.Published(session.mode.name, BroadcastTunnelAcceptor.hashId(id))
+                    // Item BD: the guest grants follow `broadcast-started` on every welcomed stream.
+                    unansweredGrants.clear()
+                    grantKey = grantAudience?.let(ExchangeGrantAudiences::keyOf)
+                    sendGrants(id)
                 }
             }
         }
@@ -553,6 +671,74 @@ class BroadcastExchangePublisher @Inject constructor(
         }
     }
 
+    /**
+     * Item BD: every guest grant of broadcast [id] as `grant {grantId, guest, broadcastId, sealed}`, called under
+     * [mutex] - so a pass that read the audience before a grant was listed cannot land its registering box after the
+     * real one a later pass sent, which would replace it at the server (item DJ). Nothing goes on a server that does
+     * not seal, before the member's `directory` arrived, or from a device with no key (item DP: no clear fallback).
+     */
+    private suspend fun sendGrants(id: String) {
+        val held = grants?.grants?.value?.filter { it.broadcastId == id }.orEmpty()
+        if (held.isEmpty()) return
+        if (controlStream.currentWelcome()?.features?.contains(FEATURE_SEALED) != true) return
+        val audience = grantAudience ?: return
+        val deviceId = entryStore.getEntry()?.deviceId ?: return
+        val self = e2eKeys?.existing(deviceId)?.let { E2eSelf(deviceId, it) } ?: return
+        held.forEach { grant ->
+            val payload = grantPayload(id, grant.grantId) ?: return@forEach
+            val envelope = ExchangeBroadcastGrantEnvelopes.broadcastGrant(grant.grantId, grant.guest, id, payload) { box ->
+                ExchangeBroadcastGrantEnvelopes.box(grant.grantId, self, audience, box)
+            } ?: return@forEach
+            if (controlStream.post(envelope)) unansweredGrants.addLast(grant.grantId)
+            Timber.d("S0159: grant sent, listed=%s", audience.containsKey(grant.grantId))
+        }
+    }
+
+    private fun sourceKeyOf(session: Session): String = session.sourceId ?: session.mode.name
+
+    /** A store that cannot be read keeps no guest for this broadcast; the broadcast itself goes on. */
+    private suspend fun keptGuests(sourceKey: String): List<String> = try {
+        guestKeeper?.broadcastGuests(sourceKey).orEmpty()
+    } catch (failure: java.io.IOException) {
+        Timber.w(failure, "Exchange publish: kept guests not read")
+        emptyList()
+    }
+
+    /** Items BF and DK: the grant's own pair, its relay group key and the tunnel pin, only ever inside its box. */
+    private fun grantPayload(id: String, grantId: String): com.google.gson.JsonObject? {
+        val pair = credentials?.guestPair(grantId) ?: return null
+        return com.google.gson.JsonObject().apply {
+            add(
+                E2eBroadcastSeals.KEY_CREDENTIALS,
+                com.google.gson.JsonObject().apply {
+                    addProperty(KEY_CREDENTIAL_USER, pair.user)
+                    addProperty(KEY_CREDENTIAL_PASSWORD, pair.password)
+                },
+            )
+            relayKeys?.linkKey(id, grantId)?.let { addProperty(E2eBroadcastSeals.KEY_RELAY_KEY, E2eBytes.b64url(it)) }
+            tunnelIdentities?.current(id)?.pin?.let { addProperty(E2eBroadcastSeals.KEY_TUNNEL_PIN, it) }
+        }
+    }
+
+    /** `granted` marks its grant; it is the answer of the oldest write of that id. */
+    private fun onGranted(envelope: DeviceExchangeEnvelope) {
+        val grantId = envelope.string(DeviceExchangeEnvelope.KEY_GRANT_ID) ?: return
+        unansweredGrants.removeFirstOccurrence(grantId)
+        grants?.markGranted(grantId)
+    }
+
+    /**
+     * Item BD: a grant's refusal carries no grant id, so a grant reason while a written grant is unanswered belongs
+     * to the oldest one; any other refusal is not a grant's and is left alone.
+     */
+    private fun onRefused(envelope: DeviceExchangeEnvelope) {
+        val reason = envelope.string(DeviceExchangeEnvelope.KEY_REASON)
+        if (reason !in ExchangeBroadcastGrantEnvelopes.GRANT_REFUSALS) return
+        unansweredGrants.pollFirst() ?: return
+        grants?.markRefusedPending()
+        Timber.w("Exchange publish: grant refused (%s)", reason)
+    }
+
     /** Item DV: one entry per pair that may listen, and an empty array for an unprotected or open link. */
     private suspend fun verifiersJson(): com.google.gson.JsonArray = com.google.gson.JsonArray().apply {
         credentials?.verifiers().orEmpty().forEach { verifier ->
@@ -607,6 +793,7 @@ class BroadcastExchangePublisher @Inject constructor(
                 },
                 sourceUrl = session.relaySourceUrl,
                 sealers = sealers,
+                internalPair = credentials?.internalPair,
                 onAccepted = {
                     session.onRelayAccepted()
                     if (session.relaySourceUrl != null) scope.launch {
@@ -670,11 +857,15 @@ class BroadcastExchangePublisher @Inject constructor(
         when (envelope.type) {
             DeviceExchangeEnvelope.TYPE_OPEN -> tunnels?.onOpen(envelope)
             DeviceExchangeEnvelope.TYPE_CAST_RESULT -> cast?.onCastResult(envelope)
+            DeviceExchangeEnvelope.TYPE_GRANTED -> onGranted(envelope)
+            DeviceExchangeEnvelope.TYPE_REFUSED -> onRefused(envelope)
             DeviceExchangeEnvelope.TYPE_DIRECTORY -> {
                 runCatching {
                     val snapshot = directoryClient.parseSnapshot(envelope)
                     directoryDevices = snapshot.devices
                     directoryState = DeviceExchangeDirectoryState.of(snapshot)
+                    // Item BD: a member that gave nothing carries no `grants` - an empty audience, not an unknown one.
+                    grantAudience = ExchangeGrantAudiences.whole(envelope.members)
                     onDirectoryChanged()
                 }
             }
@@ -685,6 +876,7 @@ class BroadcastExchangePublisher @Inject constructor(
                     if (current is DeviceExchangeDirectoryState.Outcome.Applied) {
                         directoryState = current.state
                         directoryDevices = current.state.directory.devices
+                        grantAudience = ExchangeGrantAudiences.changed(grantAudience, envelope.members)
                         onDirectoryChanged()
                     }
                 }
@@ -710,6 +902,13 @@ class BroadcastExchangePublisher @Inject constructor(
                 val nextKey = E2eRecipients.keyOf(recipients)
                 if (nextKey != lastRecipientsKey) {
                     sendRecordUpdate(session, id)
+                }
+                // Item DJ: a grant goes again with the same grantId and a new box when its guest's devices change;
+                // the audience arrives with the member's directory, so a grant may wait here for its first box.
+                val nextGrantKey = grantAudience?.let(ExchangeGrantAudiences::keyOf)
+                if (nextGrantKey != grantKey) {
+                    grantKey = nextGrantKey
+                    sendGrants(id)
                 }
             }
         }
@@ -745,6 +944,12 @@ class BroadcastExchangePublisher @Inject constructor(
     }
 
     companion object {
+        /** How long a deliberate end waits for `broadcast-end` to be written (item DX); the donor's bound. */
+        const val END_ANNOUNCE_TIMEOUT_MS = 750L
+
+        /** How long a deliberate end waits for the relay upload's zero-length chunk; the donor's bound. */
+        const val RELAY_FINISH_TIMEOUT_MS = 750L
+
         private const val KEY_BROADCAST = "broadcast"
         private const val KEY_BROADCAST_ID = "broadcastId"
         private const val KEY_MAX_LISTENERS = "maxListeners"

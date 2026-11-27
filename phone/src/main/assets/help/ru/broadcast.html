@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Справка - Управление вещанием</title>
 <link rel="stylesheet" href="../help.css">
 </head>
@@ -14,11 +15,12 @@
 <a href="index.html">Оглавление справки</a><span class="sep" aria-hidden="true">/</span><span>Управление вещанием</span>
 </nav>
 <header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
 <img class="mark-inline" src="../img/exchange-mark-small.svg" width="28" height="28" alt="Media Exchange Server">
 <h1>Управление вещанием</h1>
 </header>
 <h2>Для чего этот экран</h2>
-<p class="lead">Превратите телефон в живую станцию: он передаёт звук или звук и картинку с камеры на другие устройства. Вы выбираете, что передавать, запускаете и раздаёте ссылку или QR-код.</p>
+<p class="lead">Превратите телефон в живую станцию: он передаёт звук или звук и картинку с камеры, готовый файл или собственный экран на другие устройства. Вы выбираете, что передавать, запускаете и раздаёте ссылку или QR-код.</p>
 <figure class="shot">
 <img class="on-light" src="../img/broadcast-ru-light.jpg" alt="Снимок экрана: Управление вещанием">
 <img class="on-dark" src="../img/broadcast-ru-dark.jpg" alt="Снимок экрана: Управление вещанием">
@@ -27,16 +29,20 @@
 <h2>Порядок действий</h2>
 <ol class="order">
 <li>Выберите, что передавать, в разделе «Режим вещания» <a class="ref" href="#mode">3</a>, и камеру <a class="ref" href="#camera">4</a>, если в передаче есть картинка.</li>
+<li>Чтобы передать готовый файл, нажмите «Вещать готовый файл» <a class="ref" href="#guide">19</a>; чтобы передать то, что на экране, нажмите «Вещать экран» <a class="ref" href="#file">20</a>.</li>
 <li>Один раз проверьте настройки <a class="ref" href="#settings">5</a>: название, качество звука и то, пойдёт ли вещание ещё и через ваш сервер обмена.</li>
 <li>Нажмите «Начать вещание» <a class="ref" href="#start">6</a>. В первый раз Android спросит про микрофон, камеру и уведомления.</li>
 <li>Дайте слушателям QR-код или ссылку <a class="ref" href="#link">14</a>: «Копировать ссылку» <a class="ref" href="#copy">15</a>, «Экспорт в файл» <a class="ref" href="#export">16</a> или «Отправить» <a class="ref" href="#send">17</a>.</li>
 <li>Следите за числом слушателей <a class="ref" href="#listeners">2</a>. «Остановить вещание» <a class="ref" href="#stop">12</a> завершает его для всех.</li>
+<li>Кнопки эфира и блок со ссылкой лежат каждый в своей группе, которая сворачивается и разворачивается; приложение запоминает выбор. В альбомной ориентации живая картинка с камеры занимает весь экран: нажмите на неё, чтобы вернуть кнопки управления, и нажмите ещё раз, чтобы скрыть их.</li>
 </ol>
 <h2>Элементы</h2>
 <div class="elements">
 <h3>Верх экрана</h3>
 <details class="el" id="help">
-<summary><span class="mk">1</span><span><span class="name">Справка</span><span class="one">Открывает эту страницу.</span></span></summary>
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Справка</span><span class="one">Открывает эту страницу.</span></span></summary>
 <div class="full">
 <p>Пока вы в эфире, вещание продолжается и при открытой странице.</p>
 <dl class="facts">
@@ -90,6 +96,24 @@
 </dl>
 </div>
 </details>
+<details class="el" id="file">
+<summary><span class="mk">20</span><span><span class="name">Вещать готовый файл</span><span class="one">Вещает готовый файл.</span></span></summary>
+<div class="full">
+<p>Открывает выбор файла с музыкой или фильмом. Музыка передаётся как вещание звука, фильм - как вещание с картинкой и звуком, под именем файла; слушатели открывают его по той же ссылке и QR-коду, что и любое другое вещание. Вещание заканчивается вместе с файлом. Кнопка видна, пока не идёт ни одно вещание.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>«Остановить вещание» завершает его.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="screen">
+<summary><span class="mk">21</span><span><span class="name">Вещать экран</span><span class="one">Вещает экран этого телефона.</span></span></summary>
+<div class="full">
+<p>Android каждый раз спрашивает, можно ли приложению захватывать экран. Разрешите, и то, что показывает экран, передаётся как вещание картинки без звука. Разрешение действует на одно это вещание: оно заканчивается, когда вы останавливаете вещание или завершаете захват из строки состояния Android. Кнопка видна, пока не идёт ни одно вещание.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>«Остановить вещание» завершает его, как и завершение захвата в строке состояния Android.</dd>
+</dl>
+</div>
+</details>
 <h3>Пока вы в эфире</h3>
 <details class="el" id="camera-toggle">
 <summary><span class="mk">7</span><span><span class="name">Камера ВКЛ / ВЫКЛ</span><span class="one">Камера включена или выключена.</span></span></summary>
@@ -109,6 +133,18 @@
 <p>Меняет камеру прямо в эфире.</p>
 </div>
 </details>
+<details class="el" id="torch">
+<summary><span class="mk">22</span><span><span class="name">Фонарик ВЫКЛ</span><span class="one">Подсвечивает кадр вспышкой камеры.</span></span></summary>
+<div class="full">
+<p>Показывается, пока в передаче есть камера, она включена и у камеры, которая в эфире, есть вспышка. Выключение камеры, смена камеры на камеру без вспышки и завершение вещания гасят фонарик.</p>
+</div>
+</details>
+<details class="el" id="light-frame">
+<summary><span class="mk">23</span><span><span class="name">Яркая рамка ВЫКЛ</span><span class="one">Подсвечивает лицо белой рамкой по краям экрана.</span></span></summary>
+<div class="full">
+<p>Показывается, пока в передаче есть камера. Повышает яркость только этого экрана, а не настройку телефона; когда вы уходите с экрана, яркость возвращается. Рамка гаснет, если погасить экран или завершить вещание.</p>
+</div>
+</details>
 <details class="el" id="screen-off">
 <summary><span class="mk">10</span><span><span class="name">Погасить экран</span><span class="one">Позволяет экрану погаснуть.</span></span></summary>
 <div class="full">
@@ -121,7 +157,13 @@
 <details class="el" id="to-watch">
 <summary><span class="mk">11</span><span><span class="name">Передать на часы</span><span class="one">Передаёт вещание на часы.</span></span></summary>
 <div class="full">
-<p>Показывается, пока вы в эфире и парные часы доступны. Приложение сообщает, воспроизводят ли часы вещание сразу или сохранили его, чтобы вы открыли.</p>
+<p>Показывается, пока вы в эфире и парные часы доступны. Приложение сообщает, воспроизводят ли часы вещание сразу или сохранили его, чтобы вы открыли. Вещание, защищённое паролем, уходит вместе с паролем, и часы воспроизводят его через ваш сервер обмена.</p>
+</div>
+</details>
+<details class="el" id="cast">
+<summary><span class="mk">24</span><span><span class="name">Cast на мои устройства</span><span class="one">Воспроизводит это вещание на других устройствах вашего аккаунта.</span></span></summary>
+<div class="full">
+<p>Показывается, пока вещание идёт через ваш сервер обмена. Открывает список ваших устройств, которые могут его воспроизвести, с отметкой «в сети» или «не в сети»; отметьте одно или несколько и нажмите «Cast на мои устройства». Каждое устройство отвечает, и приложение сообщает, воспроизводит ли оно вещание или почему нет.</p>
 </div>
 </details>
 <details class="el" id="stop">
@@ -167,8 +209,17 @@
 <p>Открывает системное окно «Поделиться»: вы выбираете чат, почту или приложение, куда уйдёт ссылка.</p>
 </div>
 </details>
+<details class="el" id="guests">
+<summary><span class="mk">18</span><span><span class="name">Гости</span><span class="one">Выдаёт это вещание гостю вашего сервера обмена.</span></span></summary>
+<div class="full">
+<p>Показывается, пока вещание идёт через ваш сервер обмена. Введите логин гостевого аккаунта того же сервера и нажмите «Выдать»: гость видит только это вещание и воспроизводит его с паролем, созданным только для него. У каждого гостя видно, выдал ли его уже сервер. Следующее вещание из того же источника приложение снова выдаёт тем же гостям.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Нажмите «Отозвать» рядом с гостем: его доступ сразу заканчивается, а доступ остальных не меняется.</dd>
+</dl>
+</div>
+</details>
 <details class="el" id="guide">
-<summary><span class="mk">18</span><span><span class="name">Как это смотреть</span><span class="one">Руководство для слушателей.</span></span></summary>
+<summary><span class="mk">19</span><span><span class="name">Как это смотреть</span><span class="one">Руководство для слушателей.</span></span></summary>
 <div class="full">
 <p>Открывает в браузере веб-страницу о том, как смотреть вещание; её можно переслать приглашённым. Нужна сеть.</p>
 </div>
@@ -184,7 +235,7 @@
 <li><a href="index.html"><b>Оглавление справки</b></a></li>
 </ul>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Оглавление справки</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Задать вопрос или сообщить о проблеме</a>
 </footer>

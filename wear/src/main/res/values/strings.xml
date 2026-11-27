@@ -134,16 +134,15 @@
     <string name="wear_section_resources">Resources</string>
     <string name="wear_section_phone">Phone</string>
     <string name="wear_section_local">Local</string>
-    <string name="wear_section_streams">Streams</string>
+    <string name="wear_section_streams">Channels</string>
     <string name="wear_section_apps">Programs</string>
-    <string name="wear_coming_soon">Coming soon</string>
     <string name="wear_phone_video">Video</string>
     <string name="wear_phone_audio">Audio</string>
     <string name="wear_phone_images">Images</string>
     <string name="wear_phone_documents">Documents</string>
     <string name="screen_settings_title">Screen</string>
     <string name="screen_settings_view_mode">Screens view</string>
-    <string name="wear_streams_section_enabled">Streams</string>
+    <string name="wear_streams_section_enabled">Channels</string>
     <string name="wear_resources_empty_hint">Nothing has arrived from the phone yet. On the phone open Wear Companion and pick the resources to send here.</string>
     <string name="screen_settings_keep_awake">Keep screen on</string>
     <string name="about_send_logs">Send logs to developer</string>
@@ -193,10 +192,10 @@
     <string name="wear_calc_close">Close</string>
     <string name="screen_settings_file_list_view">Files view</string>
     <string name="wear_auto_rotation">Auto rotation</string>
-    <string name="wear_streams_empty">No streams available. Tap refresh to download the catalog.</string>
+    <string name="wear_streams_empty">No channels available. Tap refresh to download the catalog.</string>
     <string name="wear_streams_refresh">Refresh catalog</string>
-    <string name="wear_streams_updating">Updating streams..</string>
-    <string name="wear_streams_update_failed">Could not update streams. Check your connection and try again</string>
+    <string name="wear_streams_updating">Updating channels..</string>
+    <string name="wear_streams_update_failed">Could not update channels. Check your connection and try again</string>
     <string name="base_path">Base path</string>
     <string name="system_info_title">System information</string>
     <string name="system_info_section_device">Device</string>
@@ -222,9 +221,9 @@
     <string name="phone_resource_source_unavailable">This resource is not responding. The phone is connected - check the resource, then retry.</string>
     <string name="wear_phone_recents">Recents</string>
     <string name="wear_scale_mode">Aspect ratio / zoom mode</string>
-    <string name="wear_streams_search">Search streams</string>
-    <string name="wear_streams_filter">Filter streams</string>
-    <string name="wear_streams_sort">Sort streams</string>
+    <string name="wear_streams_search">Search channels..</string>
+    <string name="wear_streams_filter">Filter channels</string>
+    <string name="wear_streams_sort">Sort channels</string>
     <string name="wear_streams_sort_name_asc">Name (A-Z)</string>
     <string name="wear_streams_sort_name_desc">Name (Z-A)</string>
     <string name="wear_streams_sort_kind">By media type</string>
@@ -326,7 +325,6 @@
     <string name="wear_voice_note_policy_automatic">Notes: send to the phone</string>
     <string name="wear_voice_note_policy_manual">Notes: keep on the watch</string>
     <string name="wear_voice_recorder_notification_sending_title">Sending a voice note</string>
-    <string name="wear_brand_wordmark">Fast Media Sorter</string>
     <string name="wear_select_all">Select all</string>
     <string name="wear_file_selected">Selected</string>
     <string name="wear_state_back">Back</string>
@@ -383,7 +381,7 @@
     <string name="wear_settings_sync_button">Sync settings</string>
     <string name="wear_settings_last_synced">Last synced: %1$s</string>
     <string name="wear_settings_sync_never">Never synced</string>
-    <string name="wear_setting_streams_section">Show Streams</string>
+    <string name="wear_setting_streams_section">Show Channels</string>
     <string name="wear_setting_background_mode">Watch Background</string>
     <string name="wear_background_mode_animation">Branded animation</string>
     <string name="wear_background_mode_still">Branded still</string>
@@ -570,8 +568,8 @@
     <string name="about_web_portal_phone_opened">Opened. Look at your phone</string>
     <string name="about_web_portal_no_phone">Phone not connected. Bring it closer</string>
     <string name="about_web_portal_phone_failed">Could not reach the phone. Try again</string>
-    <string name="wear_player_stream_pin">Pin stream</string>
-    <string name="wear_player_stream_unpin">Unpin stream</string>
+    <string name="wear_player_stream_pin">Pin channel</string>
+    <string name="wear_player_stream_unpin">Unpin channel</string>
     <string name="wear_browse_voice_notes">Voice notes</string>
     <string name="wear_voice_note_rename_failed">Could not rename the note</string>
     <string name="panel_auto_hide_label">Auto-hide: %ds</string>
@@ -723,9 +721,9 @@
     <string name="system_info_copied">Copied</string>
     <string name="wear_game_caught_by_kryvavitsa">Caught by Kryvavitsa</string>
     <string name="wear_game_caught_by_shadow">Caught by Shadow</string>
-    <string name="wear_streams_filter_kind_audio">Audio</string>
+    <string name="wear_streams_filter_kind_audio">Radio</string>
     <string name="wear_streams_filter_kind_video">Video</string>
-    <string name="wear_streams_empty_filtered">No streams match the filter. Clear it to see the whole catalog.</string>
+    <string name="wear_streams_empty_filtered">No channels match the filter. Clear it to see the whole catalog.</string>
     <string name="wear_streams_clear_filters">Clear filters</string>
     <string name="body_sensor_history">History</string>
     <string name="body_sensor_history_title">Heart rate history</string>
@@ -806,6 +804,7 @@
     <string name="wear_cast_phone_busy">Your phone did not answer - check that it is nearby</string>
     <string name="wear_cast_not_castable">Only streams and files from a phone source can be shown on a TV</string>
     <string name="wear_stream_stalled">The stream stopped sending. Playback was stopped to save the battery.</string>
+    <string name="wear_stream_ended">This stream is no longer on air. Retry when it starts again.</string>
     <string name="phone_resource_companion_disabled">The Wear Companion switch is off on your phone. Turn it on in StreamsPlayer settings, then retry.</string>
 
     <!-- S3007: Tourist sub-program on Wear OS -->
@@ -835,7 +834,7 @@
     <string name="wear_tourist_unit_bpm">bpm</string>
     <string name="wear_tourist_athlete_mode">Athlete</string>
     <string name="wear_tourist_lock_screen">Lock</string>
-    <string name="wear_streams_filter_kind_own">Own</string>
+    <string name="wear_streams_filter_kind_own">Mine</string>
     <string name="wear_listen_ended">Listening ended</string>
     <string name="wear_screen_off_exit_hint">Double tap, press and hold, or use the watch button to wake the screen</string>
     <string name="wear_stream_station_bitrate">%1$d kbps</string>
@@ -990,4 +989,19 @@
     <string name="wear_companion_offer_install">Install</string>
     <string name="wear_companion_offer_later">Not now</string>
     <string name="wear_companion_install_row">Install StreamsPlayer on phone</string>
+    <string name="wear_exchange_cast_channel_name">Broadcast offers</string>
+    <string name="wear_exchange_cast_title">Broadcast offered</string>
+    <string name="wear_exchange_cast_text">Another device of your account wants to play its broadcast on this watch</string>
+    <string name="wear_exchange_cast_play">Listen</string>
+    <string name="wear_exchange_cast_decline">Decline</string>
+    <string name="wear_broadcast_qr_password">Password: %1$s</string>
+    <string name="wear_stream_broadcast_unplayable">This broadcast doesn\'t play on the watch</string>
+    <string name="wear_broadcast_waiting_until">The broadcast hasn\'t started yet. The link works until %1$s</string>
+    <string name="wear_broadcast_started">The broadcast has started</string>
+    <string name="wear_broadcast_expired">This link no longer works</string>
+    <string name="wear_broadcast_play">Play</string>
+    <string name="wear_streams_search_preset_radio">Radio</string>
+    <string name="wear_streams_search_preset_music">Music</string>
+    <string name="wear_streams_search_preset_news">News</string>
+    <string name="wear_streams_search_preset_tv">TV</string>
 </resources>

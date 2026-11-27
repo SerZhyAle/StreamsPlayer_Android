@@ -25,16 +25,49 @@ object StreamUrlNormalizer {
         return if (parsed == null || scheme == null || host == null) {
             dropTrailingSlash(trimmed)
         } else {
-            rebuild(parsed, scheme, host)
+            rebuild(parsed, scheme, host, preserveNonRootPath = false)
         }
     }
 
-    private fun rebuild(uri: URI, scheme: String, host: String): String {
+    /**
+     * USER-PLAYLIST 0.14 section 11: derives the private comparison key for playlist import and
+     * storage deduplication while leaving [normalize] untouched for `stream_quality_memory` and
+     * [StreamChannelIdentity].
+     *
+     * - Trims surrounding whitespace; unparsed values (missing scheme or host) keep their trimmed spelling.
+     * - Folds only scheme and host case, and elides the explicit default port (HTTP 80, HTTPS 443, RTSP 554).
+     * - Maps an empty path and `/` at the origin to the same key only for `http` and `https`.
+     * - Preserves userinfo, non-root paths (including trailing slashes), path case, percent escapes,
+     *   query and fragment verbatim, including their delimiters.
+     */
+    fun playlistKey(url: String): String {
+        val trimmed = url.trim()
+        val parsed = runCatching { URI(trimmed) }.getOrNull()
+        val scheme = parsed?.scheme
+        val host = parsed?.host
+        return if (parsed == null || scheme == null || host == null) {
+            trimmed
+        } else {
+            rebuild(parsed, scheme, host, preserveNonRootPath = true)
+        }
+    }
+
+    private fun rebuild(
+        uri: URI,
+        scheme: String,
+        host: String,
+        preserveNonRootPath: Boolean,
+    ): String {
         val lowerScheme = scheme.lowercase(Locale.ROOT)
         val userInfo = uri.rawUserInfo?.let { "$it@" }.orEmpty()
         val port = uri.port
         val portPart = if (port < 0 || port == defaultPortOf(lowerScheme)) "" else ":$port"
-        val path = dropTrailingSlash(uri.rawPath.orEmpty())
+        val rawPath = uri.rawPath.orEmpty()
+        val path = if (preserveNonRootPath) {
+            if (lowerScheme in WEB_SCHEMES && rawPath.isEmpty()) "/" else rawPath
+        } else {
+            dropTrailingSlash(rawPath)
+        }
         val query = uri.rawQuery?.let { "?$it" }.orEmpty()
         val fragment = uri.rawFragment?.let { "#$it" }.orEmpty()
         return lowerScheme + "://" + userInfo + host.lowercase(Locale.ROOT) + portPart + path + query + fragment
@@ -49,6 +82,7 @@ object StreamUrlNormalizer {
 
     private fun dropTrailingSlash(value: String): String = value.removeSuffix("/")
 
+    private val WEB_SCHEMES = setOf("http", "https")
     private const val HTTP_DEFAULT_PORT = 80
     private const val HTTPS_DEFAULT_PORT = 443
     private const val RTSP_DEFAULT_PORT = 554

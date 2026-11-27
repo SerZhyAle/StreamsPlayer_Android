@@ -2,6 +2,8 @@ package com.sza.streamsplayer.wear.data.broadcast
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
+import com.sza.streamsplayer.data.broadcast.BroadcastPendingDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -140,6 +142,22 @@ class BroadcastDescriptorSerializerTest {
     @Test
     fun compressedPrefixMatchesPhoneBarcodePrefixConstant() {
         assertEquals("FMSBCAST1:", BroadcastDescriptorSerializer.COMPRESSED_PREFIX)
+    }
+
+    @Test
+    fun optionalPendingMemberIsReadableByTheSharedSchemaOneParser() {
+        val marker = BroadcastPendingDto("2026-12-01T18:00:00Z")
+        val dto = BroadcastDescriptorDto(
+            url = RELAY_URL,
+            endpoints = listOf(BroadcastEndpointDto(url = RELAY_URL, transport = "RELAY")),
+            isLive = true,
+            pending = marker,
+        )
+
+        val parsed = requireNotNull(BroadcastDescriptorParser().parse(serializer.serializeCompressed(dto)))
+        assertEquals(1, parsed.schemaVersion)
+        assertEquals(marker, parsed.pending)
+        assertEquals(RELAY_URL, parsed.getEffectiveEndpoints().single().url)
     }
 
     private fun descriptor() = BroadcastDescriptorDto(url = URL, title = TITLE)

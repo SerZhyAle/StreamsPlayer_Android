@@ -135,6 +135,12 @@ object WearRoutes {
     const val PHONE_CAMERA = "phone_camera"
 
     /**
+     * STRMOB-0200: the watch's External control screen (REMOTE-CONTROL rule 18), opened from the start list. No intent
+     * and no launch target names it, so no remote request opens it (case R12).
+     */
+    const val EXTERNAL_CONTROL = "external_control"
+
+    /**
      * S2825: the watch stopwatch. Ships in both watch flavors with no `WearRestrictedCapabilities`
      * gate - it needs no permission and no hardware the phone half does not already assume.
      */
@@ -188,6 +194,10 @@ object WearRoutes {
      */
     const val ARG_FOLDER_TITLE = "folderTitle"
     const val ARG_NETMON_SECTION = "section"
+
+    /** S4692: the channel whose handed-off link waits for its broadcast to start (LIVE-BROADCAST item S). */
+    const val ARG_CHANNEL_URL = "channelUrl"
+    const val BROADCAST_WAITING_PATTERN = "broadcast_waiting/{$ARG_CHANNEL_URL}"
 
     const val BROWSE_PATTERN = "browse/{$ARG_MEDIA_TYPE}"
     const val PHONE_BROWSE_PATTERN = "browse_phone/{$ARG_MEDIA_TYPE}"
@@ -323,6 +333,8 @@ object WearRoutes {
 
     fun networkMonitorSection(sectionKey: String): String =
         "network_monitor/${encodeArg(sectionKey)}"
+
+    fun broadcastWaiting(channelUrl: String): String = "broadcast_waiting/${encodeArg(channelUrl)}"
 
     /**
      * S1848: percent-encodes one argument value before it is concatenated into a route.

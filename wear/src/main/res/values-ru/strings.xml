@@ -27,7 +27,7 @@
     <string name="slideshow_interval">Интервал: %dс</string>
     <string name="download_album_art">Загружать обложки</string>
     <string name="pref_disable_animations">Отключить анимацию</string>
-    <string name="about">О приложении</string>
+    <string name="about">О программе</string>
     <string name="version">Версия: %s</string>
     <string name="build_number">Сборка: %s</string>
 
@@ -79,7 +79,7 @@
     <!-- Phase 3: UX Polish -->
     <string name="loading">Загрузка..</string>
     <string name="error">Ошибка</string>
-    <string name="retry">Повтор</string>
+    <string name="retry">Повторить</string>
     <string name="slideshow_interval_decrease">Уменьшить интервал</string>
     <string name="slideshow_interval_increase">Увеличить интервал</string>
     <string name="slideshow_interval_label">Интервал: %dс</string>
@@ -134,16 +134,15 @@
     <string name="wear_section_resources">Ресурсы</string>
     <string name="wear_section_phone">Телефон</string>
     <string name="wear_section_local">На часах</string>
-    <string name="wear_section_streams">Трансляции</string>
+    <string name="wear_section_streams">Каналы</string>
     <string name="wear_section_apps">Программы</string>
-    <string name="wear_coming_soon">Скоро появится</string>
     <string name="wear_phone_video">Видео</string>
     <string name="wear_phone_audio">Аудио</string>
     <string name="wear_phone_images">Изображения</string>
     <string name="wear_phone_documents">Документы</string>
     <string name="screen_settings_title">Экран</string>
     <string name="screen_settings_view_mode">Вид экранов</string>
-    <string name="wear_streams_section_enabled">Трансляции</string>
+    <string name="wear_streams_section_enabled">Каналы</string>
     <string name="wear_resources_empty_hint">С телефона сюда пока ничего не передали. Откройте на телефоне Wear-компаньон и отметьте нужные ресурсы.</string>
     <string name="screen_settings_keep_awake">Не гасить экран</string>
     <string name="about_send_logs">Отправить логи разработчику</string>
@@ -193,10 +192,10 @@
     <string name="wear_calc_close">Закрыть</string>
     <string name="screen_settings_file_list_view">Вид файлов</string>
     <string name="wear_auto_rotation">Автоповорот</string>
-    <string name="wear_streams_empty">Нет доступных трансляций. Нажмите обновить, чтобы загрузить каталог.</string>
+    <string name="wear_streams_empty">Нет доступных каналов. Нажмите обновить, чтобы загрузить каталог.</string>
     <string name="wear_streams_refresh">Обновить каталог</string>
-    <string name="wear_streams_updating">Обновление трансляций..</string>
-    <string name="wear_streams_update_failed">Не удалось обновить трансляции. Проверьте соединение и попробуйте снова</string>
+    <string name="wear_streams_updating">Обновление каналов..</string>
+    <string name="wear_streams_update_failed">Не удалось обновить каналы. Проверьте соединение и попробуйте снова</string>
     <string name="base_path">Базовый путь</string>
     <string name="system_info_title">Сведения о системе</string>
     <string name="system_info_section_device">Устройство</string>
@@ -222,9 +221,9 @@
     <string name="phone_resource_source_unavailable">Этот ресурс не отвечает. Телефон на связи - проверьте ресурс и повторите.</string>
     <string name="wear_phone_recents">Недавние</string>
     <string name="wear_scale_mode">Масштаб / заполнение кадра</string>
-    <string name="wear_streams_search">Поиск трансляций</string>
-    <string name="wear_streams_filter">Фильтр трансляций</string>
-    <string name="wear_streams_sort">Сортировка трансляций</string>
+    <string name="wear_streams_search">Поиск каналов..</string>
+    <string name="wear_streams_filter">Фильтр каналов</string>
+    <string name="wear_streams_sort">Сортировка каналов</string>
     <string name="wear_streams_sort_name_asc">Название (А-Я)</string>
     <string name="wear_streams_sort_name_desc">Название (Я-А)</string>
     <string name="wear_streams_sort_kind">По типу медиа</string>
@@ -291,9 +290,9 @@
     <string name="wear_game_restart">Заново</string>
     <string name="wear_game_continue">Дальше</string>
     <string name="wear_game_board_description">Игровое поле. Проведите по нему для хода, удерживайте для меню.</string>
-    <string name="wear_streams_filter_topic_all">Все темы</string>
+    <string name="wear_streams_filter_topic_all">Все рубрики</string>
     <string name="wear_streams_filter_language_all">Все языки</string>
-    <string name="wear_streams_filter_topic_header">Тема</string>
+    <string name="wear_streams_filter_topic_header">Рубрика</string>
     <string name="wear_streams_filter_language_header">Язык</string>
     <string name="wear_close_app">Выйти</string>
     <string name="wear_player_favorite_add">Добавить в избранное</string>
@@ -326,7 +325,6 @@
     <string name="wear_voice_note_policy_automatic">Заметки: отправлять на телефон</string>
     <string name="wear_voice_note_policy_manual">Заметки: держать на часах</string>
     <string name="wear_voice_recorder_notification_sending_title">Отправляю голосовую заметку</string>
-    <string name="wear_brand_wordmark">Fast Media Sorter</string>
     <string name="wear_select_all">Выбрать все</string>
     <string name="wear_file_selected">Выбрано</string>
     <string name="wear_state_back">Назад</string>
@@ -383,7 +381,7 @@
     <string name="wear_settings_sync_button">Синхронизировать настройки</string>
     <string name="wear_settings_last_synced">Синхронизировано: %1$s</string>
     <string name="wear_settings_sync_never">Ещё не синхронизировано</string>
-    <string name="wear_setting_streams_section">Показывать трансляции</string>
+    <string name="wear_setting_streams_section">Показывать каналы</string>
     <string name="wear_setting_background_mode">Фон на часах</string>
     <string name="wear_background_mode_animation">Фирменная анимация</string>
     <string name="wear_background_mode_still">Неподвижный фирменный фон</string>
@@ -570,8 +568,8 @@
     <string name="about_web_portal_phone_opened">Открыто. Посмотрите на телефон</string>
     <string name="about_web_portal_no_phone">Телефон не подключён. Поднесите его ближе</string>
     <string name="about_web_portal_phone_failed">Не удалось передать на телефон. Попробуйте ещё раз</string>
-    <string name="wear_player_stream_pin">Закрепить трансляцию</string>
-    <string name="wear_player_stream_unpin">Открепить трансляцию</string>
+    <string name="wear_player_stream_pin">Закрепить канал</string>
+    <string name="wear_player_stream_unpin">Открепить канал</string>
     <string name="wear_browse_voice_notes">Голосовые заметки</string>
     <string name="wear_voice_note_rename_failed">Не удалось переименовать заметку</string>
     <string name="panel_auto_hide_label">Автоскрытие: %dс</string>
@@ -718,15 +716,15 @@
     <string name="wear_phone_camera_failed_not_supported">Редакция приложения на телефоне не умеет передавать видео</string>
     <string name="wear_phone_camera_failed_unknown">Телефон отказал без объяснения</string>
     <string name="wear_tile_shortcut_more">Ещё</string>
-    <string name="wear_streams_filter_collections_header">Подборки</string>
-    <string name="wear_streams_filter_collections_all">Все подборки</string>
+    <string name="wear_streams_filter_collections_header">Коллекции</string>
+    <string name="wear_streams_filter_collections_all">Все коллекции</string>
     <string name="system_info_copied">Скопировано</string>
     <string name="wear_game_caught_by_kryvavitsa">Поймала Крывавица</string>
     <string name="wear_game_caught_by_shadow">Поймала Тень</string>
-    <string name="wear_streams_filter_kind_audio">Аудио</string>
+    <string name="wear_streams_filter_kind_audio">Радио</string>
     <string name="wear_streams_filter_kind_video">Видео</string>
-    <string name="wear_streams_empty_filtered">Фильтр не оставил ни одной трансляции. Снимите его, чтобы увидеть весь каталог.</string>
-    <string name="wear_streams_clear_filters">Снять фильтры</string>
+    <string name="wear_streams_empty_filtered">Фильтр не оставил ни одного канала. Снимите его, чтобы увидеть весь каталог.</string>
+    <string name="wear_streams_clear_filters">Сбросить фильтры</string>
     <string name="body_sensor_history">История</string>
     <string name="body_sensor_history_title">История пульса</string>
     <string name="body_sensor_history_empty">Замеров пока нет</string>
@@ -806,6 +804,7 @@
     <string name="wear_cast_phone_busy">Телефон не ответил - проверьте, что он рядом</string>
     <string name="wear_cast_not_castable">На телевизоре можно показать только трансляции и файлы из источников телефона</string>
     <string name="wear_stream_stalled">Трансляция перестала передавать данные. Воспроизведение остановлено, чтобы не сажать батарею.</string>
+    <string name="wear_stream_ended">Эта трансляция больше не в эфире. Повторите, когда она снова начнётся.</string>
     <string name="phone_resource_companion_disabled">На телефоне выключен Wear-компаньон. Включите его в настройках StreamsPlayer и повторите.</string>
 
     <!-- S3007: Tourist sub-program on Wear OS -->
@@ -835,7 +834,7 @@
     <string name="wear_tourist_unit_bpm">уд/мин</string>
     <string name="wear_tourist_athlete_mode">Спортсмен</string>
     <string name="wear_tourist_lock_screen">Закрепить</string>
-    <string name="wear_streams_filter_kind_own">Свои</string>
+    <string name="wear_streams_filter_kind_own">Мои</string>
     <string name="wear_listen_ended">Прослушивание закончилось</string>
     <string name="wear_screen_off_exit_hint">Двойной тап, долгое нажатие или кнопка часов вернут экран</string>
     <string name="wear_stream_station_bitrate">%1$d кбит/с</string>
@@ -913,7 +912,6 @@
     <string name="wear_sos_mode_light_only">Только свет</string>
     <string name="wear_sos_locked_hint">Нажмите кнопку, чтобы остановить</string>
     <string name="wear_tourist_action_sos">SOS</string>
-    <string name="wear_brand_slogan">Всё моё тут!</string>
     <string name="wear_settings_permissions_title">Разрешения</string>
     <string name="wear_permissions_media_title">Медиа и файлы</string>
     <string name="wear_permissions_media_desc">Доступ к файлам для воспроизведения медиа</string>
@@ -992,4 +990,19 @@
     <string name="wear_companion_offer_install">Установить</string>
     <string name="wear_companion_offer_later">Не сейчас</string>
     <string name="wear_companion_install_row">Установить StreamsPlayer на телефон</string>
+    <string name="wear_exchange_cast_channel_name">Предложения трансляций</string>
+    <string name="wear_exchange_cast_title">Вам предлагают трансляцию</string>
+    <string name="wear_exchange_cast_text">Другое устройство вашего аккаунта хочет включить свою трансляцию на этих часах</string>
+    <string name="wear_exchange_cast_play">Слушать</string>
+    <string name="wear_exchange_cast_decline">Отклонить</string>
+    <string name="wear_broadcast_qr_password">Пароль: %1$s</string>
+    <string name="wear_stream_broadcast_unplayable">Эта трансляция на часах не воспроизводится</string>
+    <string name="wear_broadcast_waiting_until">Трансляция ещё не началась. Ссылка действует до %1$s</string>
+    <string name="wear_broadcast_started">Трансляция началась</string>
+    <string name="wear_broadcast_expired">Эта ссылка больше не действует</string>
+    <string name="wear_broadcast_play">Воспроизвести</string>
+    <string name="wear_streams_search_preset_radio">Радио</string>
+    <string name="wear_streams_search_preset_music">Музыка</string>
+    <string name="wear_streams_search_preset_news">Новости</string>
+    <string name="wear_streams_search_preset_tv">ТВ</string>
 </resources>

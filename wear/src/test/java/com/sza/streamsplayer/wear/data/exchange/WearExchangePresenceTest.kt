@@ -35,4 +35,18 @@ class WearExchangePresenceTest {
         presence.screen(true)
         assertTrue(presence.connection.value)
     }
+
+    @Test fun `a watch listening to commands holds presence on any screen in front and under background audio`() {
+        val presence = WearExchangePresence()
+        presence.resumed(true); presence.interactive(true)
+        assertFalse(presence.connection.value)
+        presence.commandTarget(true)
+        assertTrue(presence.connection.value)
+        presence.interactive(false)
+        assertFalse(presence.connection.value)
+        presence.backgroundPlayback(true)
+        assertTrue(presence.connection.value)
+        presence.commandTarget(false)
+        assertFalse(presence.connection.value)
+    }
 }

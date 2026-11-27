@@ -142,6 +142,71 @@ def cmd_phase_b(args):
     return run_phase_b(args.serial, os.path.abspath(args.apk), args.run_id, REPO, args.control_seconds, command, only)
 
 
+def cmd_phase_c(args):
+    from .phase_c import run_phase_c
+    command = 'python tools/audit/rig.py phase-c ' + ' '.join(sys.argv[2:])
+    only = set(args.only.split(',')) if args.only else None
+    wear_apk = os.path.abspath(args.wear_apk) if args.wear_apk else None
+    if args.watch_serial and not wear_apk:
+        return COULD_NOT_VERIFY, '--watch-serial needs --wear-apk (the watch scene installs it and removes it again)'
+    return run_phase_c(args.serial, os.path.abspath(args.apk), args.run_id, REPO, args.control_seconds, command, only,
+                       args.watch_serial, wear_apk, args.debug)
+
+
+def cmd_phase_d(args):
+    from .phase_d import SCENE_IDS, run_phase_d
+    command = 'python tools/audit/rig.py phase-d ' + ' '.join(sys.argv[2:])
+    only = set(args.only.split(',')) if args.only else None
+    if only and not only <= set(SCENE_IDS):
+        return COULD_NOT_VERIFY, f'--only names an unknown scene: {", ".join(sorted(only - set(SCENE_IDS)))} (known: {", ".join(SCENE_IDS)})'
+    return run_phase_d(args.serial, os.path.abspath(args.apk), args.run_id, REPO, args.control_seconds, command, only, args.debug)
+
+
+def cmd_phase_d_long(args):
+    from .phase_d_long import run_phase_d_long
+    command = 'python tools/audit/rig.py phase-d-long ' + ' '.join(sys.argv[2:])
+    if args.segment_seconds > 580:
+        return COULD_NOT_VERIFY, f'--segment-seconds {args.segment_seconds:g} does not fit one 10-minute foreground call (at most 580)'
+    return run_phase_d_long(args.serial, os.path.abspath(args.apk), args.run_id, REPO, args.stopped_hours * 3600.0,
+                            args.playing_hours * 3600.0, args.segment_seconds, command, args.debug)
+
+
+def cmd_fixtures_serve(args):
+    from .phase_d_long import serve
+    return serve(REPO, os.path.abspath(args.run_dir), args.deadline_seconds)
+
+
+def cmd_exchange(args):
+    """Phase C exchange fixture: start, self-test, then serve for --seconds (0: self-test only) and stop. With
+    --foreign the SC-17 foreign broadcaster joins it (LAN, RELAY, TUNNEL) and runs its own self-test as well."""
+    import time
+    from .exchange import ExchangeFixture
+    from . import foreign
+    run_dir = os.path.abspath(args.run_dir)
+    os.makedirs(run_dir, exist_ok=True)
+    broadcaster = None
+    with ExchangeFixture(run_dir, port=args.port) as fixture:
+        try:
+            checks = fixture.selftest()
+            extra = ''
+            if args.foreign:
+                if args.audio == 'synthetic':
+                    audio = foreign.synthetic_adts(10)
+                else:
+                    audio = foreign.tone_adts(toolcache.exe(REPO, 'ffmpeg'), os.path.join(run_dir, 'exchange'))
+                broadcaster = foreign.ForeignBroadcaster(audio, port=args.lan_port).start()
+                broadcaster.attach(fixture)
+                extra = f' + {broadcaster.selftest()} foreign (LAN port {broadcaster.port})'
+            print(f'exchange fixture on 127.0.0.1:{fixture.port} (emulator: {fixture.endpoint}), fingerprint {fixture.fingerprint}')
+            if args.seconds > 0:
+                time.sleep(args.seconds)
+            served = len(fixture.events(name='stream-opened'))
+        finally:
+            if broadcaster is not None:
+                broadcaster.stop()
+    return PASS, f'{checks} self-test checks{extra}, port {fixture.port}, {served} stream(s)'
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog='rig.py', description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -194,6 +259,16 @@ def build_parser():
     p = sub.add_parser('tools', help='stream-fixture tool cache: download or verify ffmpeg and mediamtx (decision 14.8.2)')
     p.set_defaults(fn=cmd_tools, subject='tools')
 
+    p = sub.add_parser('exchange', help='phase C exchange-server fixture on loopback: self-test, then serve --seconds')
+    p.add_argument('--run-dir', required=True)
+    p.add_argument('--port', type=int, default=8772)
+    p.add_argument('--seconds', type=float, default=0.0)
+    p.add_argument('--foreign', action='store_true', help='add the SC-17 foreign broadcaster (LAN, RELAY, TUNNEL)')
+    p.add_argument('--lan-port', type=int, default=8773)
+    p.add_argument('--audio', choices=('tone', 'synthetic'), default='tone',
+                   help='tone: ffmpeg from the tool cache; synthetic: header-valid silent frames (fixture tests)')
+    p.set_defaults(fn=cmd_exchange, subject='exchange')
+
     p = sub.add_parser('evaluate', help='judge a scene against the budget rows')
     p.add_argument('--budgets', default=os.path.join(AUDIT, 'budgets.json'))
     p.add_argument('--sampler')
@@ -222,6 +297,41 @@ def build_parser():
     p.add_argument('--control-seconds', type=float, default=120)
     p.add_argument('--only', help='comma-separated scene ids (SC-07,SC-08,SC-09,SC-21,SC-19,SC-20); default all')
     p.set_defaults(fn=cmd_phase_b, subject='phase-b')
+
+    p = sub.add_parser('phase-c', help='phase C session: broadcast and exchange against the loopback exchange fixture')
+    p.add_argument('--serial', required=True)
+    p.add_argument('--apk', required=True, help='the debug APK already installed on the device (recorded, not installed)')
+    p.add_argument('--run-id', required=True)
+    p.add_argument('--control-seconds', type=float, default=60)
+    p.add_argument('--only', help='comma-separated scene ids (SC-16,SC-17,SC-13,SC-14); default all')
+    p.add_argument('--watch-serial', help='the Wear emulator of SC-14; without it the watch scene is not run')
+    p.add_argument('--wear-apk', help='the wear debug APK the watch scene installs (and removes if it was absent)')
+    p.add_argument('--debug', action='store_true', help='shortened windows, no backup and no rollback: driver work only, never cited')
+    p.set_defaults(fn=cmd_phase_c, subject='phase-c')
+
+    p = sub.add_parser('phase-d', help='phase D session: lifecycle - warm start, exit, sleep, update, widgets, settings, first start')
+    p.add_argument('--serial', required=True)
+    p.add_argument('--apk', required=True, help='the debug APK already installed on the device (SC-05 installs it over itself)')
+    p.add_argument('--run-id', required=True)
+    p.add_argument('--control-seconds', type=float, default=60)
+    p.add_argument('--only', help='comma-separated scene ids (SC-02,SC-03,SC-04,SC-05,SC-11,SC-12,SC-01); default all')
+    p.add_argument('--debug', action='store_true', help='shortened windows, no backup and no rollback: driver work only, never cited')
+    p.set_defaults(fn=cmd_phase_d, subject='phase-d')
+
+    p = sub.add_parser('phase-d-long', help='phase D hour windows (SC-22): one resumable segment per call - run it again until it ends')
+    p.add_argument('--serial', required=True)
+    p.add_argument('--apk', required=True, help='the debug APK already installed on the device (installed over itself once)')
+    p.add_argument('--run-id', required=True)
+    p.add_argument('--stopped-hours', type=float, default=1.0)
+    p.add_argument('--playing-hours', type=float, default=4.2, help='B-4b needs 4 h after the 5-minute warm-up')
+    p.add_argument('--segment-seconds', type=float, default=540, help='the time budget of this call (at most 580)')
+    p.add_argument('--debug', action='store_true', help='no backup and no rollback: driver work only, never cited')
+    p.set_defaults(fn=cmd_phase_d_long, subject='phase-d-long')
+
+    p = sub.add_parser('fixtures-serve', help='the radio fixture alone, until <run-dir>/fixture-serve.stop or the deadline')
+    p.add_argument('--run-dir', required=True)
+    p.add_argument('--deadline-seconds', type=float, required=True)
+    p.set_defaults(fn=cmd_fixtures_serve, subject='fixtures-serve')
 
     p = sub.add_parser('session', help='disposable-profile backup / check / rollback')
     p.add_argument('action', choices=['backup', 'check', 'rollback'])

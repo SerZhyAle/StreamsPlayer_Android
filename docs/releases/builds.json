@@ -1,0 +1,77 @@
+{
+  "schema": "1",
+  "builds": [
+    {
+      "package": "phone",
+      "flavor": "noLegal",
+      "kind": "release",
+      "version": "2.61.1210.302",
+      "builtAt": "2026-11-21T03:13:51+01:00",
+      "artifact": "phone/build/outputs/apk/noLegal/release/phone-noLegal-release.apk",
+      "sha256": "8a6a054bf80903b7cfc3cf98071b65d49ec2aa82cfa842726ea20a9c70518bc3"
+    },
+    {
+      "package": "phone",
+      "flavor": "store",
+      "kind": "debug",
+      "version": "2.61.1271.254",
+      "builtAt": "2026-11-27T12:55:45+01:00",
+      "artifact": "DOWNLOADS/local-2.61.1271.254/StreamsPlayer-phone-store-debug-2.61.1271.254.apk",
+      "sha256": "0d0dcb9ee76b6e61896eee130f0de7b6afc69f3d549daec20125b464780143ea"
+    },
+    {
+      "package": "phone",
+      "flavor": "store",
+      "kind": "release",
+      "version": "2.61.1210.302",
+      "builtAt": "2026-11-21T03:13:50+01:00",
+      "artifact": "phone/build/outputs/bundle/storeRelease/phone-store-release.aab",
+      "sha256": "a84b69aa467b38b6f6f5493ff35e6236f9f1eb309e06bbcfa24d3b245fcff427"
+    },
+    {
+      "package": "watchface",
+      "flavor": "default",
+      "kind": "debug",
+      "version": "2.61.1271.254",
+      "builtAt": "2026-11-27T12:55:47+01:00",
+      "artifact": "DOWNLOADS/local-2.61.1271.254/StreamsPlayer-watchface-debug-2.61.1271.254.apk",
+      "sha256": "be1ead34175871e1882d75a35c398f1de7dbea7df879e7dccda339ada25f9479"
+    },
+    {
+      "package": "watchface",
+      "flavor": "default",
+      "kind": "release",
+      "version": "2.61.1210.302",
+      "builtAt": "2026-11-21T03:13:46+01:00",
+      "artifact": "watchface/build/outputs/bundle/release/watchface-release.aab",
+      "sha256": "ae6877d634432140ead68ed796c596d7ae87483a23f0a895f5a92cd3e506612c"
+    },
+    {
+      "package": "wear",
+      "flavor": "noLegal",
+      "kind": "release",
+      "version": "2.61.1210.302",
+      "builtAt": "2026-11-21T03:13:49+01:00",
+      "artifact": "wear/build/outputs/apk/noLegal/release/wear-noLegal-release.apk",
+      "sha256": "86389d395436c938f5439a63136cf548461c15bd7ac66249c032bd4b18da7020"
+    },
+    {
+      "package": "wear",
+      "flavor": "store",
+      "kind": "debug",
+      "version": "2.61.1271.254",
+      "builtAt": "2026-11-27T12:55:46+01:00",
+      "artifact": "DOWNLOADS/local-2.61.1271.254/StreamsPlayer-wear-store-debug-2.61.1271.254.apk",
+      "sha256": "0b117bea7e0f56d0f3343d6f7fdd02c89f0ffb2357e5beab73d060610d411351"
+    },
+    {
+      "package": "wear",
+      "flavor": "store",
+      "kind": "release",
+      "version": "2.61.1210.302",
+      "builtAt": "2026-11-21T03:13:48+01:00",
+      "artifact": "wear/build/outputs/bundle/storeRelease/wear-store-release.aab",
+      "sha256": "36f7a3fbb4426c6775a688e772101072c20cb105892b0bd492b196c993c5bcba"
+    }
+  ]
+}

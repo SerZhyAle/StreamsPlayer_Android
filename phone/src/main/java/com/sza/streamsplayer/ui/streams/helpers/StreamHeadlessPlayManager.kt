@@ -2,6 +2,8 @@ package com.sza.streamsplayer.ui.streams.helpers
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
@@ -33,7 +35,7 @@ class StreamHeadlessPlayManager @Inject constructor(
     suspend fun play(source: StreamSourceEntity): Boolean {
         val outcome = withTimeoutOrNull(PLAY_TIMEOUT_MS) { awaitOutcome(source) }
         if (outcome == null) {
-            Timber.w("StreamHeadlessPlayManager: %s did not start within the timeout", source.url)
+            Timber.w("StreamHeadlessPlayManager: stream did not start within the timeout")
         }
         return outcome == true
     }
@@ -45,11 +47,11 @@ class StreamHeadlessPlayManager @Inject constructor(
             continuation.invokeOnCancellation { session.settle(false) }
             controller.connect(onFailed = { session.settle(false) }) { player ->
                 if (isSameStreamActive(player, source.url)) {
-                    Timber.i("StreamHeadlessPlayManager: stop already-playing %s", source.url)
+                    Timber.i("StreamHeadlessPlayManager: stop already-playing stream")
                     quiesce(player)
                     session.settle(true)
                 } else {
-                    Timber.i("StreamHeadlessPlayManager: start %s", source.url)
+                    Timber.i("StreamHeadlessPlayManager: start stream")
                     session.awaitStart(player)
                     controller.playAudioWithMetadata(Uri.parse(source.url), source.title) { }
                 }
@@ -101,7 +103,11 @@ class StreamHeadlessPlayManager @Inject constructor(
             if (!settled.compareAndSet(false, true)) return
             player?.removeListener(listener)
             player = null
-            controller.release()
+            // media3 hands the player state to its controllers one at a time. Releasing this controller from inside
+            // that hand-over (the isPlaying callback lands here) makes the session look up a controller that is
+            // already gone and throw a NullPointerException, which killed the app on every shortcut or widget tap.
+            // The release runs on the next turn of the main loop instead.
+            Handler(Looper.getMainLooper()).post { controller.release() }
             if (continuation.isActive) continuation.resume(outcome)
         }
     }
@@ -112,9 +118,26 @@ class StreamHeadlessPlayManager @Inject constructor(
             source: StreamSourceEntity,
             backgroundAudioEnabled: Boolean,
             hasNetwork: Boolean,
-        ): Boolean = source.mediaKind == AUDIO_MEDIA_KIND && backgroundAudioEnabled && hasNetwork
+        ): Boolean = source.mediaKind == AUDIO_MEDIA_KIND && backgroundAudioEnabled && hasNetwork &&
+            !isExchangeAddress(source.url)
+
+        /**
+         * DEVICE-EXCHANGE 7.7: a relay (`https://<host>/v2/b/<id>/stream`) or tunnel (`fmsx://`) address of an
+         * exchange broadcast plays only through the descriptor store's endpoint resolution, which the headless path
+         * does not run, so such a row opens the screen instead. The two forms are the ones `BroadcastEndpointsBuilder`
+         * writes; FastMediaSorter's `BroadcastExchangeEndpoints.isExchangeUrl` tests the same two.
+         */
+        private fun isExchangeAddress(url: String): Boolean {
+            val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return false
+            val path = uri.rawPath.orEmpty()
+            return uri.scheme.equals(TUNNEL_SCHEME, ignoreCase = true) ||
+                (path.startsWith(RELAY_PATH_PREFIX) && path.endsWith(RELAY_PATH_SUFFIX))
+        }
 
         private const val AUDIO_MEDIA_KIND = "AUDIO"
+        private const val TUNNEL_SCHEME = "fmsx"
+        private const val RELAY_PATH_PREFIX = "/v2/b/"
+        private const val RELAY_PATH_SUFFIX = "/stream"
         private const val PLAY_TIMEOUT_MS = 15_000L
     }
 }

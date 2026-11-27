@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- S0094 (S4233): BroadcastScreenService types its foreground start as mediaProjection, and Android 14
+         refuses that type without this permission. It is used only while the person broadcasts the screen,
+         after the platform consent of that session. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- work-runtime asks for this to reschedule after a reboot. A pending artwork download simply resumes at the next launch. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
 
@@ -43,7 +47,8 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -129,6 +134,12 @@
             android:launchMode="singleTop"
             android:supportsPictureInPicture="true" />
 
+        <!-- S0106: the audio visualizer screen, opened over a playing radio channel when its setting is on. -->
+        <activity
+            android:name=".ui.player.StreamVisualizerActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
         <activity
             android:name=".ui.broadcast.BroadcastControlActivity"
             android:exported="false"
@@ -170,6 +181,24 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
+        <!-- S0094 (S4234): a stored file as a broadcast source. It plays a file the person picked, not a capture,
+             so it claims mediaPlayback and needs no runtime permission. -->
+        <service
+            android:name=".broadcast.BroadcastFileAudioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".broadcast.BroadcastFileVideoService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- S0094 (S4233): the phone's screen as a broadcast source. The projection consent is taken on the control
+             screen per session; the service only keeps what that consent produced. -->
+        <service
+            android:name=".broadcast.BroadcastScreenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
         <service
             android:name=".broadcast.BroadcastTileService"
             android:exported="true"
@@ -181,20 +210,44 @@
             </intent-filter>
         </service>
 
+        <!-- S0096: an AppCompatActivity trampoline needs an AppCompat translucent theme (the donor's entry); noHistory is
+             safe because it awaits no activity result, and the empty taskAffinity keeps a tap from raising the app's task. -->
         <activity
             android:name=".widget.StreamPlayLaunchActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FastMediaSorter.Transparent">
             <intent-filter>
                 <action android:name="com.sza.streamsplayer.action.PLAY_STREAM_HEADLESS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
-        <!-- S0035: offline help viewer; reached only from the app's own help actions. -->
+        <!-- STRMOB-0168: the answer to a remote command's consent notification (REMOTE-CONTROL rule 10) -->
+        <activity
+            android:name=".ui.remotecontrol.RemoteCommandConsentActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FastMediaSorter.Transparent" />
+
+        <!-- STRMOB-0196: the External control screen of REMOTE-CONTROL rule 18. Reached from its group on the exchange
+             screen alone: not exported and no intent filter, so no remote request opens it (case R12). -->
+        <activity
+            android:name=".ui.remotecontrol.ExternalControlActivity"
+            android:exported="false"
+            android:label="@string/external_control_name" />
+
+        <!-- S0035: offline help viewer; reached only from the app's own help actions. Rotation is absorbed so the
+             WebView keeps its page history and scroll position instead of reloading the start page. -->
         <activity
             android:name=".ui.common.help.HelpPageActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:label="@string/help_page_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
 
         <activity
             android:name=".widget.StreamLaunchWidgetConfigActivity"
@@ -203,6 +256,30 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!-- S0130 (the donor's S2881): the screen-less trampoline the listen widget targets; it draws nothing. -->
+        <activity
+            android:name=".ui.wear.WatchListenLaunchActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FastMediaSorter.Transparent"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:noHistory="true" />
+
+        <!-- S0130: listen to the paired watch's microphone, plainly or with a recording. State is pushed by the
+             session owner, so the widget never polls. -->
+        <receiver
+            android:name=".widget.WatchListenWidgetProvider"
+            android:exported="true"
+            android:icon="@drawable/ic_watch"
+            android:label="@string/watch_listen_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_watch_listen_info" />
+        </receiver>
 
         <receiver
             android:name=".widget.BroadcastEntryWidgetProvider"

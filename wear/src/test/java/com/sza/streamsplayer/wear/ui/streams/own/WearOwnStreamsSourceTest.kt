@@ -1,6 +1,7 @@
 package com.sza.streamsplayer.wear.ui.streams.own
 
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.exchange.ExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountState
 import com.sza.streamsplayer.data.exchange.directory.AccountBroadcastDirectory
@@ -38,7 +39,7 @@ class WearOwnStreamsSourceTest {
     }
 
     private val descriptors = mockk<WearBroadcastDescriptorStore>().also {
-        coEvery { it.save(any(), any()) } returns true
+        coEvery { it.save(any(), any(), any(), any()) } returns true
     }
 
     private fun source(repository: WearStreamChannelRepository): WearOwnStreamsSource {
@@ -82,7 +83,7 @@ class WearOwnStreamsSourceTest {
 
         source.keep(row(), descriptor("http://phone/old"))
         assertEquals(listOf("c", kept.id), repository.channels.map { it.id })
-        coVerify { descriptors.save("http://phone/old", any()) }
+        coVerify { descriptors.save("http://phone/old", any(), any(), BroadcastDescriptorOrigin.KEPT) }
     }
 
     @Test

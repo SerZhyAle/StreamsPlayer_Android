@@ -22,6 +22,8 @@ class StandbyCameraSessionConsentPolicyTest {
         override val listenerCount: StateFlow<Int> = MutableStateFlow(0)
         override val feedbackSuppressed: StateFlow<Boolean> = MutableStateFlow(false)
         override fun start(mode: BroadcastMode, lensId: String?) = Unit
+        override fun startFile(uri: android.net.Uri) = Unit
+        override fun startScreen(resultCode: Int, data: android.content.Intent) = Unit
         override fun stop() = Unit
         override fun toggleCamera() = Unit
         override fun toggleMicrophone() = Unit

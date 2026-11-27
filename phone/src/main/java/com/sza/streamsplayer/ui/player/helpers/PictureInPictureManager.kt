@@ -68,6 +68,8 @@ class PictureInPictureManager(
      */
     fun setupPipButton(enablePip: Boolean, isAudio: Boolean = false) {
         isEnabled = enablePip && isSupported && !isAudio
+        // The automatic entry on Home (API 31+) lives in the window's PiP params: refresh it with the switch.
+        updatePipActions()
         val pipButton = playerView.findViewById<ImageButton>(R.id.btnPictureInPicture)
         if (!isEnabled) {
             pipButton?.isVisible = false
@@ -183,7 +185,8 @@ class PictureInPictureManager(
             .setActions(listOf(playAction))
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            builder.setAutoEnterEnabled(true)
+            // The Settings switch decides the automatic entry too: with it off, Home must not open a window.
+            builder.setAutoEnterEnabled(isEnabled)
         }
 
         return builder.build()

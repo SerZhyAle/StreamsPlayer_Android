@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Help - Exchange server</title>
 <link rel="stylesheet" href="../help.css">
 </head>
@@ -15,10 +16,13 @@
 </nav>
 <header class="hero">
 <img class="mark-head" src="../img/exchange-mark-full.svg" width="128" height="128" alt="Media Exchange Server">
+<div class="hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
 <h1>Exchange server</h1>
+</div>
 </header>
 <h2>What this is for</h2>
-<p class="lead">Sign in to the exchange server that the host of a server gave you access to, and see the live broadcasts of your other devices. This app only signs in: accounts are created in Fast Media Sorter. You sign in once and stay signed in until the host changes the conditions. Via Google Drive, Exchange server and Live broadcasts each fold under their own heading and stay the way you leave them.</p>
+<p class="lead">Sign in to the exchange server that the host of a server gave you access to, and see the live broadcasts of your other devices. This app only signs in: accounts are created in Fast Media Sorter. You sign in once and stay signed in until the host changes the conditions. Via Google Drive, Exchange server, Live broadcasts and External control each fold under their own heading and stay the way you leave them.</p>
 <h2>In this order</h2>
 <ol class="order">
 <li>Get a connection string or a QR code from the host of the server. Press Paste connection string <a class="ref" href="#paste">6</a>, Open file.. <a class="ref" href="#open-file">7</a> or Scan QR <a class="ref" href="#scan-qr">8</a>. The form fills in the server and, when the string carries it, your login.</li>
@@ -31,7 +35,9 @@
 <div class="elements">
 <h3>The top bar</h3>
 <details class="el" id="help">
-<summary><span class="mk">1</span><span><span class="name">Help</span><span class="one">Opens this page.</span></span></summary>
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Help</span><span class="one">Opens this page.</span></span></summary>
 <div class="full">
 <p>Back returns to the exchange server screen.</p>
 <dl class="facts">
@@ -195,7 +201,7 @@
 <details class="el" id="sign-out">
 <summary><span class="mk">24</span><span><span class="name">Sign out on this device</span><span class="one">Signs this phone out of the account.</span></span></summary>
 <div class="full">
-<p>The phone forgets its sign-in and the server forgets this phone. The channels you kept stay, and the account on the server is kept for your other devices. A watch connected through this phone is signed out too. The app asks first.</p>
+<p>The phone forgets its sign-in, and when the server can be reached, the server forgets this phone; while it cannot, the phone's entry stays in the account's list until another device removes it. The channels you kept stay, and the account on the server is kept for your other devices. A watch connected through this phone is signed out too. The app asks first.</p>
 <dl class="facts">
 <dt>Undo</dt><dd>Sign in again with a connection string and your password.</dd>
 </dl>
@@ -250,6 +256,25 @@
 <p>A web page that explains how to receive a broadcast from this list. It needs a network.</p>
 </div>
 </details>
+<h3>External control</h3>
+<details class="el" id="external-control">
+<summary><span class="mk">33</span><span><span class="name">External control</span><span class="one">The group that holds the switch of remote control and the way to its screen.</span></span></summary>
+<div class="full">
+<p>It is the same in every program of the family: here stay only the switch and the way to the External control screen, which holds the devices you allow, the requests that wait for your answer and the log.</p>
+</div>
+</details>
+<details class="el" id="external-listening">
+<summary><span class="mk">34</span><span><span class="name">Listen to commands from my other devices</span><span class="one">Lets the devices you allow send commands to this phone.</span></span></summary>
+<div class="full">
+<p>Off until you turn it on. Turning it on here opens the External control screen at the list of your devices, where you tick the ones that may ask. It is the same switch as on that screen.</p>
+</div>
+</details>
+<details class="el" id="external-open">
+<summary><span class="mk">35</span><span><span class="name">Open External control</span><span class="one">Opens the External control screen.</span></span></summary>
+<div class="full">
+<p>The button works also while listening is off and with no exchange server: the screen then says what is missing.</p>
+</div>
+</details>
 </div>
 <h2>Related</h2>
 <ul class="related">
@@ -257,10 +282,11 @@
 <li><a href="qr-scanner.html"><b>Scan QR code</b><span class="pill">Screen</span></a></li>
 <li><a href="broadcast.html"><b>Broadcast Control</b><span class="pill">Screen</span></a></li>
 <li><a href="broadcast-settings.html"><b>Broadcast settings</b><span class="pill">Screen</span></a></li>
+<li><a href="external-control.html"><b>External control</b><span class="pill">Screen</span></a></li>
 <li><a href="index.html"><b>Help index</b></a></li>
 </ul>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Help index</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Ask a question or report a problem</a>
 </footer>

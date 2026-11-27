@@ -4,21 +4,26 @@ import android.os.Looper
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
-import androidx.media3.common.Player
+import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.google.android.material.textfield.TextInputLayout
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
 import com.sza.streamsplayer.ui.player.helpers.AudioServiceController
+import com.sza.streamsplayer.ui.streams.helpers.StreamInlineAudioCallbacks
 import com.sza.streamsplayer.ui.streams.helpers.StreamInlineAudioManager
 import com.sza.streamsplayer.ui.streams.helpers.StreamInlineAudioViews
-import com.sza.streamsplayer.ui.streams.helpers.StreamInlineAudioCallbacks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -38,37 +43,37 @@ class StreamShellLifecycleTest {
         }
     }
 
-    private fun channel() = StreamSourceEntity(id = "radio", url = "https://host/live", title = "Radio",
-        mediaKind = "AUDIO", sourceOrigin = "MANUAL", sortIndex = 0, addedAt = 0)
+    private fun channel() = StreamSourceEntity(
+        id = "radio",
+        url = "https://host/live",
+        title = "Radio",
+        mediaKind = "AUDIO",
+        sourceOrigin = "MANUAL",
+        sortIndex = 0,
+        addedAt = 0,
+    )
 
     @Test
-    fun channelSheetSurvivesRecreationAndStillDeliversActions() {
-        val controller = Robolectric.buildActivity(HostActivity::class.java).setup()
-        StreamChannelActionsSheet.newInstance(channel()).showNow(controller.get().supportFragmentManager, StreamChannelActionsSheet.TAG)
-        controller.recreate()
-        val host = controller.get()
-        var action: String? = null
-        host.supportFragmentManager.setFragmentResultListener(StreamChannelActionsSheet.RESULT, host) { _, result ->
-            action = result.getString(StreamChannelActionsSheet.ACTION)
-        }
-        val sheet = host.supportFragmentManager.findFragmentByTag(StreamChannelActionsSheet.TAG)!!
-        sheet.requireView().findViewById<android.view.View>(R.id.actionPlay).performClick()
-        assertEquals(StreamChannelActionsSheet.PLAY, action)
-        controller.pause().stop().destroy()
-    }
-
-    @Test
-    fun invalidManualUrlKeepsDialogOpenUntilCorrected() {
+    fun invalidManualUrlKeepsEditDialogOpenUntilCorrected() {
         val controller = Robolectric.buildActivity(HostActivity::class.java).setup()
         var savedUrl: String? = null
-        StreamEditDialog.show(controller.get()) { url, _, _, _ -> savedUrl = url }
+        StreamEditDialog.show(
+            activity = controller.get(),
+            source = channel(),
+            callbacks = StreamEditDialog.Callbacks(
+                readTrackPreference = { null },
+                writeTrackPreference = { _, _, _, _ -> },
+                onEdit = { _, url, _, _, _ -> savedUrl = url },
+            ),
+        )
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = ShadowAlertDialog.getLatestDialog() as AlertDialog
-        val url = dialog.findViewById<android.widget.EditText>(R.id.etStreamUrl)!!
+        val tilUrl = dialog.findViewById<TextInputLayout>(R.id.tilUrl)!!
+        val url = dialog.findViewById<android.widget.EditText>(R.id.etUrl)!!
         url.setText("https://")
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         assertTrue(dialog.isShowing)
-        assertNotNull(url.error)
+        assertNotNull(tilUrl.error)
         assertNull(savedUrl)
         url.setText("https://host/live")
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
@@ -91,6 +96,7 @@ class StreamShellLifecycleTest {
         val manager = StreamInlineAudioManager(host, StreamInlineAudioViews(bar, title, ImageButton(host)), serviceController)
         manager.attach(channel(), player)
         assertEquals("Radio", title.text.toString())
+        assertEquals(player, manager.playingEngine)
         manager.release()
         verify { player.removeListener(any()) }
         verify(exactly = 0) { player.stop() }
@@ -113,8 +119,10 @@ class StreamShellLifecycleTest {
         val source = channel()
         var failed: StreamSourceEntity? = null
         val manager = StreamInlineAudioManager(
-            host, StreamInlineAudioViews(bar, TextView(host), ImageButton(host)), serviceController,
-            StreamInlineAudioCallbacks(onError = { failed = it }),
+            host,
+            StreamInlineAudioViews(bar, TextView(host), ImageButton(host)),
+            serviceController,
+            StreamInlineAudioCallbacks(onError = { failedSource, _ -> failed = failedSource }),
         )
         manager.attach(source, player)
         listener.captured.onMediaItemTransition(null, Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
@@ -138,7 +146,9 @@ class StreamShellLifecycleTest {
         var successes = 0
         repeat(2) {
             val manager = StreamInlineAudioManager(
-                host, StreamInlineAudioViews(FrameLayout(host), TextView(host), ImageButton(host)), serviceController,
+                host,
+                StreamInlineAudioViews(FrameLayout(host), TextView(host), ImageButton(host)),
+                serviceController,
                 StreamInlineAudioCallbacks(onSuccess = { successes++ }),
             )
             manager.attach(channel(), player)

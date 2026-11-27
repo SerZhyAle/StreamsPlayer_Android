@@ -44,29 +44,7 @@ $rows = Read-PortLedger $ledgerPath
 $root = Resolve-SourceRoot $SourceRoot
 $destinationRoot = Resolve-DestinationRoot $DestinationRoot
 
-$results = foreach ($row in $rows) {
-    $sourceFile = Join-Path $root $row['source']
-    $destinationFile = Join-Path $destinationRoot $row['destination']
-    $current = if (Test-Path -LiteralPath $sourceFile -PathType Leaf) { Get-Sha256 $sourceFile } else { 'missing' }
-    $decision = if ($row.ContainsKey('decision')) { $row['decision'] } else { $null }
-    $decided = $decision -and $decision['sourceSha256'] -eq $current
-
-    $state = if (-not (Test-Path -LiteralPath $destinationFile -PathType Leaf)) { 'NO DEST' }
-             elseif ($current -eq $row['sourceSha256']) { 'in step' }
-             elseif ($decided) { 'decided' }
-             elseif ($current -eq 'missing') { 'SOURCE GONE' }
-             else { 'DRIFT' }
-
-    [pscustomobject]@{
-        State       = $state
-        Source      = $row['source']
-        Destination = $row['destination']
-        PortedOn    = if ($row.ContainsKey('carriedOn')) { $row['carriedOn'] } else { $row['portedOn'] }
-        Recorded    = $row['sourceSha256']
-        Current     = $current
-        Decision    = if ($decided) { $decision['note'] } else { $null }
-    }
-}
+$results = Get-DriftResults -Rows $rows -SourceRoot $root -DestinationRoot $destinationRoot
 $results = @($results)
 $uncarried = @($results | Where-Object { $_.State -in 'DRIFT', 'SOURCE GONE', 'NO DEST' })
 

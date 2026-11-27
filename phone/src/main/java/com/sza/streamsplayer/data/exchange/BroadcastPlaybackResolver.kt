@@ -19,11 +19,23 @@ class BroadcastPlaybackResolver @Inject constructor(
     private val trustStore: ForeignEndpointTrustStore,
     private val passwords: com.sza.streamsplayer.domain.repository.BroadcastPasswordStore? = null,
     private val repository: com.sza.streamsplayer.data.repository.StreamSourceRepository? = null,
+    private val descriptors: com.sza.streamsplayer.data.broadcast.BroadcastDescriptorStore? = null,
 ) {
     private val endpoints = BroadcastEndpointResolver(connector, trustStore)
+    private val afterEndCheck = BroadcastAfterEndCheck(connector)
 
     fun filterSupportedEndpoints(endpoints: List<BroadcastEndpointDto>) = this.endpoints.filterSupportedEndpoints(endpoints)
     fun parseFmsxUrl(raw: String) = endpoints.parseFmsxUrl(raw)
+
+    /** S0042: which route needed what when [resolveNext] found no endpoint to play for [descriptor]. */
+    fun refusalOf(descriptor: BroadcastDescriptorDto) = endpoints.refusalOf(descriptor)
+
+    /**
+     * LIVE-BROADCAST item T: the one reconnect asked of [descriptor]'s endpoints after it stopped - an end, an answer, or
+     * silence. Blocking; call it on an IO dispatcher.
+     */
+    fun afterEnd(descriptor: BroadcastDescriptorDto): com.sza.streamsplayer.domain.player.AfterEndAnswer =
+        afterEndCheck.check(descriptor)
 
     suspend fun resolveNext(
         descriptor: BroadcastDescriptorDto,
@@ -31,7 +43,12 @@ class BroadcastPlaybackResolver @Inject constructor(
         password: String? = null,
         promptUserForCert: suspend (presentedFingerprint: String, hostPort: String) -> Boolean = { _, _ -> false },
     ): BroadcastEndpointResolver.ResolvedPlayback? {
-        if (descriptor.auth?.isPasswordV1 == false) throw UnsupportedBroadcastAuthException()
+        // The open line names where the stored descriptor came from; the video screen and the audio service both open here.
+        val origin = BroadcastDescriptorOrigin.fromLabel(descriptors?.originLabel(descriptor.url))
+        if (descriptor.auth?.isPasswordV1 == false) {
+            BroadcastOpenLog.refused(descriptor, origin, startIndex, BroadcastOpenLog.REFUSED_AUTH_SCHEME)
+            throw UnsupportedBroadcastAuthException()
+        }
         // DEVICE-EXCHANGE item BF: an own broadcast's opened record carries the account pair, which answers with no
         // question; a kept channel answers with the pair its row keeps, the own one included.
         val own = descriptor.credentials
@@ -41,10 +58,13 @@ class BroadcastPlaybackResolver @Inject constructor(
                 password != null -> BroadcastCredentialPair(auth.user, password)
                 own != null -> BroadcastCredentialPair(own.user, own.password)
                 stored?.password != null -> BroadcastCredentialPair(stored.user, stored.password)
-                else -> throw com.sza.streamsplayer.domain.player.BroadcastPasswordRequiredException(false)
+                else -> {
+                    BroadcastOpenLog.refused(descriptor, origin, startIndex, BroadcastOpenLog.REFUSED_PASSWORD)
+                    throw com.sza.streamsplayer.domain.player.BroadcastPasswordRequiredException(false)
+                }
             }
         }
-        val resolved = endpoints.resolveNext(descriptor, startIndex, promptUserForCert) ?: return null
+        val resolved = endpoints.resolveNext(descriptor, startIndex, promptUserForCert, origin = origin) ?: return null
         com.sza.streamsplayer.domain.player.BroadcastPlaybackPairs.bind(resolved.playUrl, pair)
         return resolved.copy(closeableProxy = Closeable {
             resolved.closeableProxy?.close()

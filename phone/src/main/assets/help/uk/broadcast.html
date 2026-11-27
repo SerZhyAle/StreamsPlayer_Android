@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Довідка - Управління мовленням</title>
 <link rel="stylesheet" href="../help.css">
 </head>
@@ -14,11 +15,12 @@
 <a href="index.html">Зміст довідки</a><span class="sep" aria-hidden="true">/</span><span>Управління мовленням</span>
 </nav>
 <header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
 <img class="mark-inline" src="../img/exchange-mark-small.svg" width="28" height="28" alt="Media Exchange Server">
 <h1>Управління мовленням</h1>
 </header>
 <h2>Для чого цей екран</h2>
-<p class="lead">Перетворіть телефон на живу станцію: він передає звук або звук і картинку з камери на інші пристрої. Ви вибираєте, що передавати, запускаєте й роздаєте посилання чи QR-код.</p>
+<p class="lead">Перетворіть телефон на живу станцію: він передає звук або звук і картинку з камери, готовий файл чи власний екран на інші пристрої. Ви вибираєте, що передавати, запускаєте й роздаєте посилання чи QR-код.</p>
 <figure class="shot">
 <img class="on-light" src="../img/broadcast-uk-light.jpg" alt="Знімок екрана: Управління мовленням">
 <img class="on-dark" src="../img/broadcast-uk-dark.jpg" alt="Знімок екрана: Управління мовленням">
@@ -27,16 +29,20 @@
 <h2>Порядок дій</h2>
 <ol class="order">
 <li>Виберіть, що передавати, у розділі «Режим мовлення» <a class="ref" href="#mode">3</a>, і камеру <a class="ref" href="#camera">4</a>, якщо в передачі є картинка.</li>
+<li>Щоб передати готовий файл, натисніть «Почати мовлення файлу» <a class="ref" href="#guide">19</a>; щоб передати те, що на екрані, натисніть «Почати мовлення екрана» <a class="ref" href="#file">20</a>.</li>
 <li>Один раз перевірте налаштування <a class="ref" href="#settings">5</a>: назву, якість звуку і те, чи піде мовлення ще й через ваш сервер обміну.</li>
 <li>Натисніть «Почати мовлення» <a class="ref" href="#start">6</a>. Уперше Android запитає про мікрофон, камеру й сповіщення.</li>
 <li>Дайте слухачам QR-код або посилання <a class="ref" href="#link">14</a>: «Копіювати посилання» <a class="ref" href="#copy">15</a>, «Експорт у файл» <a class="ref" href="#export">16</a> або «Надіслати» <a class="ref" href="#send">17</a>.</li>
 <li>Стежте за кількістю слухачів <a class="ref" href="#listeners">2</a>. «Зупинити мовлення» <a class="ref" href="#stop">12</a> завершує його для всіх.</li>
+<li>Кнопки ефіру й блок із посиланням лежать кожен у своїй групі, яка згортається й розгортається; застосунок зберігає вибір. В альбомній орієнтації жива картинка з камери займає весь екран: торкніться її, щоб повернути кнопки керування, і торкніться ще раз, щоб сховати їх.</li>
 </ol>
 <h2>Елементи</h2>
 <div class="elements">
 <h3>Верх екрана</h3>
 <details class="el" id="help">
-<summary><span class="mk">1</span><span><span class="name">Довідка</span><span class="one">Відкриває цю сторінку.</span></span></summary>
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Довідка</span><span class="one">Відкриває цю сторінку.</span></span></summary>
 <div class="full">
 <p>Поки ви в ефірі, мовлення триває й за відкритої сторінки.</p>
 <dl class="facts">
@@ -90,6 +96,24 @@
 </dl>
 </div>
 </details>
+<details class="el" id="file">
+<summary><span class="mk">20</span><span><span class="name">Почати мовлення файлу</span><span class="one">Мовить готовий файл.</span></span></summary>
+<div class="full">
+<p>Відкриває вибір файлу з музикою чи фільмом. Музика передається як мовлення звуку, фільм - як мовлення з картинкою і звуком, під назвою файлу; слухачі відкривають його за тим самим посиланням і QR-кодом, що й будь-яке інше мовлення. Мовлення закінчується разом із файлом. Кнопку видно, поки не триває жодне мовлення.</p>
+<dl class="facts">
+<dt>Скасування</dt><dd>«Зупинити мовлення» завершує його.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="screen">
+<summary><span class="mk">21</span><span><span class="name">Почати мовлення екрана</span><span class="one">Мовить екран цього телефона.</span></span></summary>
+<div class="full">
+<p>Android щоразу питає, чи може застосунок захоплювати екран. Дозвольте, і те, що показує екран, передається як мовлення картинки без звуку. Дозвіл діє на одне це мовлення: він закінчується, коли ви зупиняєте мовлення або завершуєте захоплення з рядка стану Android. Кнопку видно, поки не триває жодне мовлення.</p>
+<dl class="facts">
+<dt>Скасування</dt><dd>«Зупинити мовлення» завершує його, як і завершення захоплення в рядку стану Android.</dd>
+</dl>
+</div>
+</details>
 <h3>Поки ви в ефірі</h3>
 <details class="el" id="camera-toggle">
 <summary><span class="mk">7</span><span><span class="name">Камера УВІМК / ВИМК</span><span class="one">Камера ввімкнена або вимкнена.</span></span></summary>
@@ -109,6 +133,18 @@
 <p>Змінює камеру просто в ефірі.</p>
 </div>
 </details>
+<details class="el" id="torch">
+<summary><span class="mk">22</span><span><span class="name">Ліхтарик ВИМК</span><span class="one">Підсвічує кадр спалахом камери.</span></span></summary>
+<div class="full">
+<p>Показується, поки в передачі є камера, вона ввімкнена і в камери, що в ефірі, є спалах. Вимкнення камери, зміна камери на камеру без спалаху та завершення мовлення гасять ліхтарик.</p>
+</div>
+</details>
+<details class="el" id="light-frame">
+<summary><span class="mk">23</span><span><span class="name">Яскрава рамка ВИМК</span><span class="one">Підсвічує обличчя білою рамкою по краях екрана.</span></span></summary>
+<div class="full">
+<p>Показується, поки в передачі є камера. Підвищує яскравість лише цього екрана, а не налаштування телефона; коли ви йдете з екрана, яскравість повертається. Рамка гасне, якщо погасити екран або завершити мовлення.</p>
+</div>
+</details>
 <details class="el" id="screen-off">
 <summary><span class="mk">10</span><span><span class="name">Погасити екран</span><span class="one">Дозволяє екрану згаснути.</span></span></summary>
 <div class="full">
@@ -121,7 +157,13 @@
 <details class="el" id="to-watch">
 <summary><span class="mk">11</span><span><span class="name">Надіслати на годинник</span><span class="one">Передає мовлення на годинник.</span></span></summary>
 <div class="full">
-<p>Показується, поки ви в ефірі й парний годинник доступний. Застосунок повідомляє, чи годинник відтворює мовлення одразу, чи зберіг його, щоб ви відкрили.</p>
+<p>Показується, поки ви в ефірі й парний годинник доступний. Застосунок повідомляє, чи годинник відтворює мовлення одразу, чи зберіг його, щоб ви відкрили. Мовлення, захищене паролем, іде разом із паролем, і годинник відтворює його через ваш сервер обміну.</p>
+</div>
+</details>
+<details class="el" id="cast">
+<summary><span class="mk">24</span><span><span class="name">Cast на мої пристрої</span><span class="one">Відтворює це мовлення на інших пристроях вашого акаунта.</span></span></summary>
+<div class="full">
+<p>Показується, поки мовлення йде через ваш сервер обміну. Відкриває список ваших пристроїв, які можуть його відтворити, з позначкою «у мережі» або «не в мережі»; позначте один чи кілька й натисніть «Cast на мої пристрої». Кожен пристрій відповідає, і застосунок повідомляє, відтворює він мовлення чи чому ні.</p>
 </div>
 </details>
 <details class="el" id="stop">
@@ -167,8 +209,17 @@
 <p>Відкриває системне вікно «Поділитися»: ви вибираєте чат, пошту чи застосунок, куди піде посилання.</p>
 </div>
 </details>
+<details class="el" id="guests">
+<summary><span class="mk">18</span><span><span class="name">Гості</span><span class="one">Надає це мовлення гостю вашого сервера обміну.</span></span></summary>
+<div class="full">
+<p>Показується, поки мовлення йде через ваш сервер обміну. Введіть логін гостьового акаунта того самого сервера й натисніть «Надати»: гість бачить лише це мовлення й відтворює його з паролем, створеним тільки для нього. Біля кожного гостя видно, чи сервер уже надав його. Наступне мовлення з того самого джерела застосунок знову надає тим самим гостям.</p>
+<dl class="facts">
+<dt>Скасування</dt><dd>Натисніть «Відкликати» біля гостя: його доступ одразу закінчується, а доступ інших не змінюється.</dd>
+</dl>
+</div>
+</details>
 <details class="el" id="guide">
-<summary><span class="mk">18</span><span><span class="name">Як це дивитися</span><span class="one">Посібник для слухачів.</span></span></summary>
+<summary><span class="mk">19</span><span><span class="name">Як це дивитися</span><span class="one">Посібник для слухачів.</span></span></summary>
 <div class="full">
 <p>Відкриває в браузері вебсторінку про те, як дивитися мовлення; її можна переслати запрошеним. Потрібна мережа.</p>
 </div>
@@ -184,7 +235,7 @@
 <li><a href="index.html"><b>Зміст довідки</b></a></li>
 </ul>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Зміст довідки</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Поставити запитання або повідомити про проблему</a>
 </footer>

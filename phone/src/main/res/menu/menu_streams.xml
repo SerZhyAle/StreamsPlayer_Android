@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- STRMOB-0204: FMS_A pinned toolbar actions (Grid/List, Update catalog, Help) +
+         FMS_A & SP standalone overflow actions, destructive Clear downloaded last (BUTTONS 2.0 §4.1). -->
+    <item
+        android:id="@+id/action_stream_display_toggle"
+        android:icon="@drawable/ic_view_grid"
+        android:title="@string/streams_view_grid"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_stream_import_catalog"
+        android:icon="@drawable/ic_import"
+        android:title="@string/streams_import_catalog"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_stream_add"
+        android:icon="@drawable/ic_add"
+        android:title="@string/streams_add"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_import_url"
+        android:icon="@drawable/ic_import"
+        android:title="@string/streams_import_from_url"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_import_broadcast"
+        android:icon="@drawable/ic_stream"
+        android:title="@string/broadcast_import_menu_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_refresh"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/streams_refresh"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_recently_played"
+        android:icon="@drawable/ic_history"
+        android:title="@string/recently_played"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_broadcast"
+        android:icon="@drawable/ic_live_broadcast"
+        android:title="@string/broadcast_control_title"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_exchange"
+        android:icon="@drawable/ic_exchange_mark_small"
+        android:title="@string/menu_exchange_server"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_portal"
+        android:icon="@drawable/ic_info"
+        android:title="@string/media_exchange_portal"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_stream_clear_downloaded"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/streams_clear_downloaded"
+        app:showAsAction="never" />
+
+    <!-- End-corner help action per CONTEXT-HELP rule 2. -->
+    <item
+        android:id="@+id/action_help"
+        android:icon="@drawable/ic_help_outline"
+        android:title="@string/help"
+        app:showAsAction="always" />
+</menu>

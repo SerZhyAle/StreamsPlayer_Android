@@ -6,6 +6,7 @@ import android.app.RemoteInput
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ScrollState
@@ -88,6 +89,7 @@ import com.sza.streamsplayer.wear.ui.common.wearBandEdgeOffset
 import com.sza.streamsplayer.wear.ui.common.wearBoundedViewportInset
 import com.sza.streamsplayer.wear.ui.common.wearChoiceRows
 import com.sza.streamsplayer.wear.ui.common.wearChordInset
+import com.sza.streamsplayer.wear.ui.common.wearClockClearance
 import com.sza.streamsplayer.wear.ui.common.wearFlowChoiceRows
 import com.sza.streamsplayer.wear.ui.common.wearMaxSquareSide
 import com.sza.streamsplayer.wear.ui.common.wearScreenInsets
@@ -106,6 +108,15 @@ import timber.log.Timber
 private const val SINGLE_COLUMN = 1
 private const val KEY_SEARCH_QUERY = "search_query"
 
+private data class SearchPreset(val query: String, @StringRes val labelRes: Int)
+
+private val SEARCH_PRESETS = listOf(
+    SearchPreset("Radio", R.string.wear_streams_search_preset_radio),
+    SearchPreset("Music", R.string.wear_streams_search_preset_music),
+    SearchPreset("News", R.string.wear_streams_search_preset_news),
+    SearchPreset("TV", R.string.wear_streams_search_preset_tv),
+)
+
 // S1962: the toolbar buttons were 40 dp, under the project's own interactive minimum. The constant is
 // the same one GridColumnFit drops a column to protect, so the toolbar and the grid now answer the
 // touch-target question with one number instead of two. VideoActionButtons already sits at 48 dp.
@@ -122,13 +133,13 @@ private const val KEY_SEARCH_QUERY = "search_query"
 // buttons were sliced flat against the arc. The row now derives its own placement from the chord.
 private val TOOLBAR_BUTTON_SIZE = GridColumnFit.DEFAULT_MIN_TARGET_DP.dp
 private val TOOLBAR_ROW_PADDING = 4.dp
+private const val STREAM_TILE_CAPTION_MAX_LINES = 2
 
-// S2273: the width the pinned row cannot give up - three touch targets plus the gaps SpaceEvenly puts
-// around them. Paying a chord inset out of this width would drop each button below the touch minimum
-// the whole module is built on, so the width is fixed and the row's vertical position is what moves.
+// S2273 / S0153: three 48 dp targets with 4 dp gaps fit inside wearScreenInsets() on 192 dp (153.6 dp)
+// without shrinking any target below 48 dp, and compute the top chord clearance from 152 dp.
 private const val TOOLBAR_BUTTON_COUNT = 3
 private val TOOLBAR_BAND_WIDTH = TOOLBAR_BUTTON_SIZE * TOOLBAR_BUTTON_COUNT +
-    TOOLBAR_ROW_PADDING * (TOOLBAR_BUTTON_COUNT + 1)
+    TOOLBAR_ROW_PADDING * (TOOLBAR_BUTTON_COUNT - 1)
 
 // S2178: what the pinned row actually occupies, as opposed to the button inside it. Anything pushed
 // below the row must clear this, not TOOLBAR_BUTTON_SIZE - the 8 dp difference is the row's own
@@ -326,7 +337,9 @@ private fun rememberChannelClick(
         if (job?.isActive != true) {
             job = scope.launch {
                 val target = viewModel.prepareStreamPlayback(channel)
-                if (target.isVideo) {
+                if (target.waitingForStart) {
+                    navController.navigate(WearRoutes.broadcastWaiting(channel.url))
+                } else if (target.isVideo) {
                     navController.navigate(WearRoutes.videoPlayer(target.fileId))
                 } else {
                     navController.navigate(WearRoutes.audioPlayer(target.fileId))
@@ -348,8 +361,14 @@ private fun rememberLiveClick(
         if (job?.isActive != true) {
             job = scope.launch {
                 viewModel.selectLive(row)?.let { target ->
+                    // S4692: an unconfirmed row falls back to its saved channel, which may still hold a pending link.
+                    val waitingUrl = row.saved?.url?.takeIf { target.waitingForStart }
                     navController.navigate(
-                        if (target.isVideo) WearRoutes.videoPlayer(target.fileId) else WearRoutes.audioPlayer(target.fileId)
+                        when {
+                            waitingUrl != null -> WearRoutes.broadcastWaiting(waitingUrl)
+                            target.isVideo -> WearRoutes.videoPlayer(target.fileId)
+                            else -> WearRoutes.audioPlayer(target.fileId)
+                        }
                     )
                 }
             }
@@ -420,15 +439,19 @@ private fun StreamsMainContent(
         // that leaves exactly that width there, and the two are inverses, so the row ends up as wide
         // as it needs to be and no wider. On a display whose own tenth is already lower than the
         // chord asks - a large or a square one - the screen inset wins and nothing moves.
-        val toolbarTop = wearBandEdgeOffset(TOOLBAR_BAND_WIDTH)
-            .coerceAtLeast(screenInsets.calculateTopPadding())
-        val toolbarSideInset = wearChordInset(toolbarTop)
+        // S4470: both calls clear the glass in the ORIGINAL view as well. Its uniform inset left the
+        // row 182 dp wide where the chord is about 148 dp, so the first and third buttons lost their
+        // outer top corners on the Galaxy Watch 7; the owner ruled that clip a defect for this row.
+        val toolbarTop = wearBandEdgeOffset(TOOLBAR_BAND_WIDTH, clearInOriginal = true)
+            .coerceAtLeast(wearClockClearance())
+        val toolbarSideInset = wearChordInset(toolbarTop, clearInOriginal = true)
         val toolbarBandHeight = toolbarTop + TOOLBAR_ROW_HEIGHT
 
         // The empty and failed cases take the whole screen rather than a row inside the list, which
-        // is what every other browse screen does and what the shared block is shaped for. The control
-        // header below stays composed on top either way, so search, filter and sort remain reachable
-        // when a narrowing query is what emptied the list.
+        // is what every other browse screen does and what the shared block is shaped for. When the
+        // state block is active the control header stays pinned above it so search, filter and sort
+        // remain reachable; when the list is shown the header scrolls as item 0 so it never covers
+        // the counter at rest or rows while scrolling (S0153).
         if (uiState.showsStateBlock) {
             StreamsStateBlock(
                 uiState = uiState,
@@ -444,6 +467,15 @@ private fun StreamsMainContent(
                     bottom = wearBandEdgeOffset(wearMaxSquareSide())
                 )
             )
+            StreamsControlHeader(
+                state = uiState.toControlState(),
+                onSearchClick = actions.onSearchClick,
+                onFilterClick = actions.onFilterClick,
+                onSortClick = actions.onSortClick,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(start = toolbarSideInset, top = toolbarTop, end = toolbarSideInset)
+            )
         } else {
             WearListColumn(
                 // S2049 wired the crown here by hand, this screen being the first list to get it;
@@ -458,11 +490,19 @@ private fun StreamsMainContent(
                 // S1945: start rule is owned by WearListColumn (S2466).
                 contentPadding = PaddingValues(
                     start = screenInsets.calculateLeftPadding(LayoutDirection.Ltr),
-                    top = toolbarBandHeight,
+                    top = toolbarTop,
                     end = screenInsets.calculateRightPadding(LayoutDirection.Ltr),
                     bottom = screenInsets.calculateBottomPadding() + GridColumnFit.DEFAULT_MIN_TARGET_DP.dp
                 )
             ) {
+                item {
+                    StreamsControlHeader(
+                        state = uiState.toControlState(),
+                        onSearchClick = actions.onSearchClick,
+                        onFilterClick = actions.onFilterClick,
+                        onSortClick = actions.onSortClick
+                    )
+                }
                 streamsListCounter(uiState = uiState)
 
                 streamsSearchState(uiState = uiState, onClearSearch = actions.onClearSearch)
@@ -495,16 +535,6 @@ private fun StreamsMainContent(
                 }
             }
         }
-
-        StreamsControlHeader(
-            state = uiState.toControlState(),
-            onSearchClick = actions.onSearchClick,
-            onFilterClick = actions.onFilterClick,
-            onSortClick = actions.onSortClick,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(start = toolbarSideInset, top = toolbarTop, end = toolbarSideInset)
-        )
     }
 }
 
@@ -688,7 +718,7 @@ private fun StreamsControlHeader(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = TOOLBAR_ROW_PADDING),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        horizontalArrangement = Arrangement.spacedBy(TOOLBAR_ROW_PADDING, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RectangularButton(
@@ -838,11 +868,10 @@ private fun StreamSearchDialog(
                     }
                 }
 
-                val presets = listOf("Radio", "Music", "News", "TV")
-                items(presets) { preset ->
+                items(SEARCH_PRESETS) { preset ->
                     Chip(
-                        onClick = { onPresetSelected(preset) },
-                        label = { Text(preset) },
+                        onClick = { onPresetSelected(preset.query) },
+                        label = { Text(stringResource(preset.labelRes)) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ChipDefaults.secondaryChipColors()
                     )
@@ -1181,6 +1210,7 @@ private fun StreamTileRow(
         thumbnail = thumbnail,
         caption = channel.name,
         onClick = onClick,
+        captionLayout = CellCaption(maxLines = STREAM_TILE_CAPTION_MAX_LINES),
         fallback = { glyphModifier ->
             Icon(
                 painter = painterResource(R.drawable.ic_stream),

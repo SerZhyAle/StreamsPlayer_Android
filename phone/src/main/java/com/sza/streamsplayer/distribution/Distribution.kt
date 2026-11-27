@@ -14,4 +14,12 @@ interface Distribution {
      * (SETTINGS-NAVIGATION 2.0 section 3.3). Opening About never contacts it; only a tap on its link does.
      */
     val updatesUrl: String
+
+    /**
+     * S0135: whether this edition answers the watch's camera request from a standing arrangement the owner arms in
+     * advance (`StandbyCameraSessionConsentPolicy`), which is what the "Let my watch see my camera" row of
+     * Settings > General switches. An edition that confirms each request on a notification states `false`, and the
+     * row is absent there: a switch that grants nothing would be a second, contradictory answer.
+     */
+    val offersWatchCameraStandby: Boolean
 }

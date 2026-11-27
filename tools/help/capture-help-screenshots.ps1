@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     Captures the in-app help screenshots with numbered markers, per locale and theme (CONTEXT-HELP rule 14).
@@ -143,12 +143,12 @@ if ((Invoke-Adb 'get-state') -notmatch 'device') { Stop-CannotVerify "no device 
 $res = 'phone/src/main/res'
 $settingsRows = @("$res/layout/view_settings_toggle_row.xml", "$res/layout/view_settings_dropdown_row.xml", "$res/layout/view_settings_input_row.xml")
 $recipes = [ordered]@{
-    'catalog'            = @{ Reach = 'catalog'; Optional = @('clear-filters', 'broadcast', 'add-channel', 'recent', 'import-playlist', 'import-broadcast', 'refresh', 'portal', 'exchange', 'settings', 'radio-bar', 'sleep-timer', 'own-status', 'own-refresh')
-                              Inputs = @("$res/layout/activity_main.xml", "$res/layout/item_stream_channel.xml", "$res/layout/item_stream_section.xml", "$res/menu/main_menu.xml") }
-    'filter-and-sort'    = @{ Reach = 'filter'; Optional = @(); Inputs = @("$res/layout/sheet_stream_filter.xml") }
-    'edit-channel'       = @{ Reach = 'add-channel'; Optional = @(); Inputs = @("$res/layout/dialog_edit_stream.xml", "$res/layout/view_dialog_title_help.xml") }
+    'catalog'            = @{ Reach = 'catalog'; Optional = @('add-channel', 'import-playlist', 'import-broadcast', 'check-channels', 'recent', 'broadcast', 'exchange', 'portal', 'settings', 'clear-downloaded', 'device-broadcasts', 'catalog-offer', 'radio-bar', 'sleep-timer')
+                              Inputs = @("$res/layout/activity_main.xml", "$res/layout/item_stream_source.xml", "$res/layout/item_stream_grid_cell.xml", "$res/menu/menu_streams.xml") }
+    'filter-and-sort'    = @{ Reach = 'filter'; Optional = @(); Inputs = @("$res/layout/dialog_streams_filter.xml") }
+    'edit-channel'       = @{ Reach = 'add-channel'; Optional = @(); Inputs = @("$res/layout/dialog_add_stream.xml", "$res/layout/view_dialog_help_button.xml") }
     'player'             = @{ Reach = 'player'; Optional = @('waiting'); Inputs = @("$res/layout/activity_fullscreen_player.xml", "$res/layout/custom_stream_player_controls.xml") }
-    'broadcast'          = @{ Reach = 'broadcast'; Optional = @('listeners', 'camera', 'camera-toggle', 'mic-toggle', 'switch-camera', 'screen-off', 'to-watch', 'stop', 'publish-state', 'link', 'copy', 'export', 'send', 'guide')
+    'broadcast'          = @{ Reach = 'broadcast'; Optional = @('listeners', 'camera', 'camera-toggle', 'mic-toggle', 'switch-camera', 'screen-off', 'to-watch', 'stop', 'publish-state', 'link', 'copy', 'export', 'send', 'guests', 'guide', 'torch', 'light-frame', 'cast')
                               Inputs = @("$res/layout/activity_broadcast_control.xml") }
     'broadcast-settings' = @{ Reach = 'broadcast-settings'; Optional = @('publish', 'publish-camera', 'drive', 'drive-camera')
                               Inputs = @("$res/layout/activity_settings.xml", "$res/layout/page_settings_broadcast.xml", "$res/layout/fragment_settings_broadcast.xml") + $settingsRows }
@@ -274,10 +274,15 @@ function Open-OverflowEntry([string]$stringKey, [string]$locale) {
     Tap-ByLabel @($label) '' 8
 }
 
-# Settings opens on its page list at phone width; this opens one page of it. The demo state has no remembered page.
+# Settings opens on its page list at phone width the very first time; a later opening lands on the page left last
+# (SETTINGS-NAVIGATION section 4.3), and Back leads from that page to the list. This opens one page from the list.
 function Open-SettingsPage([string]$pageKey, [string]$locale) {
     $s = Get-Strings $locale
-    Start-App; Open-OverflowEntry 'settings' $locale; $null = Wait-Node 'settingsRail' @() 10
+    Start-App; Open-OverflowEntry 'settings' $locale; $null = Wait-Node 'settingsToolbar' @() 10
+    if (-not (Find-Node (Get-Tree) 'settingsRail' @())) {
+        $null = Invoke-Adb 'shell' 'input' 'keyevent' 'KEYCODE_BACK'
+        $null = Wait-Node 'settingsRail' @() 8
+    }
     Tap-ByLabel @($s[$pageKey]) '' 8
 }
 
@@ -294,8 +299,8 @@ function Reach-Surface([string]$reach, [string]$locale) {
     $s = Get-Strings $locale
     switch ($reach) {
         'catalog' { Start-App }
-        'filter' { Start-App; Tap-ByLabel @($s['filter_and_sort']) 'menu_filter'; $null = Wait-Node 'btnApplyFilters' @() 8 }
-        'add-channel' { Start-App; Open-OverflowEntry 'add_channel' $locale; $null = Wait-Node 'etStreamUrl' @() 8 }
+        'filter' { Start-App; Tap-ByLabel @($s['streams_filter']) 'btnFilter'; $null = Wait-Node 'rowCategory' @() 8 }
+        'add-channel' { Start-App; Open-OverflowEntry 'streams_add' $locale; $null = Wait-Node 'etStreamUrl' @() 8 }
         'player' {
             Start-App
             Tap-ByLabel @('City Camera') ''
@@ -319,8 +324,8 @@ function Reach-Surface([string]$reach, [string]$locale) {
             }
         }
         'qr' {
-            Start-App; Open-OverflowEntry 'menu_import_broadcast' $locale
-            Tap-ByLabel @($s['qr_scanner_title']) 'btnScanBroadcastQr' 8
+            Start-App; Open-OverflowEntry 'broadcast_import_menu_label' $locale
+            Tap-ByLabel @($s['broadcast_import_option_qr']) '' 8
             $null = Wait-Node 'btnQrClose' @() 12
         }
         'widget' {
@@ -329,8 +334,8 @@ function Reach-Surface([string]$reach, [string]$locale) {
             $null = Wait-Node 'rvChannels' @() 12
         }
         'exchange' { Start-App; Open-OverflowEntry 'menu_exchange_server' $locale; $null = Wait-Node 'btnPaste' @() 10 }
-        'channel-actions' { Start-App; Tap-ByLabel @() 'btnMoreActions'; $null = Wait-Node 'actionPlay' @() 8 }
-        'recent' { Start-App; Open-OverflowEntry 'menu_recently_played' $locale; $null = Wait-Node 'btnClearRecents' @() 8 }
+        'channel-actions' { Start-App; Tap-ByLabel @() 'btnOverflow'; $null = Wait-Node 'streams_info_title' @() 8 }
+        'recent' { Start-App; Open-OverflowEntry 'recently_played' $locale; $null = Wait-Node 'btnClearRecents' @() 8 }
         'sleep-timer' {
             # The timer button is on the radio bar, which shows while a station plays.
             Start-App
@@ -338,8 +343,8 @@ function Reach-Surface([string]$reach, [string]$locale) {
             Tap-ByLabel @() 'btnSleepTimer' 15
             $null = Wait-Node 'btnPreset15' @() 8
         }
-        'import-playlist' { Start-App; Open-OverflowEntry 'menu_import_playlist' $locale; $null = Wait-Node 'etPlaylistUrl' @() 8 }
-        'import-broadcast' { Start-App; Open-OverflowEntry 'menu_import_broadcast' $locale; $null = Wait-Node 'etBroadcastPayload' @() 8 }
+        'import-playlist' { Start-App; Open-OverflowEntry 'streams_import_from_url' $locale; $null = Wait-Node 'etPlaylistUrl' @() 8 }
+        'import-broadcast' { Start-App; Open-OverflowEntry 'broadcast_import_menu_label' $locale; $null = Wait-Node 'broadcast_import_option_qr' @() 8 }
         default { throw "unknown recipe '$reach'" }
     }
     Start-Sleep -Milliseconds 1200

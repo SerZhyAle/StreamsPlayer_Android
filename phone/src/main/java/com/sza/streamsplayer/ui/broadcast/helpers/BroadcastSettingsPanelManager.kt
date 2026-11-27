@@ -2,6 +2,7 @@ package com.sza.streamsplayer.ui.broadcast.helpers
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import com.google.android.material.snackbar.Snackbar
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.core.di.ApplicationScope
 import com.sza.streamsplayer.data.exchange.drive.DriveAuthorizer
@@ -37,6 +38,7 @@ class BroadcastSettingsPanelManager @Inject constructor(
     private val exchangeEntries: com.sza.streamsplayer.data.local.db.ExchangeEntryDao,
     private val driveChannel: DriveChannelStore,
     private val driveAuthorizer: DriveAuthorizer,
+    private val linkPasswordDialog: BroadcastLinkPasswordDialogManager,
     @param:ApplicationScope private val appScope: CoroutineScope,
 ) {
 
@@ -75,6 +77,12 @@ class BroadcastSettingsPanelManager @Inject constructor(
         panel.rowBitRate.setEntries(BroadcastSettingsOptions.bitRateLabels(activity))
         panel.rowAudioFormat.setEntries(BroadcastSettingsOptions.audioFormatLabels(activity))
         panel.rowMicGain.setEntries(BroadcastSettingsOptions.micGainLabels())
+
+        panel.rowLinkPassword.setOnOpenListener {
+            linkPasswordDialog.show(activity, isLive = false) { messageRes ->
+                Snackbar.make(panel.root, messageRes, Snackbar.LENGTH_LONG).show()
+            }
+        }
 
         panel.rowStreamTitle.setOnCommitListener { value ->
             val title = value.toString().trim()
@@ -239,6 +247,11 @@ class BroadcastSettingsPanelManager @Inject constructor(
     private fun render(panel: FragmentSettingsBroadcastBinding, settings: AppSettings) {
         currentPort = settings.broadcast.port
         renderingFromSettings = true
+        val linkPasswordLabel = panel.root.context.getString(
+            BroadcastLinkPasswordDialogManager.labelFor(settings.broadcast.linkPasswordMode)
+        )
+        panel.rowLinkPassword.setEntries(listOf(linkPasswordLabel))
+        panel.rowLinkPassword.setSelection(0)
         panel.rowStreamTitle.isVisible = settings.enableBroadcasting
         panel.broadcastConfigGroup.isVisible = settings.enableBroadcasting
         panel.rowFeedbackGuard.isVisible = settings.enableBroadcasting

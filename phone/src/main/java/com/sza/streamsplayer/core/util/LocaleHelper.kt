@@ -7,7 +7,9 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
+import android.os.Handler
 import android.os.LocaleList
+import android.os.Looper
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.ConfigurationCompat
@@ -22,10 +24,12 @@ import timber.log.Timber
 import java.util.Locale
 
 /**
- * Utility for managing app language/locale
- * According to V2 Specification: Language selection with app restart
+ * Utility for managing app language/locale.
  *
- * IMPORTANT: Android 13+ (API 33) uses per-app language preferences via LocaleManager
+ * A language change applies without restarting the app (SETTINGS-NAVIGATION section 3 rule 1): see [applyLanguageLive].
+ *
+ * IMPORTANT: Android 13+ (API 33) uses per-app language preferences via LocaleManager; below it AppCompat
+ * re-creates the open activities.
  */
 object LocaleHelper {
 
@@ -36,6 +40,13 @@ object LocaleHelper {
 
     private const val RESTART_STATE_PREFS = "app_restart_state"
     private const val PREF_RETURN_TO_SETTINGS = "return_to_settings"
+
+    /**
+     * S4512: how long one [getLanguageForSnapshot] answer may serve later callers of the same snapshot. It
+     * only has to outlast the burst of collectors mapping one emission; it is also the ceiling on how stale
+     * an out-of-process language change can look to a caller that arrives with an unchanged snapshot.
+     */
+    private const val SNAPSHOT_MEMO_TTL_MS = 1_000L
 
     /** In-memory cache - avoids repeated SharedPreferences/LocaleManager reads per Activity creation. */
     @Volatile private var cachedLanguageCode: String? = null
@@ -48,6 +59,19 @@ object LocaleHelper {
     @Volatile private var lastLoggedAppliedLanguage: String? = null
 
     @Volatile private var lastLoggedS2936Language: String? = null
+
+    // S4512: the same displacement guard as above for the three "Read language from .." lines. A settings
+    // write fans out to every live collector of the settings flow, and each of them printed one of these.
+    @Volatile private var lastLoggedReadSource: String? = null
+
+    @Volatile private var lastLoggedReadLanguage: String? = null
+
+    // S4512: single-slot memo behind [getLanguageForSnapshot]; every field is guarded by snapshotMemoLock.
+    private val snapshotMemoLock = Any()
+    private var memoSnapshot: Any? = null
+    private var memoRevision = 0
+    private var memoReadAtMs = 0L
+    private var memoLanguage: String? = null
 
     private val languageRevisionState = MutableStateFlow(0)
 
@@ -197,7 +221,7 @@ object LocaleHelper {
                 val locales = localeManager?.applicationLocales
                 if (locales != null && !locales.isEmpty) {
                     val languageCode = resolveSupportedLanguageCode(locales[0].language)
-                    Timber.d("LocaleHelper: Read language from LocaleManager: $languageCode")
+                    logLanguageRead("LocaleManager", languageCode)
                     cachedLanguageCode = languageCode
                     return@allowDiskReads languageCode
                 }
@@ -208,7 +232,7 @@ object LocaleHelper {
 
         cachedLanguageCode?.let { cached ->
             if (!isFollowingSystemLanguageInternal(context)) {
-                Timber.d("LocaleHelper: Read language from cache: $cached")
+                logLanguageRead("cache", cached)
                 return@allowDiskReads cached
             }
         }
@@ -219,7 +243,7 @@ object LocaleHelper {
             val storedLanguageCode = prefs.getString(PREF_SELECTED_LANGUAGE, null)
             if (!isFollowSystemLanguage(storedLanguageCode)) {
                 val languageCode = resolveSupportedLanguageCode(storedLanguageCode)
-                Timber.d("LocaleHelper: Read language from SharedPreferences: $languageCode")
+                logLanguageRead("SharedPreferences", languageCode)
                 cachedLanguageCode = languageCode
                 return@allowDiskReads languageCode
             }
@@ -236,9 +260,52 @@ object LocaleHelper {
     }
 
     /**
-     * Save language code to preferences and LocaleManager (Android 13+)
+     * S4512: [getLanguage] for a caller that runs once per settings emission - the `map` of
+     * `SettingsRepositoryImpl.getSettings()`, which every live collector of that cold flow executes for
+     * the same DataStore snapshot. Without this each of those runs was its own `LocaleManager` binder
+     * call, so one settings write cost one call per collector.
+     *
+     * [snapshot] is compared by identity: DataStore hands every collector the same object for one
+     * version, so collectors of one emission share the first reader's answer, and the next emission is a
+     * different object and reads again. The memo is also keyed by [languageRevision] (a save or reset
+     * must be seen at once) and expires after [SNAPSHOT_MEMO_TTL_MS], which is what keeps the S3092
+     * guarantee for a caller holding an unchanged snapshot: [getLanguage] itself is untouched and
+     * remains an unconditional fresh read.
      */
-    fun saveLanguage(context: Context, languageCode: String) = StrictModeHelper.allowDiskWrites {
+    fun getLanguageForSnapshot(snapshot: Any, context: Context): String {
+        val revision = languageRevisionState.value
+        synchronized(snapshotMemoLock) {
+            val now = SystemClock.elapsedRealtime()
+            memoizedLanguageOrNull(snapshot, revision, now)?.let { return it }
+            val language = getLanguage(context)
+            memoSnapshot = snapshot
+            memoRevision = revision
+            memoReadAtMs = now
+            memoLanguage = language
+            return language
+        }
+    }
+
+    /** The caller holds [snapshotMemoLock]. */
+    private fun memoizedLanguageOrNull(snapshot: Any, revision: Int, now: Long): String? = memoLanguage.takeIf {
+        memoSnapshot === snapshot && memoRevision == revision && now - memoReadAtMs < SNAPSHOT_MEMO_TTL_MS
+    }
+
+    private fun logLanguageRead(source: String, languageCode: String) {
+        if (source == lastLoggedReadSource && languageCode == lastLoggedReadLanguage) return
+        lastLoggedReadSource = source
+        lastLoggedReadLanguage = languageCode
+        Timber.d("LocaleHelper: Read language from $source: $languageCode")
+    }
+
+    /**
+     * Save language code to preferences and LocaleManager (Android 13+)
+     *
+     * Disk reads are permitted as well as writes: the first `getSharedPreferences` touch checks the
+     * preferences directory and `edit()` waits for the file to load, both reads. The save stays on the
+     * calling thread because `applyLanguageLive` re-creates the open activities right after it.
+     */
+    fun saveLanguage(context: Context, languageCode: String) = StrictModeHelper.allowDiskIO {
         val followSystem = isFollowSystemLanguage(languageCode)
         val resolvedLanguageCode = if (followSystem) {
             detectSystemLanguage(context)
@@ -293,6 +360,9 @@ object LocaleHelper {
             .remove(PREF_SELECTED_LANGUAGE)
             .apply()
 
+        val systemLanguage = detectSystemLanguage(context)
+        Locale.setDefault(Locale.forLanguageTag(systemLanguage))
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             try {
                 context.getSystemService(LocaleManager::class.java)?.applicationLocales =
@@ -301,6 +371,9 @@ object LocaleHelper {
                 Timber.w(e, "LocaleHelper: Failed to clear LocaleManager override during reset")
             }
         }
+
+        // Below API 33 AppCompat keeps its own requested locale, which would otherwise outlive the reset.
+        syncAppCompatLocales(FOLLOW_SYSTEM_LANGUAGE)
 
         languageRevisionState.update { it + 1 }
     }
@@ -322,8 +395,7 @@ object LocaleHelper {
                     .dropWhile { frame -> !frame.className.contains("LocaleHelper") }
                     .drop(1)
                     .firstOrNull { frame ->
-                        frame.className.contains("fastmediasorter") &&
-                            !frame.className.contains("LocaleHelper")
+                        !frame.className.contains("LocaleHelper")
                     }
                 val callerLabel = if (caller != null) {
                     "${caller.className.substringAfterLast('.')}.${caller.methodName}"
@@ -365,48 +437,48 @@ object LocaleHelper {
     }
 
     /**
-     * Change language and restart the app
-     * According to specification: "save language, restart and show new language everywhere"
-     *
-     * NOTE: On Android 13+, LocaleManager automatically restarts the app when language changes.
-     * On older versions, we manually restart the app.
-     */
-    fun changeLanguage(activity: Activity, languageCode: String) {
-        saveLanguage(activity, languageCode)
-
-        // Android 13+ (API 33): LocaleManager handles restart automatically
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Timber.d("LocaleHelper: Android 13+ detected, LocaleManager will restart app automatically")
-            // No manual restart needed, just finish current activity
-            activity.finish()
-        } else {
-            // Android < 13: Manually restart app
-            Timber.d("LocaleHelper: Android < 13, manually restarting app")
-            restartApp(activity)
-        }
-    }
-
-    /**
-     * S0049: changes the interface language without a restart (SETTINGS-NAVIGATION 2.0 section 3.1). On API 33+ the
-     * per-app locale [saveLanguage] sets makes the system re-create every open activity in the new language; below it
-     * AppCompat does the same for its activities. [changeLanguage] stays for callers that still restart.
+     * S4603: changes the interface language without a restart. On API 33+ the per-app locale [saveLanguage]
+     * sets makes the system re-create every open activity in the new language; below it AppCompat does the
+     * same for its activities. Every writer of the interface language that is reachable by the user goes
+     * through here, because below API 33 AppCompat applies its requested locale on top of the one
+     * `BaseActivity` already applied, so a writer that skips this leaves a stale override behind.
      */
     fun applyLanguageLive(context: Context, languageCode: String) {
         saveLanguage(context, languageCode)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            AppCompatDelegate.setApplicationLocales(appCompatLocales(languageCode))
+        val resolvedLanguageCode = if (isFollowSystemLanguage(languageCode)) {
+            detectSystemLanguage(context)
+        } else {
+            resolveSupportedLanguageCode(languageCode)
         }
+        Locale.setDefault(Locale.forLanguageTag(resolvedLanguageCode))
+        syncAppCompatLocales(languageCode)
     }
 
     /**
-     * S0049: below API 33 AppCompat forgets a language set through it when the process ends, so the application
-     * hands the stored choice back before the first activity; screens without their own [applyLocale] then open in
-     * it too. API 33+ keeps the per-app locale in the system and needs nothing here.
+     * S4603: below API 33 AppCompat forgets a language set through it when the process ends (the manifest
+     * declares no `AppLocalesMetadataHolderService`), so the application hands the stored choice back before
+     * the first activity; screens that rely on AppCompat's locale then open in it too. API 33+ keeps the
+     * per-app locale in the system and needs nothing here.
      */
     fun restoreForAppCompat(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
         if (isFollowingSystemLanguage(context)) return
-        AppCompatDelegate.setApplicationLocales(appCompatLocales(getLanguage(context)))
+        val languageCode = getLanguage(context)
+        AppCompatDelegate.setApplicationLocales(appCompatLocales(languageCode))
+    }
+
+    /**
+     * Below API 33 only. [AppCompatDelegate.setApplicationLocales] re-creates activities, which must happen
+     * on the main thread, while the import and backup use cases save the language from a worker thread.
+     */
+    private fun syncAppCompatLocales(languageCode: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+        val locales = appCompatLocales(languageCode)
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            AppCompatDelegate.setApplicationLocales(locales)
+        } else {
+            Handler(Looper.getMainLooper()).post { AppCompatDelegate.setApplicationLocales(locales) }
+        }
     }
 
     private fun appCompatLocales(languageCode: String): LocaleListCompat =
@@ -419,8 +491,12 @@ object LocaleHelper {
     /**
      * Mark that the app should return to SettingsActivity after the next restart.
      * Call this immediately before any restart triggered from within SettingsActivity.
+     *
+     * Reads are allowed as well as writes: the first [Context.getSharedPreferences] call checks that the
+     * preferences directory exists, which StrictMode reports as a disk read. The flag has to be on disk before
+     * the restart that follows, so it stays synchronous - the same accepted exception as [consumeReturnToSettings].
      */
-    fun markReturnToSettings(context: Context) = StrictModeHelper.allowDiskWrites {
+    fun markReturnToSettings(context: Context) = StrictModeHelper.allowDiskIO {
         context.getSharedPreferences(RESTART_STATE_PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(PREF_RETURN_TO_SETTINGS, true).apply()
     }

@@ -46,6 +46,13 @@
         <attr name="sir_maxLength" format="integer" />
     </declare-styleable>
 
+    <declare-styleable name="SettingsValueRowGroup">
+        <!-- Lets the group size one label column for every row below plain containers, not only for its
+             direct children. For a screen whose rows sit in different containers yet must share a value
+             column; a group nested under a spanning one leaves the sizing to it. Off by default. -->
+        <attr name="svrg_spanDescendants" format="boolean" />
+    </declare-styleable>
+
     <!-- Consumed by SettingsValueRowGroup.kt. -->
     <declare-styleable name="SettingsValueRowGroup_Layout">
         <attr name="layout_excludeFromLabelColumn" format="boolean" />
@@ -53,6 +60,12 @@
 
     <!-- Consumed by DestructiveDialogFocus.kt -->
     <attr name="dialogDestructive" format="boolean" />
+
+    <!-- Consumed by StandardToolbar.kt. -->
+    <declare-styleable name="StandardToolbar">
+        <attr name="stbTitleIcon" format="reference" />
+        <attr name="stbTitleIconTint" format="color|reference" />
+    </declare-styleable>
 
     <!-- Consumed by CollapsibleSectionHeader.kt. All public attrs use the csh_ prefix. -->
     <declare-styleable name="CollapsibleSectionHeader">

@@ -54,7 +54,7 @@ class RoomEntryStore @Inject constructor(
             val sameIdentity = existing.endpoint == normalizedEndpoint && existing.login == normalizedLogin
             if (sameIdentity) {
                 // Re-enrolment of the same identity (Scope 2): reuse existing deviceId!
-                Timber.d("S0018: re-enrolling existing entry id=${hashId(existing.entryId)}")
+                Timber.d("Exchange store: re-enrolling existing entry id=${hashId(existing.entryId)}")
                 entityToSave = existing.copy(
                     pin = entry.pin,
                     label = entry.label,
@@ -70,7 +70,7 @@ class RoomEntryStore @Inject constructor(
             } else {
                 // A second sign-in while an entry exists is a replace (Scope 3):
                 // The caller should have removed the old entry, but if not, replace here.
-                Timber.d("S0018: replacing existing entry id=${hashId(existing.entryId)} with new entry")
+                Timber.d("Exchange store: replacing existing entry id=${hashId(existing.entryId)} with new entry")
                 dao.deleteAll()
                 entityToSave = ExchangeAccountEntryEntity.fromModel(
                     entry.copy(
@@ -80,7 +80,6 @@ class RoomEntryStore @Inject constructor(
                 )
             }
         } else {
-            Timber.d("S0018: saving new entry id=${hashId(entry.entryId)}")
             entityToSave = ExchangeAccountEntryEntity.fromModel(
                 entry.copy(
                     endpoint = normalizedEndpoint,
@@ -89,25 +88,25 @@ class RoomEntryStore @Inject constructor(
             )
         }
 
-        Timber.d("S0018: saving entry deviceId=${hashId(entityToSave.deviceId)}")
+        Timber.d("Exchange store: saving entry deviceId=${hashId(entityToSave.deviceId)}")
         dao.insertOrReplace(entityToSave)
         return true
     }
 
     override suspend fun updateState(entryId: String, state: ExchangeAccountState) {
-        Timber.d("S0018: updating state for entry id=${hashId(entryId)} to $state")
+        Timber.d("Exchange store: updating state for entry id=${hashId(entryId)} to $state")
         dao.updateState(entryId, state.name)
     }
 
     override suspend fun updateState(state: ExchangeAccountState) {
-        Timber.d("S0018: updating all entries state to $state")
+        Timber.d("Exchange store: updating all entries state to $state")
         dao.updateAllState(state.name)
     }
 
     override suspend fun removeEntry() {
         val existing = dao.getEntry()
         if (existing != null) {
-            Timber.d("S0018: removing entry id=${hashId(existing.entryId)}")
+            Timber.d("Exchange store: removing entry id=${hashId(existing.entryId)}")
         }
         dao.deleteAll()
     }

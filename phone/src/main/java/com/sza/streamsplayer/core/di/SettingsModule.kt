@@ -5,7 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.sza.streamsplayer.data.repository.SettingsRepositoryImpl
+import com.sza.streamsplayer.data.repository.StreamResumeStateRepositoryImpl
 import com.sza.streamsplayer.domain.repository.SettingsRepository
+import com.sza.streamsplayer.domain.repository.StreamResumeStateRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -25,6 +27,12 @@ abstract class SettingsModule {
     abstract fun bindSettingsRepository(
         impl: SettingsRepositoryImpl
     ): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindStreamResumeStateRepository(
+        impl: StreamResumeStateRepositoryImpl
+    ): StreamResumeStateRepository
 
     companion object {
         @Provides

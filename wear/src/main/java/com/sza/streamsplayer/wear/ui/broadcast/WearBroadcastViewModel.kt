@@ -34,6 +34,10 @@ class WearBroadcastViewModel @Inject constructor(
     val state: StateFlow<WearBroadcastSessionState> = sessionHolder.state
     val account = entries.entries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val publishState = exchange.publishState
+    val published = exchange.published
+    val linkPassword = exchange.linkPassword
+
+    fun qrPayload(live: WearBroadcastSessionState.Live): String = exchange.qrPayload(live)
 
     /**
      * `startForegroundService` because the service raises a microphone foreground notification on its

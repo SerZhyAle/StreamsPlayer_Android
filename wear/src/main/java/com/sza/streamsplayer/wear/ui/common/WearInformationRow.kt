@@ -28,6 +28,10 @@ import androidx.wear.compose.material.Text
 
 private val INFORMATION_ROW_VERTICAL_PADDING = 2.dp
 
+// Wide enough that a right-aligned caption and a left-aligned value read as two items on a 192 dp
+// glass, where the 2 dp vertical padding used as a gap fused "Light" and "0 lx" into one word.
+private val INFORMATION_ROW_COLUMN_GAP = 8.dp
+
 /**
  * What one information row's two gestures do, when either differs from the default.
  *
@@ -124,7 +128,7 @@ fun WearInformationRow(
     } else {
         Row(
             modifier = commonModifier,
-            horizontalArrangement = Arrangement.spacedBy(INFORMATION_ROW_VERTICAL_PADDING)
+            horizontalArrangement = Arrangement.spacedBy(INFORMATION_ROW_COLUMN_GAP)
         ) {
             Text(
                 text = label,

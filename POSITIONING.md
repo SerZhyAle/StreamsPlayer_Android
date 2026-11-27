@@ -6,7 +6,7 @@ metadata. No surface is written from another surface; where two disagree, this f
 `SITE-REPRESENTATION` rules 1 and 2, and the surfaces it binds are in [DOCS_SURFACES.md](docs/DOCS_SURFACES.md).
 
 This file names no other product: the alternatives below are generic, and the names behind them stay in the internal
-research notes (`PLAN/S0014_free-promotion-campaign/research/`).
+research notes (`PLAN/STRMOB-0014_free-promotion-campaign/research/`).
 
 ## 1. What the product is
 
@@ -27,7 +27,7 @@ product reads the other.
 | 1 | Internet radio | Radio stations, played straight from the list and kept playing in the background | Internet radio | Интернет-радио | Інтернет-радіо |
 | 2 | Live video | Live video streams, opened in the fullscreen player | Live video | Live-видео | Live-відео |
 | 3 | RTSP | Network camera and RTSP stream addresses, opened in the same player | RTSP | RTSP | RTSP |
-| 4 | Live broadcast | The phone's microphone or camera and the watch's microphone, played on another device | Live broadcast | Прямая трансляция | Пряма трансляція |
+| 4 | Live broadcast | The phone's microphone, camera, screen or a stored file and the watch's microphone, played on another device | Live broadcast | Прямая трансляция | Пряма трансляція |
 
 A term that is the same in all three languages (RTSP) is not translated. The listing and any landing speak to the person
 first: radio and live video lead, RTSP and broadcast follow (the compass conflict of S0014 section 2.3).
@@ -53,9 +53,9 @@ Each has a pointer to code. An attribute without one at listing time is cut.
 | # | Attribute | Pointer |
 | --- | --- | --- |
 | A1 | Radio plays straight from the list and video opens in a fullscreen player; the media type decides which | `phone/src/main/java/com/sza/streamsplayer/ui/player/AudioPlaybackService.kt`, `phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt`, `phone/src/main/java/com/sza/streamsplayer/domain/usecase/streams/StreamMediaKindClassifier.kt` (S0003, S0005) |
-| A2 | One catalog beside your own channels, with pins and collections; a newer catalog is offered when one is published; a playlist file imports | `phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamsViewModel.kt`, `phone/src/main/java/com/sza/streamsplayer/domain/usecase/streams/ImportStreamPlaylistUseCase.kt`, `phone/src/main/java/com/sza/streamsplayer/data/repository/M3uPlaylistParser.kt` (S0004, S0009) |
+| A2 | One catalog beside your own channels, with pins and collections; a newer catalog is offered when one is published; a playlist imports from its address | `phone/src/main/java/com/sza/streamsplayer/ui/streams/StreamsViewModel.kt`, `phone/src/main/java/com/sza/streamsplayer/domain/usecase/streams/ImportStreamPlaylistUseCase.kt`, `phone/src/main/java/com/sza/streamsplayer/data/repository/M3uPlaylistParser.kt` (S0004, S0009) |
 | A3 | RTSP camera streams open in the same player | `phone/src/main/java/com/sza/streamsplayer/ui/player/FullscreenPlayerActivity.kt` (S0003, S0005) |
-| A4 | Live broadcast of the phone's microphone and camera and of the watch's microphone, played by another device from a link, a QR code or a file | `phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastCaptureService.kt`, `phone/src/main/java/com/sza/streamsplayer/broadcast/VideoBroadcastService.kt`, `wear/src/main/java/com/sza/streamsplayer/wear/ui/broadcast/WearBroadcastViewModel.kt` (S0006, S0007) |
+| A4 | Live broadcast of the phone's microphone, camera, screen and stored files and of the watch's microphone, played by another device from a link, a QR code or a file | `phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastCaptureService.kt`, `phone/src/main/java/com/sza/streamsplayer/broadcast/VideoBroadcastService.kt`, `phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastFileVideoService.kt`, `phone/src/main/java/com/sza/streamsplayer/broadcast/BroadcastScreenService.kt`, `wear/src/main/java/com/sza/streamsplayer/wear/ui/broadcast/WearBroadcastViewModel.kt` (S0006, S0007, S0094) |
 | A5 | A Wear OS app and a watch face | `wear/src/main/java/com/sza/streamsplayer/wear/MainActivity.kt`, `watchface/src/main/res/raw/watchface.xml` (S0007, S0008) |
 | A6 | A channel widget and a quick settings tile for radio | `phone/src/main/java/com/sza/streamsplayer/widget/StreamLaunchWidgetProvider.kt`, `phone/src/main/java/com/sza/streamsplayer/ui/player/AudioToggleTileService.kt` (S0009) |
 | A7 | English, Russian and Ukrainian from the first release | `phone/src/main/res/values/strings.xml`, `values-ru`, `values-uk` (handoff section 3) |

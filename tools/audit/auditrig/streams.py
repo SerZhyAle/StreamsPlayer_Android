@@ -61,6 +61,24 @@ LONG_NAMES = [
 ]
 
 
+def tls_pair(root, name='tls', common_name='sp-audit-fixture'):
+    """A self-signed RSA certificate and key, PEM, generated once per folder (never committed: *.pem is ignored)."""
+    cert, key = os.path.join(root, f'{name}-cert.pem'), os.path.join(root, f'{name}-key.pem')
+    if os.path.isfile(cert) and os.path.isfile(key):
+        return cert, key
+    os.makedirs(root, exist_ok=True)
+    script = ("$rsa=[Security.Cryptography.RSA]::Create(2048);"
+              f"$req=[Security.Cryptography.X509Certificates.CertificateRequest]::new('CN={common_name}',$rsa,"
+              "[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1);"
+              "$c=$req.CreateSelfSigned([DateTimeOffset]::Now.AddDays(-1),[DateTimeOffset]::Now.AddDays(30));"
+              f"[IO.File]::WriteAllText('{cert}',$c.ExportCertificatePem());"
+              f"[IO.File]::WriteAllText('{key}',$rsa.ExportPkcs8PrivateKeyPem())")
+    done = subprocess.run(['pwsh', '-NoProfile', '-Command', script], capture_output=True, timeout=60)
+    if done.returncode != 0 or not os.path.isfile(cert):
+        raise CouldNotVerify(f'self-signed fixture certificate not generated: {done.stderr.decode(errors="replace")[:200]}')
+    return cert, key
+
+
 def playlist_text(entries):
     lines = ['#EXTM3U']
     for title, url in entries:
@@ -263,19 +281,7 @@ class FixtureServers:
                               '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '128k', target], f'radio-{name}')
 
     def _tls_pair(self):
-        cert, key = os.path.join(self.root, 'tls-cert.pem'), os.path.join(self.root, 'tls-key.pem')
-        if os.path.isfile(cert) and os.path.isfile(key):
-            return cert, key
-        script = ("$rsa=[Security.Cryptography.RSA]::Create(2048);"
-                  "$req=[Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=sp-audit-fixture',$rsa,"
-                  "[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1);"
-                  "$c=$req.CreateSelfSigned([DateTimeOffset]::Now.AddDays(-1),[DateTimeOffset]::Now.AddDays(30));"
-                  f"[IO.File]::WriteAllText('{cert}',$c.ExportCertificatePem());"
-                  f"[IO.File]::WriteAllText('{key}',$rsa.ExportPkcs8PrivateKeyPem())")
-        done = subprocess.run(['pwsh', '-NoProfile', '-Command', script], capture_output=True, timeout=60)
-        if done.returncode != 0 or not os.path.isfile(cert):
-            raise CouldNotVerify(f'self-signed fixture certificate not generated: {done.stderr.decode(errors="replace")[:200]}')
-        return cert, key
+        return tls_pair(self.root)
 
     def _write_playlists(self, big_m3u=None):
         with open(os.path.join(self.www, 'fixtures.m3u'), 'w', encoding='utf-8', newline='\n') as handle:
@@ -304,11 +310,16 @@ class FixtureServers:
             time.sleep(0.5)
         raise CouldNotVerify(f'{what} did not appear within {timeout_s} s')
 
-    def start(self, big_m3u=None):
+    def start(self, big_m3u=None, live=True):
+        """live=False serves the HTTP side only (playlists, radio, faults): an hours-long radio window needs no
+        video encoders burning the host's CPU (phase-d-long)."""
         for folder in (self.www, self.media, os.path.join(self.www, 'hls'), os.path.join(self.www, 'dash')):
             os.makedirs(folder, exist_ok=True)
         self._prepare_media()
         self._write_playlists(big_m3u)
+        if not live:
+            self._serve_http()
+            return self
         pattern = ['-re', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=25', '-f', 'lavfi', '-i', 'sine=frequency=550:sample_rate=48000']
         video = ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency', '-pix_fmt', 'yuv420p', '-g', '50',
                  '-keyint_min', '50', '-sc_threshold', '0', '-c:a', 'aac', '-b:a', '96k']
@@ -327,6 +338,13 @@ class FixtureServers:
         time.sleep(2)
         self._ffmpeg(pattern + video + ['-f', 'rtsp', '-rtsp_transport', 'tcp', f'rtsp://127.0.0.1:{RTSP_PORT}/pattern'],
                      'live-rtsp', wait=False)
+        self._serve_http()
+        self._wait_file(os.path.join(self.www, 'hls', 'index.m3u8'), 30, 'the live HLS playlist')
+        self._wait_file(os.path.join(self.www, 'dash', 'manifest.mpd'), 30, 'the live DASH manifest')
+        time.sleep(6)  # three segments of history before the first client
+        return self
+
+    def _serve_http(self):
         cert, key = self._tls_pair()
         for port, scheme in ((HTTP_PORT, 'http'), (HTTPS_PORT, 'https')):
             try:
@@ -340,10 +358,6 @@ class FixtureServers:
                 server.socket = context.wrap_socket(server.socket, server_side=True)
             threading.Thread(target=server.serve_forever, name=f'fixture-{scheme}', daemon=True).start()
             self.servers.append(server)
-        self._wait_file(os.path.join(self.www, 'hls', 'index.m3u8'), 30, 'the live HLS playlist')
-        self._wait_file(os.path.join(self.www, 'dash', 'manifest.mpd'), 30, 'the live DASH manifest')
-        time.sleep(6)  # three segments of history before the first client
-        return self
 
     def stop(self):
         self.stopping.set()
@@ -366,7 +380,7 @@ class FixtureServers:
         self.stop()
 
     # --- instrument self-test: known-value readings from the host side before any scene trusts the fixtures
-    def selftest(self):
+    def selftest(self, live=True):
         base = f'http://127.0.0.1:{HTTP_PORT}'
         checks = []
         text = urllib.request.urlopen(f'{base}/fixtures.m3u', timeout=10).read().decode('utf-8')
@@ -388,6 +402,8 @@ class FixtureServers:
             if error.code != 404:
                 raise CouldNotVerify(f'the 404 fault endpoint answered {error.code}') from error
         checks.append('status fault 404')
+        if not live:
+            return checks
         hls = urllib.request.urlopen(f'{base}/hls/index.m3u8', timeout=10).read().decode()
         segments = [line for line in hls.splitlines() if line.endswith('.ts')]
         if len(segments) < 2:

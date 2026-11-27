@@ -1,0 +1,119 @@
+{
+  "help": "external-control",
+  "surface": "ExternalControlActivity",
+  "elements": [
+    { "id": "help", "descKeys": ["help"], "labelKey": "help", "glyph": "app.help" },
+    { "id": "this-device", "viewId": "externalControlThis" },
+    { "id": "listening", "viewId": "rowExternalControlListening", "labelKey": "external_control_switch" },
+    { "id": "state", "viewId": "textExternalControlState" },
+    { "id": "state-action", "viewId": "btnExternalControlStateAction" },
+    { "id": "waiting", "viewId": "externalControlWaiting" },
+    { "id": "decline", "viewId": "btnExternalControlDecline", "labelKey": "external_control_decline" },
+    { "id": "allow", "viewId": "btnExternalControlAllow", "labelKey": "external_control_allow" },
+    { "id": "who-can-control", "viewId": "externalControlControllers" },
+    { "id": "commands", "viewId": "externalControlCommands" },
+    { "id": "recent-requests", "viewId": "externalControlLog" },
+    { "id": "open-log", "viewId": "btnExternalControlFullLog", "labelKey": "external_control_open_log" }
+  ],
+  "related": [
+    { "help": "exchange" }
+  ],
+  "locales": {
+    "en": {
+      "title": "External control",
+      "purpose": "Let the other devices of your account ask this phone to act, and decide which devices may ask what. The screen opens from the External control group of the exchange server screen. Listening is off until you turn it on, and every change applies at once: there is nothing to save.",
+      "steps": [
+        "Turn on Listen to commands from my other devices (3). The line under the switch (4) says whether the phone is ready, and names what is missing with one button (5) that leads there.",
+        "Under Who can control this device (9), tick a device of your account. It may then run safe commands; for each other kind of commands the phone accepts, choose No access, Ask each time or Always allow.",
+        "When a device asks for something that needs your answer, answer it under Waiting for your answer (6), with Allow (8) or Decline (7), or in the notification. Without an answer in 60 seconds the phone declines it.",
+        "Read what was asked under Recent requests (11). Back returns to the exchange server screen."
+      ],
+      "groups": [
+        { "title": "The top bar", "elements": ["help"] },
+        { "title": "This device", "elements": ["this-device", "listening", "state", "state-action"] },
+        { "title": "Waiting for your answer", "elements": ["waiting", "decline", "allow"] },
+        { "title": "Who can control this device", "elements": ["who-can-control"] },
+        { "title": "Commands this program accepts", "elements": ["commands"] },
+        { "title": "Recent requests", "elements": ["recent-requests", "open-log"] }
+      ],
+      "elements": {
+        "help": { "summary": "Opens this page.", "details": "Back returns to the exchange server screen. F1 opens the entry of the section that holds the focus.", "shortcut": "F1" },
+        "this-device": { "name": "This device", "summary": "Shows whether the phone accepts commands now.", "details": "The switch is the same setting as the switch of the External control group on the exchange server screen: change it in one place and the other shows the new state at once." },
+        "listening": { "summary": "Lets the devices you allow send commands to this phone.", "details": "Off until you turn it on. Only the devices you allow, and only what you allow.", "undo": "Turn the switch off. Commands from other devices are not accepted then." },
+        "state": { "name": "State line", "summary": "Says whether the phone is ready to accept commands.", "details": "With the switch on, it names what is missing: no exchange server that carries commands, a sign-in that is needed again, or a server that cannot be reached right now." },
+        "state-action": { "name": "Open exchange settings or Sign in again", "summary": "Leads to the one thing that is missing.", "details": "Open exchange settings returns to the exchange server screen. Sign in again opens that screen on the sign-in form of your account, which the phone needs to accept commands." },
+        "waiting": { "name": "Waiting for your answer", "summary": "Lists the requests that wait for your consent.", "details": "Shown only while a request needs your answer. Read who asks and what the command does, then choose Allow or Decline here or in the notification. One request gets one answer, wherever you give it. After 60 seconds without an answer the phone declines it." },
+        "decline": { "summary": "Refuses the request.", "details": "The command is not run. Decline is also the answer to Enter and Escape while the request holds the focus." },
+        "allow": { "summary": "Runs the command.", "details": "The request is answered here or in the notification, once." },
+        "who-can-control": { "name": "Who can control this device", "summary": "Lists the devices of your account that can send commands.", "details": "Tick a device to allow it: it may then run safe commands without asking. Under a ticked device, each kind of commands this phone accepts has three choices: No access, Ask each time or Always allow. The phone asks before a kind other than safe commands is allowed always. A device that leaves the account, or whose key changed, leaves the list at once." },
+        "commands": { "name": "Commands this program accepts", "summary": "Lists what another device can ask this phone.", "details": "The section is closed when the screen opens. Open it to read the commands and which of them ask on this phone every time." },
+        "recent-requests": { "name": "Recent requests", "summary": "Shows the last twenty requests, newest first.", "details": "Each line names the time, the device, the command and its outcome. The list changes while the screen is open. The log is kept on this phone only and cannot be cleared from here." },
+        "open-log": { "summary": "Shows every saved request.", "details": "The list grows to all the requests the phone keeps. Back returns to the sections." }
+      }
+    },
+    "ru": {
+      "title": "Внешнее управление",
+      "purpose": "Разрешите другим устройствам вашего аккаунта просить телефон о действиях и решите, какие устройства что могут просить. Экран открывается из группы «Внешнее управление» на экране сервера обмена. Приём команд выключен, пока вы его не включите, и каждое изменение применяется сразу: сохранять ничего не нужно.",
+      "steps": [
+        "Включите «Принимать команды с моих других устройств» (3). Строка под переключателем (4) говорит, готов ли телефон принимать команды, и называет то, чего не хватает, с одной кнопкой (5), которая туда ведёт.",
+        "В разделе «Кто может управлять этим устройством» (9) отметьте устройство своего аккаунта. Ему будут разрешены безопасные команды; для каждого другого вида команд, которые принимает телефон, выберите «Нет доступа», «Спрашивать каждый раз» или «Разрешать всегда».",
+        "Когда устройство просит о том, что требует вашего ответа, ответьте в разделе «Ждёт вашего ответа» (6) кнопками «Разрешить» (8) или «Отклонить» (7) либо в уведомлении. Без ответа в течение 60 секунд телефон отклонит запрос.",
+        "Прочитайте, о чём просили, в разделе «Последние запросы» (11). «Назад» возвращает на экран сервера обмена."
+      ],
+      "groups": [
+        { "title": "Верхняя панель", "elements": ["help"] },
+        { "title": "Это устройство", "elements": ["this-device", "listening", "state", "state-action"] },
+        { "title": "Ждёт вашего ответа", "elements": ["waiting", "decline", "allow"] },
+        { "title": "Кто может управлять этим устройством", "elements": ["who-can-control"] },
+        { "title": "Команды, которые принимает эта программа", "elements": ["commands"] },
+        { "title": "Последние запросы", "elements": ["recent-requests", "open-log"] }
+      ],
+      "elements": {
+        "help": { "summary": "Открывает эту страницу.", "details": "«Назад» возвращает на экран сервера обмена. F1 открывает описание раздела, в котором находится фокус.", "shortcut": "F1" },
+        "this-device": { "name": "Это устройство", "summary": "Показывает, принимает ли телефон команды сейчас.", "details": "Переключатель здесь - та же настройка, что и в группе «Внешнее управление» на экране сервера обмена: измените его в одном месте, и в другом сразу покажется новое состояние." },
+        "listening": { "summary": "Позволяет разрешённым устройствам отправлять команды этому телефону.", "details": "Выключено, пока вы не включите. Только устройства, которые вы разрешили, и только то, что вы разрешили.", "undo": "Выключите переключатель. Тогда команды с других устройств не принимаются." },
+        "state": { "name": "Строка состояния", "summary": "Говорит, готов ли телефон принимать команды.", "details": "При включённом переключателе называет то, чего не хватает: нет сервера обмена, который передаёт команды, нужно снова войти в аккаунт или сервер сейчас недоступен." },
+        "state-action": { "name": "Открыть настройки обмена или Войти снова", "summary": "Ведёт к тому единственному, чего не хватает.", "details": "«Открыть настройки обмена» возвращает на экран сервера обмена. «Войти снова» открывает этот экран на форме входа в ваш аккаунт: он нужен телефону, чтобы принимать команды." },
+        "waiting": { "name": "Ждёт вашего ответа", "summary": "Показывает запросы, которые ждут вашего согласия.", "details": "Раздел виден, только пока запрос ждёт ответа. Проверьте, какое устройство отправило запрос и что сделает команда, затем выберите «Разрешить» или «Отклонить» здесь или в уведомлении. Каждый запрос получает один ответ, где бы вы его ни дали. Без ответа в течение 60 секунд телефон отклонит запрос." },
+        "decline": { "summary": "Отклоняет запрос.", "details": "Команда не выполняется. Пока запрос держит фокус, «Отклонить» - это ответ и на Enter, и на Escape." },
+        "allow": { "summary": "Выполняет команду.", "details": "Запрос получает ответ здесь или в уведомлении, один раз." },
+        "who-can-control": { "name": "Кто может управлять этим устройством", "summary": "Показывает устройства вашего аккаунта, которые могут отправлять команды.", "details": "Отметьте устройство, чтобы разрешить его: тогда оно сможет выполнять безопасные команды без спроса. Под отмеченным устройством для каждого вида команд, которые принимает телефон, есть три выбора: «Нет доступа», «Спрашивать каждый раз» или «Разрешать всегда». Прежде чем всегда разрешить вид команд, отличный от безопасных, телефон спросит подтверждение. Устройство, которое покинуло аккаунт или сменило ключ, сразу исчезает из списка." },
+        "commands": { "name": "Команды, которые принимает эта программа", "summary": "Показывает, о чём другое устройство может просить этот телефон.", "details": "Раздел закрыт, когда экран открывается. Откройте его, чтобы прочитать список команд и узнать, какие из них каждый раз спрашивают на этом телефоне." },
+        "recent-requests": { "name": "Последние запросы", "summary": "Показывает последние двадцать запросов, сначала самые новые.", "details": "Каждая строка называет время, устройство, команду и её результат. Список меняется, пока экран открыт. Журнал хранится только на этом телефоне, и очистить его отсюда нельзя." },
+        "open-log": { "summary": "Показывает все сохранённые запросы.", "details": "Список расширяется до всех запросов, которые телефон хранит. «Назад» возвращает к разделам." }
+      }
+    },
+    "uk": {
+      "title": "Зовнішнє керування",
+      "purpose": "Дозвольте іншим пристроям вашого акаунта просити телефон про дії та вирішіть, які пристрої що можуть просити. Екран відкривається з групи «Зовнішнє керування» на екрані сервера обміну. Приймання команд вимкнено, доки ви його не ввімкнете, і кожна зміна застосовується одразу: нічого зберігати не потрібно.",
+      "steps": [
+        "Увімкніть «Приймати команди з моїх інших пристроїв» (3). Рядок під перемикачем (4) каже, чи готовий телефон приймати команди, і називає те, чого бракує, з однією кнопкою (5), яка туди веде.",
+        "У розділі «Хто може керувати цим пристроєм» (9) позначте пристрій свого акаунта. Йому будуть дозволені безпечні команди; для кожного іншого виду команд, які приймає телефон, виберіть «Немає доступу», «Питати щоразу» або «Дозволяти завжди».",
+        "Коли пристрій просить про те, що потребує вашої відповіді, дайте її в розділі «Чекає на вашу відповідь» (6) кнопками «Дозволити» (8) або «Відхилити» (7) чи в сповіщенні. Без відповіді протягом 60 секунд телефон відхилить запит.",
+        "Прочитайте, про що просили, у розділі «Останні запити» (11). «Назад» повертає на екран сервера обміну."
+      ],
+      "groups": [
+        { "title": "Верхня панель", "elements": ["help"] },
+        { "title": "Цей пристрій", "elements": ["this-device", "listening", "state", "state-action"] },
+        { "title": "Чекає на вашу відповідь", "elements": ["waiting", "decline", "allow"] },
+        { "title": "Хто може керувати цим пристроєм", "elements": ["who-can-control"] },
+        { "title": "Команди, які приймає ця програма", "elements": ["commands"] },
+        { "title": "Останні запити", "elements": ["recent-requests", "open-log"] }
+      ],
+      "elements": {
+        "help": { "summary": "Відкриває цю сторінку.", "details": "«Назад» повертає на екран сервера обміну. F1 відкриває опис розділу, у якому знаходиться фокус.", "shortcut": "F1" },
+        "this-device": { "name": "Цей пристрій", "summary": "Показує, чи приймає телефон команди зараз.", "details": "Перемикач тут - та сама настройка, що й у групі «Зовнішнє керування» на екрані сервера обміну: змініть його в одному місці, і в іншому одразу покажеться новий стан." },
+        "listening": { "summary": "Дозволяє дозволеним пристроям надсилати команди цьому телефону.", "details": "Вимкнено, доки ви не ввімкнете. Лише пристрої, які ви дозволили, і лише те, що ви дозволили.", "undo": "Вимкніть перемикач. Тоді команди з інших пристроїв не приймаються." },
+        "state": { "name": "Рядок стану", "summary": "Каже, чи готовий телефон приймати команди.", "details": "За ввімкненого перемикача називає те, чого бракує: немає сервера обміну, який передає команди, потрібно знову увійти в акаунт або сервер зараз недоступний." },
+        "state-action": { "name": "Відкрити налаштування обміну або Увійти знову", "summary": "Веде до того єдиного, чого бракує.", "details": "«Відкрити налаштування обміну» повертає на екран сервера обміну. «Увійти знову» відкриває цей екран на формі входу у ваш акаунт: він потрібен телефону, щоб приймати команди." },
+        "waiting": { "name": "Чекає на вашу відповідь", "summary": "Показує запити, які чекають на вашу згоду.", "details": "Розділ видно, лише поки запит чекає на відповідь. Перевірте, який пристрій надіслав запит і що зробить команда, потім виберіть «Дозволити» або «Відхилити» тут чи в сповіщенні. Кожен запит отримує одну відповідь, де б ви її не дали. Без відповіді протягом 60 секунд телефон відхилить запит." },
+        "decline": { "summary": "Відхиляє запит.", "details": "Команда не виконується. Поки запит тримає фокус, «Відхилити» - це відповідь і на Enter, і на Escape." },
+        "allow": { "summary": "Виконує команду.", "details": "Запит отримує відповідь тут або в сповіщенні, один раз." },
+        "who-can-control": { "name": "Хто може керувати цим пристроєм", "summary": "Показує пристрої вашого акаунта, які можуть надсилати команди.", "details": "Позначте пристрій, щоб дозволити його: тоді він зможе виконувати безпечні команди без запиту. Під позначеним пристроєм для кожного виду команд, які приймає телефон, є три вибори: «Немає доступу», «Питати щоразу» або «Дозволяти завжди». Перш ніж завжди дозволити вид команд, відмінний від безпечних, телефон попросить підтвердження. Пристрій, який покинув акаунт або змінив ключ, одразу зникає зі списку." },
+        "commands": { "name": "Команди, які приймає ця програма", "summary": "Показує, про що інший пристрій може просити цей телефон.", "details": "Розділ закритий, коли екран відкривається. Відкрийте його, щоб прочитати список команд і дізнатися, які з них щоразу питають на цьому телефоні." },
+        "recent-requests": { "name": "Останні запити", "summary": "Показує останні двадцять запитів, спочатку найновіші.", "details": "Кожен рядок називає час, пристрій, команду та її результат. Список змінюється, поки екран відкритий. Журнал зберігається лише на цьому телефоні, і очистити його звідси не можна." },
+        "open-log": { "summary": "Показує всі збережені запити.", "details": "Список розширюється до всіх запитів, які телефон зберігає. «Назад» повертає до розділів." }
+      }
+    }
+  }
+}

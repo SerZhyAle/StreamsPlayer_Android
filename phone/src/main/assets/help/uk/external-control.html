@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uk" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
+<title>Довідка - Зовнішнє керування</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body class="help">
+<main class="container">
+<nav class="help-crumbs" aria-label="Зміст довідки">
+<a href="index.html">Зміст довідки</a><span class="sep" aria-hidden="true">/</span><span>Зовнішнє керування</span>
+</nav>
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
+<h1>Зовнішнє керування</h1>
+</header>
+<h2>Для чого цей екран</h2>
+<p class="lead">Дозвольте іншим пристроям вашого акаунта просити телефон про дії та вирішіть, які пристрої що можуть просити. Екран відкривається з групи «Зовнішнє керування» на екрані сервера обміну. Приймання команд вимкнено, доки ви його не ввімкнете, і кожна зміна застосовується одразу: нічого зберігати не потрібно.</p>
+<h2>Порядок дій</h2>
+<ol class="order">
+<li>Увімкніть «Приймати команди з моїх інших пристроїв» <a class="ref" href="#listening">3</a>. Рядок під перемикачем <a class="ref" href="#state">4</a> каже, чи готовий телефон приймати команди, і називає те, чого бракує, з однією кнопкою <a class="ref" href="#state-action">5</a>, яка туди веде.</li>
+<li>У розділі «Хто може керувати цим пристроєм» <a class="ref" href="#who-can-control">9</a> позначте пристрій свого акаунта. Йому будуть дозволені безпечні команди; для кожного іншого виду команд, які приймає телефон, виберіть «Немає доступу», «Питати щоразу» або «Дозволяти завжди».</li>
+<li>Коли пристрій просить про те, що потребує вашої відповіді, дайте її в розділі «Чекає на вашу відповідь» <a class="ref" href="#waiting">6</a> кнопками «Дозволити» <a class="ref" href="#allow">8</a> або «Відхилити» <a class="ref" href="#decline">7</a> чи в сповіщенні. Без відповіді протягом 60 секунд телефон відхилить запит.</li>
+<li>Прочитайте, про що просили, у розділі «Останні запити» <a class="ref" href="#recent-requests">11</a>. «Назад» повертає на екран сервера обміну.</li>
+</ol>
+<h2>Елементи</h2>
+<div class="elements">
+<h3>Верхня панель</h3>
+<details class="el" id="help">
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Довідка</span><span class="one">Відкриває цю сторінку.</span></span></summary>
+<div class="full">
+<p>«Назад» повертає на екран сервера обміну. F1 відкриває опис розділу, у якому знаходиться фокус.</p>
+<dl class="facts">
+<dt>Сполучення клавіш</dt><dd><kbd>F1</kbd></dd>
+</dl>
+</div>
+</details>
+<h3>Цей пристрій</h3>
+<details class="el" id="this-device">
+<summary><span class="mk">2</span><span><span class="name">Цей пристрій</span><span class="one">Показує, чи приймає телефон команди зараз.</span></span></summary>
+<div class="full">
+<p>Перемикач тут - та сама настройка, що й у групі «Зовнішнє керування» на екрані сервера обміну: змініть його в одному місці, і в іншому одразу покажеться новий стан.</p>
+</div>
+</details>
+<details class="el" id="listening">
+<summary><span class="mk">3</span><span><span class="name">Приймати команди з моїх інших пристроїв</span><span class="one">Дозволяє дозволеним пристроям надсилати команди цьому телефону.</span></span></summary>
+<div class="full">
+<p>Вимкнено, доки ви не ввімкнете. Лише пристрої, які ви дозволили, і лише те, що ви дозволили.</p>
+<dl class="facts">
+<dt>Скасування</dt><dd>Вимкніть перемикач. Тоді команди з інших пристроїв не приймаються.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="state">
+<summary><span class="mk">4</span><span><span class="name">Рядок стану</span><span class="one">Каже, чи готовий телефон приймати команди.</span></span></summary>
+<div class="full">
+<p>За ввімкненого перемикача називає те, чого бракує: немає сервера обміну, який передає команди, потрібно знову увійти в акаунт або сервер зараз недоступний.</p>
+</div>
+</details>
+<details class="el" id="state-action">
+<summary><span class="mk">5</span><span><span class="name">Відкрити налаштування обміну або Увійти знову</span><span class="one">Веде до того єдиного, чого бракує.</span></span></summary>
+<div class="full">
+<p>«Відкрити налаштування обміну» повертає на екран сервера обміну. «Увійти знову» відкриває цей екран на формі входу у ваш акаунт: він потрібен телефону, щоб приймати команди.</p>
+</div>
+</details>
+<h3>Чекає на вашу відповідь</h3>
+<details class="el" id="waiting">
+<summary><span class="mk">6</span><span><span class="name">Чекає на вашу відповідь</span><span class="one">Показує запити, які чекають на вашу згоду.</span></span></summary>
+<div class="full">
+<p>Розділ видно, лише поки запит чекає на відповідь. Перевірте, який пристрій надіслав запит і що зробить команда, потім виберіть «Дозволити» або «Відхилити» тут чи в сповіщенні. Кожен запит отримує одну відповідь, де б ви її не дали. Без відповіді протягом 60 секунд телефон відхилить запит.</p>
+</div>
+</details>
+<details class="el" id="decline">
+<summary><span class="mk">7</span><span><span class="name">Відхилити</span><span class="one">Відхиляє запит.</span></span></summary>
+<div class="full">
+<p>Команда не виконується. Поки запит тримає фокус, «Відхилити» - це відповідь і на Enter, і на Escape.</p>
+</div>
+</details>
+<details class="el" id="allow">
+<summary><span class="mk">8</span><span><span class="name">Дозволити</span><span class="one">Виконує команду.</span></span></summary>
+<div class="full">
+<p>Запит отримує відповідь тут або в сповіщенні, один раз.</p>
+</div>
+</details>
+<h3>Хто може керувати цим пристроєм</h3>
+<details class="el" id="who-can-control">
+<summary><span class="mk">9</span><span><span class="name">Хто може керувати цим пристроєм</span><span class="one">Показує пристрої вашого акаунта, які можуть надсилати команди.</span></span></summary>
+<div class="full">
+<p>Позначте пристрій, щоб дозволити його: тоді він зможе виконувати безпечні команди без запиту. Під позначеним пристроєм для кожного виду команд, які приймає телефон, є три вибори: «Немає доступу», «Питати щоразу» або «Дозволяти завжди». Перш ніж завжди дозволити вид команд, відмінний від безпечних, телефон попросить підтвердження. Пристрій, який покинув акаунт або змінив ключ, одразу зникає зі списку.</p>
+</div>
+</details>
+<h3>Команди, які приймає ця програма</h3>
+<details class="el" id="commands">
+<summary><span class="mk">10</span><span><span class="name">Команди, які приймає ця програма</span><span class="one">Показує, про що інший пристрій може просити цей телефон.</span></span></summary>
+<div class="full">
+<p>Розділ закритий, коли екран відкривається. Відкрийте його, щоб прочитати список команд і дізнатися, які з них щоразу питають на цьому телефоні.</p>
+</div>
+</details>
+<h3>Останні запити</h3>
+<details class="el" id="recent-requests">
+<summary><span class="mk">11</span><span><span class="name">Останні запити</span><span class="one">Показує останні двадцять запитів, спочатку найновіші.</span></span></summary>
+<div class="full">
+<p>Кожен рядок називає час, пристрій, команду та її результат. Список змінюється, поки екран відкритий. Журнал зберігається лише на цьому телефоні, і очистити його звідси не можна.</p>
+</div>
+</details>
+<details class="el" id="open-log">
+<summary><span class="mk">12</span><span><span class="name">Відкрити весь журнал</span><span class="one">Показує всі збережені запити.</span></span></summary>
+<div class="full">
+<p>Список розширюється до всіх запитів, які телефон зберігає. «Назад» повертає до розділів.</p>
+</div>
+</details>
+</div>
+<h2>Пов'язане</h2>
+<ul class="related">
+<li><a href="exchange.html"><b>Сервер обміну</b><span class="pill">Екран</span></a></li>
+<li><a href="index.html"><b>Зміст довідки</b></a></li>
+</ul>
+<footer class="help-foot">
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
+<a href="index.html">Зміст довідки</a>
+<a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Поставити запитання або повідомити про проблему</a>
+</footer>
+</main>
+</body>
+</html>

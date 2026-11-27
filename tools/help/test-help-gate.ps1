@@ -39,6 +39,12 @@ try {
             'wear/src/main/java', 'tools/help/help-map-baseline.txt')) {
         Copy-Part $part
     }
+    # A capture record of S0051 or later also holds visibleSha256 (the strings and drawables the frame draws), which the
+    # gate re-reads from res/values*, res/drawable* and res/mipmap*: a fixture without them could never match it.
+    $resRoot = Join-Path $repoRoot 'phone/src/main/res'
+    foreach ($dir in @(Get-ChildItem -LiteralPath $resRoot -Directory | Where-Object { $_.Name -match '^(values|values-ru|values-uk|drawable.*|mipmap.*)$' })) {
+        Copy-Part ("phone/src/main/res/" + $dir.Name)
+    }
 } catch {
     Write-Host "help-gate-selftest: COULD NOT VERIFY (fixture: $($_.Exception.Message))"
     exit 2
@@ -50,7 +56,7 @@ $pagePath = Join-Path $fixture 'phone/src/main/assets/help/ru/player.html'
 $originalMap = Get-Content -LiteralPath $mapPath -Raw -Encoding utf8
 $originalBaseline = Get-Content -LiteralPath $baselinePath -Raw -Encoding utf8
 $originalPage = Get-Content -LiteralPath $pagePath -Raw -Encoding utf8
-$layoutPath = Join-Path $fixture 'phone/src/main/res/layout/sheet_stream_filter.xml'
+$layoutPath = Join-Path $fixture 'phone/src/main/res/layout/dialog_streams_filter.xml'
 $originalLayout = [IO.File]::ReadAllText($layoutPath)
 $capturePath = Join-Path $fixture 'phone/src/main/assets/help/img/capture.json'
 $originalCapture = [IO.File]::ReadAllText($capturePath)
@@ -141,7 +147,7 @@ try {
         [IO.File]::WriteAllText($baselinePath, $originalBaseline + "MainActivity   # S0000: stale`n", [Text.UTF8Encoding]::new($false))
     }
     Assert-Case 'a layout changed after its capture is STALE-SHOT' 1 'STALE-SHOT' {
-        [IO.File]::WriteAllText($layoutPath, $originalLayout.Replace('</androidx.core.widget.NestedScrollView>', "<!-- moved -->`n</androidx.core.widget.NestedScrollView>"), [Text.UTF8Encoding]::new($false))
+        [IO.File]::WriteAllText($layoutPath, $originalLayout.Replace('</ScrollView>', "<!-- moved -->`n</ScrollView>"), [Text.UTF8Encoding]::new($false))
     }
     Assert-Case 'a string or drawable changed after the capture is STALE-SHOT' 1 'STALE-SHOT' {
         $capture = Get-Content -LiteralPath $capturePath -Raw -Encoding utf8 | ConvertFrom-Json
@@ -152,7 +158,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $fixture 'phone/src/main/assets/help/img/catalog-en-light.jpg') -Destination $ghostShot
     }
     Assert-Case 'a stale picture set accepted by a committed baseline line passes' 0 '' {
-        [IO.File]::WriteAllText($layoutPath, $originalLayout.Replace('</androidx.core.widget.NestedScrollView>', "<!-- moved -->`n</androidx.core.widget.NestedScrollView>"), [Text.UTF8Encoding]::new($false))
+        [IO.File]::WriteAllText($layoutPath, $originalLayout.Replace('</ScrollView>', "<!-- moved -->`n</ScrollView>"), [Text.UTF8Encoding]::new($false))
         $accepted = $originalBaseline + "shot:filter-and-sort   # S0000: recaptured later`n"
         [IO.File]::WriteAllText($baselinePath, $accepted, [Text.UTF8Encoding]::new($false))
         [IO.File]::WriteAllText($committedPath, $accepted, [Text.UTF8Encoding]::new($false))

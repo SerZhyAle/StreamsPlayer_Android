@@ -3,10 +3,10 @@
   "surface": "BroadcastControlActivity",
   "mark": "inline",
   "elements": [
-    { "id": "help", "viewId": "btnHelp", "labelKey": "help" },
+    { "id": "help", "viewId": "btnHelp", "labelKey": "help", "glyph": "app.help" },
     { "id": "listeners", "viewId": "tvListenerCount" },
-    { "id": "mode", "viewId": "cgBroadcastMode", "labelKey": "broadcast_entry_mode_label" },
-    { "id": "camera", "viewId": "cgLensSelection", "labelKey": "broadcast_entry_lens_label" },
+    { "id": "mode", "viewId": "rowBroadcastMode", "labelKey": "broadcast_entry_mode_label" },
+    { "id": "camera", "viewId": "rowLensSelection", "labelKey": "broadcast_entry_lens_label" },
     { "id": "settings", "viewId": "btnBroadcastSettings", "labelKey": "broadcast_control_settings_button" },
     { "id": "start", "viewId": "btnStartBroadcast", "labelKey": "broadcast_entry_start" },
     { "id": "camera-toggle", "viewId": "btnToggleCamera" },
@@ -20,7 +20,13 @@
     { "id": "copy", "viewId": "btnCopyUrl", "labelKey": "broadcast_share_copy" },
     { "id": "export", "viewId": "btnExportFile", "labelKey": "broadcast_share_export_file" },
     { "id": "send", "viewId": "btnShareSend", "labelKey": "broadcast_share_send_link" },
-    { "id": "guide", "viewId": "btnBroadcastHelp", "labelKey": "broadcast_share_help" }
+    { "id": "guests", "viewId": "btnShareGuests", "labelKey": "broadcast_guests_button" },
+    { "id": "guide", "viewId": "btnBroadcastHelp", "labelKey": "broadcast_share_help" },
+    { "id": "file", "viewId": "btnBroadcastFile", "labelKey": "broadcast_control_file_action" },
+    { "id": "screen", "viewId": "btnBroadcastScreen", "labelKey": "broadcast_control_screen_action" },
+    { "id": "torch", "viewId": "btnToggleTorch", "labelKey": "broadcast_control_torch_off" },
+    { "id": "light-frame", "viewId": "btnLightFrame", "labelKey": "broadcast_control_light_frame_off" },
+    { "id": "cast", "viewId": "btnCastToDevices", "labelKey": "exchange_cast_send" }
   ],
   "related": [
     { "help": "broadcast-settings" },
@@ -32,19 +38,21 @@
   "locales": {
     "en": {
       "title": "Broadcast Control",
-      "purpose": "Turn this phone into a live station: it sends sound, or sound and picture from the camera, to other devices. You choose what to send, start it, and hand out the link or the QR code.",
+      "purpose": "Turn this phone into a live station: it sends sound, or sound and picture from the camera, a stored file or its own screen, to other devices. You choose what to send, start it, and hand out the link or the QR code.",
       "steps": [
         "Choose what to send in Broadcast mode (3), and the camera (4) if the picture is part of it.",
+        "To send a stored file instead, press Broadcast a file (19); to send what is on the screen, press Broadcast the screen (20).",
         "Check the settings (5) once: the title, the sound quality and whether the broadcast also goes through your exchange server.",
         "Press Start broadcast (6). The first time, Android asks for the microphone, the camera and notifications.",
         "Give listeners the QR code or the link (14): Copy Link (15), Export File (16) or Send to (17).",
-        "Watch the listener count (2). Stop Broadcast (12) ends it for everyone."
+        "Watch the listener count (2). Stop Broadcast (12) ends it for everyone.",
+        "The live buttons and the link block each sit in a group that collapses and opens, and the app remembers which. In landscape, a live camera picture fills the screen: tap it to bring the controls back, and tap again to hide them."
       ],
       "groups": [
         { "title": "The top", "elements": ["help", "listeners"] },
-        { "title": "Before you start", "elements": ["mode", "camera", "settings", "start"] },
-        { "title": "While you are live", "elements": ["camera-toggle", "mic-toggle", "switch-camera", "screen-off", "to-watch", "stop", "publish-state"] },
-        { "title": "Handing out the broadcast", "elements": ["link", "copy", "export", "send", "guide"] }
+        { "title": "Before you start", "elements": ["mode", "camera", "settings", "start", "file", "screen"] },
+        { "title": "While you are live", "elements": ["camera-toggle", "mic-toggle", "switch-camera", "torch", "light-frame", "screen-off", "to-watch", "cast", "stop", "publish-state"] },
+        { "title": "Handing out the broadcast", "elements": ["link", "copy", "export", "send", "guests", "guide"] }
       ],
       "elements": {
         "help": { "summary": "Opens this page.", "details": "While you are live, the broadcast goes on with the page open.", "shortcut": "F1" },
@@ -53,35 +61,43 @@
         "camera": { "summary": "Which camera to use.", "details": "Back, Front or an external camera, whichever your phone has. It shows when the picture is part of the broadcast. If there is no camera, the screen says so.", "undo": "Choose another camera; you can also switch while live." },
         "settings": { "summary": "Opens the broadcast settings.", "details": "Opens the Broadcast page of Settings: the title, the sound quality, the port, the microphone gain and the options for publishing through other places. Back returns here.", "undo": "Each setting can be put back to what it was." },
         "start": { "summary": "Begins the broadcast.", "details": "Asks Android for the access it needs, then starts. A notification appears while the broadcast runs, so it can go on when you leave the screen. If the microphone, the camera, the notifications or the network are not available, the screen says what stopped it.", "undo": "Stop Broadcast ends it." },
+        "file": {"summary": "Broadcasts a stored file.", "details": "Opens the file picker for a piece of music or a film. Music goes out as a sound broadcast and a film as a broadcast with picture and sound, under the file's name; listeners open it by the same link and QR code as any other broadcast. The broadcast ends when the file ends. The button is shown while nothing is on the air.", "undo": "Stop Broadcast ends it."},
+        "screen": {"summary": "Broadcasts this phone's screen.", "details": "Android asks every time whether the app may capture the screen. Allow it, and what the screen shows goes out as a picture broadcast without sound. The permission holds for this one broadcast: it ends when you stop the broadcast or end the capture from the Android status bar. The button is shown while nothing is on the air.", "undo": "Stop Broadcast ends it, and so does ending the capture in the Android status bar."},
         "camera-toggle": { "name": "Camera ON / OFF", "summary": "Camera on or off.", "details": "Hides or shows the picture without ending the broadcast." },
         "mic-toggle": { "name": "Microphone ON / OFF", "summary": "Microphone on or off.", "details": "Shown when sound and picture are sent together. Mutes the sound without ending the broadcast." },
         "switch-camera": { "summary": "Back or front camera.", "details": "Changes the camera while you are live." },
+        "torch": { "name": "Flashlight ON / OFF", "summary": "Lights the scene with the camera flash.", "details": "Shown while the camera is part of the broadcast, the camera is on and the camera on air has a flash. Turning the camera off, changing to a camera without a flash, and ending the broadcast put the flashlight out." },
+        "light-frame": { "name": "Bright frame ON / OFF", "summary": "Lights your face with a white frame around the screen.", "details": "Shown while the camera is part of the broadcast. It raises the brightness of this screen only, not the phone's own setting, and the brightness returns when you leave the screen. The frame goes out when you darken the screen or end the broadcast." },
+        "cast": { "name": "Cast to my devices", "summary": "Plays this broadcast on other devices of your account.", "details": "Shown while the broadcast is on your exchange server. It opens the list of your devices that can play it, each marked online or offline; tick one or more and press Cast to my devices. Every device answers, and the app tells you whether it plays the broadcast or why it does not." },
         "screen-off": { "summary": "Lets the screen go dark.", "details": "In an audio-only broadcast the screen may turn off while the broadcast keeps running. When the camera is part of the broadcast and the phone cannot keep it running with the screen off, the button is named Blank screen and covers the app with a black cover instead.", "undo": "Wake the phone with the power button, or press Back to remove the black cover." },
-        "to-watch": { "summary": "Sends the broadcast to your watch.", "details": "Shown while you are live and a paired watch can be reached. The app tells you whether the watch plays the broadcast at once or has saved it for you to open." },
+        "to-watch": { "summary": "Sends the broadcast to your watch.", "details": "Shown while you are live and a paired watch can be reached. The app tells you whether the watch plays the broadcast at once or has saved it for you to open. A broadcast protected with a password goes with its password, and the watch plays it through your exchange server." },
         "stop": { "summary": "Ends the broadcast.", "details": "Listeners lose the stream at once. The notification goes away.", "undo": "Start broadcast begins a new one." },
         "publish-state": { "name": "Exchange server status", "summary": "Which exchange server the broadcast is on, and how it is doing there.", "details": "With an exchange server added, every broadcast is announced on it from its start. This line names the server and says whether the broadcast is being announced, is on the server, with the relay through the server running, or stays on your own network because the server could not take it; then a Why won't it connect? button explains what to check. Without a server the line says the broadcast is reachable on this network only, and a tap opens the Exchange server screen to add one." },
         "link": { "name": "QR code and link", "summary": "The QR code and the link of this broadcast.", "details": "Another device reads the QR code or opens the link to listen. Tap the code to see it full screen. The link works while you are live." },
         "copy": { "summary": "Copies the link.", "details": "Puts the link on the clipboard so you can paste it into a message." },
         "export": { "summary": "Saves the broadcast to a file.", "details": "Writes a small file that another device opens to listen. Choose where to save it.", "undo": "Delete the file." },
         "send": { "summary": "Sends the link through another app.", "details": "Opens the Android share sheet, so you pick the chat, mail or app that gets the link." },
+        "guests": { "summary": "Gives this broadcast to a guest of your exchange server.", "details": "Shown while the broadcast is on your exchange server. Enter the login of a guest account of the same server and press Give: the guest sees this broadcast alone and plays it with a password made for them only. Each guest shows whether the server has given it yet. The app gives your next broadcast from the same source to the same guests again.", "undo": "Press Withdraw next to the guest: their access ends at once and nobody else's changes." },
         "guide": { "summary": "A guide for your listeners.", "details": "Opens a web page in your browser that explains how to watch a broadcast; you can forward it to the people you invite. It needs a network." }
       }
     },
     "ru": {
       "title": "Управление вещанием",
-      "purpose": "Превратите телефон в живую станцию: он передаёт звук или звук и картинку с камеры на другие устройства. Вы выбираете, что передавать, запускаете и раздаёте ссылку или QR-код.",
+      "purpose": "Превратите телефон в живую станцию: он передаёт звук или звук и картинку с камеры, готовый файл или собственный экран на другие устройства. Вы выбираете, что передавать, запускаете и раздаёте ссылку или QR-код.",
       "steps": [
         "Выберите, что передавать, в разделе «Режим вещания» (3), и камеру (4), если в передаче есть картинка.",
+        "Чтобы передать готовый файл, нажмите «Вещать готовый файл» (19); чтобы передать то, что на экране, нажмите «Вещать экран» (20).",
         "Один раз проверьте настройки (5): название, качество звука и то, пойдёт ли вещание ещё и через ваш сервер обмена.",
         "Нажмите «Начать вещание» (6). В первый раз Android спросит про микрофон, камеру и уведомления.",
         "Дайте слушателям QR-код или ссылку (14): «Копировать ссылку» (15), «Экспорт в файл» (16) или «Отправить» (17).",
-        "Следите за числом слушателей (2). «Остановить вещание» (12) завершает его для всех."
+        "Следите за числом слушателей (2). «Остановить вещание» (12) завершает его для всех.",
+        "Кнопки эфира и блок со ссылкой лежат каждый в своей группе, которая сворачивается и разворачивается; приложение запоминает выбор. В альбомной ориентации живая картинка с камеры занимает весь экран: нажмите на неё, чтобы вернуть кнопки управления, и нажмите ещё раз, чтобы скрыть их."
       ],
       "groups": [
         { "title": "Верх экрана", "elements": ["help", "listeners"] },
-        { "title": "Перед запуском", "elements": ["mode", "camera", "settings", "start"] },
-        { "title": "Пока вы в эфире", "elements": ["camera-toggle", "mic-toggle", "switch-camera", "screen-off", "to-watch", "stop", "publish-state"] },
-        { "title": "Как раздать вещание", "elements": ["link", "copy", "export", "send", "guide"] }
+        { "title": "Перед запуском", "elements": ["mode", "camera", "settings", "start", "file", "screen"] },
+        { "title": "Пока вы в эфире", "elements": ["camera-toggle", "mic-toggle", "switch-camera", "torch", "light-frame", "screen-off", "to-watch", "cast", "stop", "publish-state"] },
+        { "title": "Как раздать вещание", "elements": ["link", "copy", "export", "send", "guests", "guide"] }
       ],
       "elements": {
         "help": { "summary": "Открывает эту страницу.", "details": "Пока вы в эфире, вещание продолжается и при открытой странице.", "shortcut": "F1" },
@@ -90,35 +106,43 @@
         "camera": { "summary": "Какую камеру использовать.", "details": "Основная, фронтальная или внешняя, смотря что есть в телефоне. Показывается, когда в передаче есть картинка. Если камеры нет, экран сообщает об этом.", "undo": "Выберите другую камеру; переключать можно и в эфире." },
         "settings": { "summary": "Открывает настройки вещания.", "details": "Открывает страницу «Трансляция» в настройках: название, качество звука, порт, усиление микрофона и варианты публикации в других местах. «Назад» возвращает сюда.", "undo": "Любую настройку можно вернуть как было." },
         "start": { "summary": "Начинает вещание.", "details": "Запрашивает у Android нужный доступ и запускает вещание. Пока оно идёт, показывается уведомление, поэтому вещание продолжается, когда вы уходите с экрана. Если недоступны микрофон, камера, уведомления или сеть, экран сообщает, что помешало.", "undo": "«Остановить вещание» завершает его." },
+        "file": {"summary": "Вещает готовый файл.", "details": "Открывает выбор файла с музыкой или фильмом. Музыка передаётся как вещание звука, фильм - как вещание с картинкой и звуком, под именем файла; слушатели открывают его по той же ссылке и QR-коду, что и любое другое вещание. Вещание заканчивается вместе с файлом. Кнопка видна, пока не идёт ни одно вещание.", "undo": "«Остановить вещание» завершает его."},
+        "screen": {"summary": "Вещает экран этого телефона.", "details": "Android каждый раз спрашивает, можно ли приложению захватывать экран. Разрешите, и то, что показывает экран, передаётся как вещание картинки без звука. Разрешение действует на одно это вещание: оно заканчивается, когда вы останавливаете вещание или завершаете захват из строки состояния Android. Кнопка видна, пока не идёт ни одно вещание.", "undo": "«Остановить вещание» завершает его, как и завершение захвата в строке состояния Android."},
         "camera-toggle": { "name": "Камера ВКЛ / ВЫКЛ", "summary": "Камера включена или выключена.", "details": "Скрывает или показывает картинку, не прекращая вещания." },
         "mic-toggle": { "name": "Микрофон ВКЛ / ВЫКЛ", "summary": "Микрофон включён или выключен.", "details": "Показывается, когда звук и картинка идут вместе. Отключает звук, не прекращая вещания." },
         "switch-camera": { "summary": "Основная или фронтальная камера.", "details": "Меняет камеру прямо в эфире." },
+        "torch": { "name": "Фонарик ВКЛ / ВЫКЛ", "summary": "Подсвечивает кадр вспышкой камеры.", "details": "Показывается, пока в передаче есть камера, она включена и у камеры, которая в эфире, есть вспышка. Выключение камеры, смена камеры на камеру без вспышки и завершение вещания гасят фонарик." },
+        "light-frame": { "name": "Яркая рамка ВКЛ / ВЫКЛ", "summary": "Подсвечивает лицо белой рамкой по краям экрана.", "details": "Показывается, пока в передаче есть камера. Повышает яркость только этого экрана, а не настройку телефона; когда вы уходите с экрана, яркость возвращается. Рамка гаснет, если погасить экран или завершить вещание." },
+        "cast": { "name": "Cast на мои устройства", "summary": "Воспроизводит это вещание на других устройствах вашего аккаунта.", "details": "Показывается, пока вещание идёт через ваш сервер обмена. Открывает список ваших устройств, которые могут его воспроизвести, с отметкой «в сети» или «не в сети»; отметьте одно или несколько и нажмите «Cast на мои устройства». Каждое устройство отвечает, и приложение сообщает, воспроизводит ли оно вещание или почему нет." },
         "screen-off": { "summary": "Позволяет экрану погаснуть.", "details": "В вещании только со звуком экран может погаснуть, а вещание продолжается. Если в передаче есть камера и телефон не может держать её включённой при погасшем экране, кнопка называется «Затемнить экран» и закрывает приложение чёрной шторкой.", "undo": "Разбудите телефон кнопкой питания или нажмите «Назад», чтобы убрать чёрную шторку." },
-        "to-watch": { "summary": "Передаёт вещание на часы.", "details": "Показывается, пока вы в эфире и парные часы доступны. Приложение сообщает, воспроизводят ли часы вещание сразу или сохранили его, чтобы вы открыли." },
+        "to-watch": { "summary": "Передаёт вещание на часы.", "details": "Показывается, пока вы в эфире и парные часы доступны. Приложение сообщает, воспроизводят ли часы вещание сразу или сохранили его, чтобы вы открыли. Вещание, защищённое паролем, уходит вместе с паролем, и часы воспроизводят его через ваш сервер обмена." },
         "stop": { "summary": "Завершает вещание.", "details": "Слушатели сразу теряют поток. Уведомление исчезает.", "undo": "«Начать вещание» запускает новое." },
         "publish-state": { "name": "Состояние на сервере обмена", "summary": "На каком сервере обмена вещание и как у него там дела.", "details": "Когда сервер обмена добавлен, каждое вещание объявляется на нём с самого начала. Эта строка называет сервер и сообщает, объявляется ли вещание, находится ли оно на сервере, идёт ли раздача потока через сервер или вещание остаётся в вашей сети, потому что сервер не смог его принять; тогда кнопка «Почему не подключается?» подсказывает, что проверить. Без сервера строка говорит, что вещание доступно только в этой сети, а нажатие открывает экран «Сервер обмена», чтобы добавить сервер." },
         "link": { "name": "QR-код и ссылка", "summary": "QR-код и ссылка этого вещания.", "details": "Другое устройство считывает QR-код или открывает ссылку, чтобы слушать. Коснитесь кода, чтобы увидеть его на весь экран. Ссылка работает, пока вы в эфире." },
         "copy": { "summary": "Копирует ссылку.", "details": "Кладёт ссылку в буфер обмена, чтобы вставить её в сообщение." },
         "export": { "summary": "Сохраняет вещание в файл.", "details": "Записывает небольшой файл, который другое устройство открывает, чтобы слушать. Вы выбираете, куда сохранить.", "undo": "Удалите файл." },
         "send": { "summary": "Отправляет ссылку через другое приложение.", "details": "Открывает системное окно «Поделиться»: вы выбираете чат, почту или приложение, куда уйдёт ссылка." },
+        "guests": { "summary": "Выдаёт это вещание гостю вашего сервера обмена.", "details": "Показывается, пока вещание идёт через ваш сервер обмена. Введите логин гостевого аккаунта того же сервера и нажмите «Выдать»: гость видит только это вещание и воспроизводит его с паролем, созданным только для него. У каждого гостя видно, выдал ли его уже сервер. Следующее вещание из того же источника приложение снова выдаёт тем же гостям.", "undo": "Нажмите «Отозвать» рядом с гостем: его доступ сразу заканчивается, а доступ остальных не меняется." },
         "guide": { "summary": "Руководство для слушателей.", "details": "Открывает в браузере веб-страницу о том, как смотреть вещание; её можно переслать приглашённым. Нужна сеть." }
       }
     },
     "uk": {
       "title": "Управління мовленням",
-      "purpose": "Перетворіть телефон на живу станцію: він передає звук або звук і картинку з камери на інші пристрої. Ви вибираєте, що передавати, запускаєте й роздаєте посилання чи QR-код.",
+      "purpose": "Перетворіть телефон на живу станцію: він передає звук або звук і картинку з камери, готовий файл чи власний екран на інші пристрої. Ви вибираєте, що передавати, запускаєте й роздаєте посилання чи QR-код.",
       "steps": [
         "Виберіть, що передавати, у розділі «Режим мовлення» (3), і камеру (4), якщо в передачі є картинка.",
+        "Щоб передати готовий файл, натисніть «Почати мовлення файлу» (19); щоб передати те, що на екрані, натисніть «Почати мовлення екрана» (20).",
         "Один раз перевірте налаштування (5): назву, якість звуку і те, чи піде мовлення ще й через ваш сервер обміну.",
         "Натисніть «Почати мовлення» (6). Уперше Android запитає про мікрофон, камеру й сповіщення.",
         "Дайте слухачам QR-код або посилання (14): «Копіювати посилання» (15), «Експорт у файл» (16) або «Надіслати» (17).",
-        "Стежте за кількістю слухачів (2). «Зупинити мовлення» (12) завершує його для всіх."
+        "Стежте за кількістю слухачів (2). «Зупинити мовлення» (12) завершує його для всіх.",
+        "Кнопки ефіру й блок із посиланням лежать кожен у своїй групі, яка згортається й розгортається; застосунок зберігає вибір. В альбомній орієнтації жива картинка з камери займає весь екран: торкніться її, щоб повернути кнопки керування, і торкніться ще раз, щоб сховати їх."
       ],
       "groups": [
         { "title": "Верх екрана", "elements": ["help", "listeners"] },
-        { "title": "Перед запуском", "elements": ["mode", "camera", "settings", "start"] },
-        { "title": "Поки ви в ефірі", "elements": ["camera-toggle", "mic-toggle", "switch-camera", "screen-off", "to-watch", "stop", "publish-state"] },
-        { "title": "Як роздати мовлення", "elements": ["link", "copy", "export", "send", "guide"] }
+        { "title": "Перед запуском", "elements": ["mode", "camera", "settings", "start", "file", "screen"] },
+        { "title": "Поки ви в ефірі", "elements": ["camera-toggle", "mic-toggle", "switch-camera", "torch", "light-frame", "screen-off", "to-watch", "cast", "stop", "publish-state"] },
+        { "title": "Як роздати мовлення", "elements": ["link", "copy", "export", "send", "guests", "guide"] }
       ],
       "elements": {
         "help": { "summary": "Відкриває цю сторінку.", "details": "Поки ви в ефірі, мовлення триває й за відкритої сторінки.", "shortcut": "F1" },
@@ -127,17 +151,23 @@
         "camera": { "summary": "Яку камеру використовувати.", "details": "Основна, фронтальна чи зовнішня, залежно від того, що є в телефоні. Показується, коли в передачі є картинка. Якщо камери немає, екран повідомляє про це.", "undo": "Виберіть іншу камеру; перемикати можна й в ефірі." },
         "settings": { "summary": "Відкриває налаштування мовлення.", "details": "Відкриває сторінку «Трансляція» в налаштуваннях: назву, якість звуку, порт, посилення мікрофона та варіанти публікації в інших місцях. «Назад» повертає сюди.", "undo": "Будь-яке налаштування можна повернути як було." },
         "start": { "summary": "Починає мовлення.", "details": "Запитує в Android потрібний доступ і запускає мовлення. Поки воно триває, показується сповіщення, тому мовлення продовжується, коли ви йдете з екрана. Якщо недоступні мікрофон, камера, сповіщення чи мережа, екран повідомляє, що завадило.", "undo": "«Зупинити мовлення» завершує його." },
+        "file": {"summary": "Мовить готовий файл.", "details": "Відкриває вибір файлу з музикою чи фільмом. Музика передається як мовлення звуку, фільм - як мовлення з картинкою і звуком, під назвою файлу; слухачі відкривають його за тим самим посиланням і QR-кодом, що й будь-яке інше мовлення. Мовлення закінчується разом із файлом. Кнопку видно, поки не триває жодне мовлення.", "undo": "«Зупинити мовлення» завершує його."},
+        "screen": {"summary": "Мовить екран цього телефона.", "details": "Android щоразу питає, чи може застосунок захоплювати екран. Дозвольте, і те, що показує екран, передається як мовлення картинки без звуку. Дозвіл діє на одне це мовлення: він закінчується, коли ви зупиняєте мовлення або завершуєте захоплення з рядка стану Android. Кнопку видно, поки не триває жодне мовлення.", "undo": "«Зупинити мовлення» завершує його, як і завершення захоплення в рядку стану Android."},
         "camera-toggle": { "name": "Камера УВІМК / ВИМК", "summary": "Камера ввімкнена або вимкнена.", "details": "Ховає або показує картинку, не припиняючи мовлення." },
         "mic-toggle": { "name": "Мікрофон УВІМК / ВИМК", "summary": "Мікрофон ввімкнений або вимкнений.", "details": "Показується, коли звук і картинка йдуть разом. Вимикає звук, не припиняючи мовлення." },
         "switch-camera": { "summary": "Основна чи фронтальна камера.", "details": "Змінює камеру просто в ефірі." },
+        "torch": { "name": "Ліхтарик УВІМК / ВИМК", "summary": "Підсвічує кадр спалахом камери.", "details": "Показується, поки в передачі є камера, вона ввімкнена і в камери, що в ефірі, є спалах. Вимкнення камери, зміна камери на камеру без спалаху та завершення мовлення гасять ліхтарик." },
+        "light-frame": { "name": "Яскрава рамка УВІМК / ВИМК", "summary": "Підсвічує обличчя білою рамкою по краях екрана.", "details": "Показується, поки в передачі є камера. Підвищує яскравість лише цього екрана, а не налаштування телефона; коли ви йдете з екрана, яскравість повертається. Рамка гасне, якщо погасити екран або завершити мовлення." },
+        "cast": { "name": "Cast на мої пристрої", "summary": "Відтворює це мовлення на інших пристроях вашого акаунта.", "details": "Показується, поки мовлення йде через ваш сервер обміну. Відкриває список ваших пристроїв, які можуть його відтворити, з позначкою «у мережі» або «не в мережі»; позначте один чи кілька й натисніть «Cast на мої пристрої». Кожен пристрій відповідає, і застосунок повідомляє, відтворює він мовлення чи чому ні." },
         "screen-off": { "summary": "Дозволяє екрану згаснути.", "details": "У мовленні лише зі звуком екран може згаснути, а мовлення триває. Якщо в передачі є камера і телефон не може тримати її ввімкненою за вимкненого екрана, кнопка називається «Затемнити екран» і закриває застосунок чорною шторкою.", "undo": "Розбудіть телефон кнопкою живлення або натисніть «Назад», щоб прибрати чорну шторку." },
-        "to-watch": { "summary": "Передає мовлення на годинник.", "details": "Показується, поки ви в ефірі й парний годинник доступний. Застосунок повідомляє, чи годинник відтворює мовлення одразу, чи зберіг його, щоб ви відкрили." },
+        "to-watch": { "summary": "Передає мовлення на годинник.", "details": "Показується, поки ви в ефірі й парний годинник доступний. Застосунок повідомляє, чи годинник відтворює мовлення одразу, чи зберіг його, щоб ви відкрили. Мовлення, захищене паролем, іде разом із паролем, і годинник відтворює його через ваш сервер обміну." },
         "stop": { "summary": "Завершує мовлення.", "details": "Слухачі одразу втрачають потік. Сповіщення зникає.", "undo": "«Почати мовлення» запускає нове." },
         "publish-state": { "name": "Стан на сервері обміну", "summary": "На якому сервері обміну мовлення і як у нього там справи.", "details": "Коли сервер обміну додано, кожне мовлення оголошується на ньому від самого початку. Цей рядок називає сервер і повідомляє, чи мовлення оголошується, чи воно на сервері, чи триває роздача потоку через сервер, чи мовлення лишається у вашій мережі, бо сервер не зміг його прийняти; тоді кнопка «Чому не підключається?» підказує, що перевірити. Без сервера рядок каже, що мовлення доступне лише в цій мережі, а дотик відкриває екран «Сервер обміну», щоб додати сервер." },
         "link": { "name": "QR-код і посилання", "summary": "QR-код і посилання цього мовлення.", "details": "Інший пристрій зчитує QR-код або відкриває посилання, щоб слухати. Торкніться коду, щоб побачити його на весь екран. Посилання працює, поки ви в ефірі." },
         "copy": { "summary": "Копіює посилання.", "details": "Кладе посилання в буфер обміну, щоб вставити його в повідомлення." },
         "export": { "summary": "Зберігає мовлення у файл.", "details": "Записує невеликий файл, який інший пристрій відкриває, щоб слухати. Ви вибираєте, куди зберегти.", "undo": "Видаліть файл." },
         "send": { "summary": "Надсилає посилання через інший застосунок.", "details": "Відкриває системне вікно «Поділитися»: ви вибираєте чат, пошту чи застосунок, куди піде посилання." },
+        "guests": { "summary": "Надає це мовлення гостю вашого сервера обміну.", "details": "Показується, поки мовлення йде через ваш сервер обміну. Введіть логін гостьового акаунта того самого сервера й натисніть «Надати»: гість бачить лише це мовлення й відтворює його з паролем, створеним тільки для нього. Біля кожного гостя видно, чи сервер уже надав його. Наступне мовлення з того самого джерела застосунок знову надає тим самим гостям.", "undo": "Натисніть «Відкликати» біля гостя: його доступ одразу закінчується, а доступ інших не змінюється." },
         "guide": { "summary": "Посібник для слухачів.", "details": "Відкриває в браузері вебсторінку про те, як дивитися мовлення; її можна переслати запрошеним. Потрібна мережа." }
       }
     }

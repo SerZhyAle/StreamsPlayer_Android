@@ -127,16 +127,48 @@ class StreamsViewModelPlaylistImportTest {
     }
 
     @Test
-    fun `onImportPlaylist emits PlaylistImportFailed on failure`() = runTest {
-        val vm = createViewModel()
-        coEvery { importStreamPlaylist("https://example.com/fail.m3u") } returns
-            ImportStreamPlaylistUseCase.ImportResult.Failure("HTTP 404")
+    fun `onImportPlaylist words every failure reason with its own localized message`() = runTest {
+        val expected = mapOf(
+            ImportStreamPlaylistUseCase.FailureReason.INVALID_ADDRESS to R.string.import_playlist_failed_address,
+            ImportStreamPlaylistUseCase.FailureReason.UNREACHABLE to R.string.import_playlist_failed_unreachable,
+            ImportStreamPlaylistUseCase.FailureReason.TIMED_OUT to R.string.import_playlist_failed_timeout,
+            ImportStreamPlaylistUseCase.FailureReason.NOT_FOUND to R.string.import_playlist_failed_not_found,
+            ImportStreamPlaylistUseCase.FailureReason.SERVER_ERROR to R.string.import_playlist_failed_server,
+            ImportStreamPlaylistUseCase.FailureReason.TOO_LARGE to R.string.import_playlist_failed_too_large,
+            ImportStreamPlaylistUseCase.FailureReason.MEDIA_STREAM to R.string.import_playlist_failed_media,
+            ImportStreamPlaylistUseCase.FailureReason.UNREADABLE to R.string.import_playlist_failed_unreadable,
+        )
+        assertEquals(ImportStreamPlaylistUseCase.FailureReason.entries.toSet(), expected.keys)
+        assertEquals("one message per reason", expected.size, expected.values.toSet().size)
 
-        vm.onImportPlaylist("https://example.com/fail.m3u")
+        expected.forEach { (reason, messageResId) ->
+            val vm = createViewModel()
+            coEvery { importStreamPlaylist("https://example.com/fail.m3u") } returns
+                ImportStreamPlaylistUseCase.ImportResult.Failure(reason)
+
+            vm.onImportPlaylist("https://example.com/fail.m3u")
+            advanceUntilIdle()
+
+            val event = vm.events.first()
+            assertTrue(reason.name, event is StreamsViewModel.StreamsEvent.PlaylistImportFailed)
+            assertEquals(reason.name, messageResId, (event as StreamsViewModel.StreamsEvent.PlaylistImportFailed).messageResId)
+        }
+    }
+
+    @Test
+    fun `onImportPlaylist hides the text of an unexpected exception behind the unreadable message`() = runTest {
+        val vm = createViewModel()
+        coEvery { importStreamPlaylist("https://example.com/boom.m3u") } throws
+            IllegalStateException("failed to connect to /192.0.2.1 (port 80)")
+
+        vm.onImportPlaylist("https://example.com/boom.m3u")
         advanceUntilIdle()
 
         val event = vm.events.first()
         assertTrue(event is StreamsViewModel.StreamsEvent.PlaylistImportFailed)
-        assertEquals("HTTP 404", (event as StreamsViewModel.StreamsEvent.PlaylistImportFailed).reason)
+        assertEquals(
+            R.string.import_playlist_failed_unreadable,
+            (event as StreamsViewModel.StreamsEvent.PlaylistImportFailed).messageResId,
+        )
     }
 }

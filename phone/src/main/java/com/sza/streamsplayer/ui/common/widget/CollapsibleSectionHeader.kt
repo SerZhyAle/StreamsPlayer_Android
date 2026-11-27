@@ -72,6 +72,7 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         summaryView = findViewById(R.id.csh_summary)
         trailingSlot = findViewById(R.id.csh_trailingSlot)
         defaultHeaderBackground = headerRow.background
+        forwardNextFocusIds()
 
         applyAttributes(attrs, defStyleAttr)
         renderTitle()
@@ -212,6 +213,27 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         headerRow.setPadding(horizontalPx, verticalPx, horizontalPx, verticalPx)
     }
 
+    /**
+     * Sets where D-pad up leaves the header. The focusable row is an inner view, so a next-focus id set on
+     * the widget itself would never be read by the focus search.
+     */
+    fun setHeaderNextFocusUpId(id: Int) {
+        headerRow.nextFocusUpId = id
+    }
+
+    /** Sets where D-pad down leaves the header; see [setHeaderNextFocusUpId]. */
+    fun setHeaderNextFocusDownId(id: Int) {
+        headerRow.nextFocusDownId = id
+    }
+
+    private fun forwardNextFocusIds() {
+        if (nextFocusUpId != NO_ID) headerRow.nextFocusUpId = nextFocusUpId
+        if (nextFocusDownId != NO_ID) headerRow.nextFocusDownId = nextFocusDownId
+        if (nextFocusLeftId != NO_ID) headerRow.nextFocusLeftId = nextFocusLeftId
+        if (nextFocusRightId != NO_ID) headerRow.nextFocusRightId = nextFocusRightId
+        if (nextFocusForwardId != NO_ID) headerRow.nextFocusForwardId = nextFocusForwardId
+    }
+
     fun setLeadingSpacing(px: Int) {
         chevronView.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = px }
         iconView.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = px }
@@ -308,10 +330,17 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         updateHeaderContentDescription()
     }
 
+    /**
+     * The layout direction is not resolved while the constructor runs [updateChevron], so the chevron
+     * is re-applied here once the real direction is known - without animation, it is not a user toggle.
+     */
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+        updateChevron(animate = false)
+    }
+
     private fun updateChevron(animate: Boolean) {
-        val isRtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val collapsedAngle = if (isRtl) 90f else -90f
-        val target = if (expanded) EXPANDED_ROTATION else collapsedAngle
+        val target = CollapsibleMarker.rotation(expanded, layoutDirection)
         if (animate && AnimationPolicy.isAnimationAllowed) {
             chevronView.animate()
                 .rotation(target)
@@ -366,7 +395,6 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     }
 
     companion object {
-        private const val EXPANDED_ROTATION = 0f
         private const val ROTATION_ANIMATION_DURATION_MS = 150L
     }
 }

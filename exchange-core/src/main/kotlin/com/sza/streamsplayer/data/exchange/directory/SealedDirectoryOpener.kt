@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.data.exchange.directory
 
+import com.sza.streamsplayer.data.exchange.ExchangeLog
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeE2eKeyStore
 import com.sza.streamsplayer.data.security.e2e.E2ePeer
 import com.sza.streamsplayer.data.security.e2e.E2eRecipients
@@ -55,6 +56,7 @@ class SealedDirectoryOpener @Inject constructor(
         val (own, others) = snapshot.broadcasts.partition { it.deviceId == ownDeviceId }
         val broadcasts = own + opener.open(sealing(ownDeviceId), others, grants)
         trust.learnGrantSenders(ownDeviceId, grants.learned)
+        ExchangeLog.d("S0032: directory opened others=${others.size} issues=${broadcasts.mapNotNull { it.sealIssue }}")
         return snapshot.copy(broadcasts = broadcasts)
     }
 

@@ -10,6 +10,17 @@
 -keep class com.sza.streamsplayer.wear.data.broadcast.** { *; }
 -keep class com.sza.streamsplayer.wear.domain.model.WearStreamPinsDeltaItem { *; }
 
+# Gson reflects on the pending descriptor fields and constructs the field adapter at runtime.
+-keepclassmembers,allowobfuscation class com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto {
+    @com.google.gson.annotations.JsonAdapter <fields>;
+}
+-keepclassmembers,allowobfuscation class com.sza.streamsplayer.data.broadcast.BroadcastPendingDto {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+-keep,allowobfuscation class com.sza.streamsplayer.data.broadcast.BroadcastPendingDeserializer {
+    public <init>();
+}
+
 -keep class com.sza.streamsplayer.wear.domain.model.** { *; }
 -keep class com.sza.streamsplayer.wear.data.wear.WearExchangeHandoverPayload { *; }
 -keep class com.sza.streamsplayer.wear.data.wear.WearExchangeHandoverAck { *; }

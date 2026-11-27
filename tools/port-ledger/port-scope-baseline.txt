@@ -1,0 +1,14 @@
+# Accepted debt of tools/port-ledger/assert-port-drift.ps1 for the scope and feature checks (S0092, CHECK-BASELINE 0.12, a set baseline).
+#
+# One line per accepted finding, `<kind>|<value>|<yyyy-MM-dd accepted>`:
+#   UNPORTED|<FastMediaSorter source path>|<date>   a donor-scope file that no ledger, excluded or gap row accounts for
+#   NEW IN FMS|<feature id>|<date>                  an active FastMediaSorter feature record with no manifest row
+# The set only falls: delete a line the day its file or record is accounted for (the gate reports it STALE-BASELINE).
+# A new line is accepting debt, an edit made on purpose; the gate reports BASELINE-RISE until it is committed with its reason.
+# -Release ignores this file.
+#
+#
+# 2026-11-14 (S0081 residue pass): the 30 files of the owner's boundary decision D1 are accounted for in
+# docs/port-scope-decisions.jsonl (gap rows with carry tickets S0127-S0130, or excluded not-applicable) and their
+# lines are gone. The set is empty; a new UNPORTED or NEW IN FMS line is accepting debt, and the gate reports
+# BASELINE-RISE until it is committed with its reason.

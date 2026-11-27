@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        S0130 (the donor's S2941 / S4029): lets the listening-request notification open ListenRequestActivity
+        through setFullScreenIntent, so the microphone service starts from a window in the foreground. Sideload
+        only: the store edition's request waits for Allow on that window (Distribution.startsListeningAutomatically).
+    -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+</manifest>

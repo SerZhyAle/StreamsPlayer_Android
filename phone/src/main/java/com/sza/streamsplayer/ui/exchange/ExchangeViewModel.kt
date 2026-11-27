@@ -154,7 +154,6 @@ class ExchangeViewModel @Inject constructor(
             if (entry != null && entry.state != com.sza.streamsplayer.data.exchange.ExchangeAccountState.Connected) {
                 showSignIn(entry)
             } else if (entry != null) {
-                Timber.d("S0019: loaded existing account entry id=${ExchangeAccountManager.hashId(entry.entryId)}")
                 controlStream.setEntry(entry.toDeviceExchangeAccountEntry())
                 _uiState.value = ExchangeUiState.AccountReady(
                     entry = entry,
@@ -163,8 +162,12 @@ class ExchangeViewModel @Inject constructor(
                 )
                 fetchDirectory(entry)
             } else {
-                Timber.d("S0019: no account entry found; showing sign-in surface")
-                _uiState.value = ExchangeUiState.NoAccount(ExchangeFormState())
+                // A delivered connection string may have filled the form while this read was running (a cold
+                // start from the Share sheet or an opened file): that form carries the pinned fingerprint and the
+                // label hint, so a sign-in surface already on screen is kept, never replaced by an empty one.
+                _uiState.update { current ->
+                    if (current is ExchangeUiState.NoAccount) current else ExchangeUiState.NoAccount(ExchangeFormState())
+                }
             }
         }
     }
@@ -188,8 +191,6 @@ class ExchangeViewModel @Inject constructor(
                     hostPort.substring(0, colon)
                 }
                 val port = hostPort.substring(colon + 1).toIntOrNull() ?: 443
-
-                Timber.d("S0019: applied connection string host=$host port=$port")
                 _uiState.update { current ->
                     val existingForm = (current as? ExchangeUiState.NoAccount)?.form ?: ExchangeFormState()
                     ExchangeUiState.NoAccount(
@@ -209,7 +210,7 @@ class ExchangeViewModel @Inject constructor(
             is ExchangeConnectionString.Outcome.NotExchange,
             is ExchangeConnectionString.Outcome.Refused -> {
                 val errorMsg = outcome.errorMessage() ?: "Invalid connection string"
-                Timber.d("S0019: connection string refused: $errorMsg")
+                Timber.d("Exchange ui: connection string refused")
                 _uiState.update { current ->
                     val existingForm = (current as? ExchangeUiState.NoAccount)?.form ?: ExchangeFormState()
                     ExchangeUiState.NoAccount(
@@ -315,9 +316,12 @@ class ExchangeViewModel @Inject constructor(
             val enrollment = DeviceExchangeEnrollment(
                 deviceName = "Android",
                 productVersion = com.sza.streamsplayer.BuildConfig.VERSION_NAME,
+                // REMOTE-CONTROL rule 1, `discovery: listed`: declared at every enroll, whatever the switch says;
+                // a request reaching a phone whose listening is off is answered `not-permitted` (rule 8).
+                capabilities = listOf(DeviceExchangeEnrollment.CAPABILITY_COMMAND_V1),
             )
+            Timber.d("STRMOB-0168: enroll asks for capabilities=%s", enrollment.capabilities)
 
-            Timber.d("S0019: starting enroll host=$trimmedHost:$port login=$trimmedLogin")
             val enrollResult = withContext(Dispatchers.IO) {
                 accountClient.enroll(deviceEntry, credential, enrollment)
             }
@@ -327,7 +331,6 @@ class ExchangeViewModel @Inject constructor(
 
             when (enrollResult) {
                 is DeviceExchangeEnrollResult.Enrolled -> {
-                    Timber.d("S0019: enrolled successfully, recording account entry")
                     val entry = checkNotNull(entryStore.getAccountEntry())
                     controlStream.setEntry(entry.toDeviceExchangeAccountEntry())
                     _uiState.value = ExchangeUiState.AccountReady(
@@ -338,7 +341,7 @@ class ExchangeViewModel @Inject constructor(
                     fetchDirectory(entry)
                 }
                 is DeviceExchangeEnrollResult.CertificateUntrusted -> {
-                    Timber.d("S0019: untrusted server certificate presented=${enrollResult.presented}")
+                    Timber.d("Exchange ui: untrusted server certificate presented=${enrollResult.presented}")
                     _uiState.value = ExchangeUiState.UntrustedCertificate(
                         presentedFingerprint = enrollResult.presented,
                         pendingSignIn = PendingSignIn(
@@ -352,7 +355,7 @@ class ExchangeViewModel @Inject constructor(
                     )
                 }
                 is DeviceExchangeEnrollResult.CertificateChanged -> {
-                    Timber.d("S0019: server certificate changed pinned=${enrollResult.pinned} presented=${enrollResult.presented}")
+                    Timber.d("Exchange ui: server certificate changed pinned=${enrollResult.pinned} presented=${enrollResult.presented}")
                     _uiState.value = ExchangeUiState.CertificateChanged(
                         pinnedFingerprint = enrollResult.pinned,
                         presentedFingerprint = enrollResult.presented,
@@ -368,7 +371,7 @@ class ExchangeViewModel @Inject constructor(
                 }
                 is DeviceExchangeEnrollResult.Refused -> {
                     val message = DeviceExchangeReasons.message(enrollResult.reason)
-                    Timber.d("S0019: enrollment refused: $message")
+                    Timber.d("Exchange ui: enrollment refused")
                     _uiState.value = ExchangeUiState.NoAccount(
                         ExchangeFormState(
                             host = trimmedHost,
@@ -384,7 +387,7 @@ class ExchangeViewModel @Inject constructor(
                 }
                 is DeviceExchangeEnrollResult.Unreachable -> {
                     val message = enrollResult.cause.message ?: "Server unreachable"
-                    Timber.d(enrollResult.cause, "S0019: server unreachable during enroll")
+                    Timber.d(enrollResult.cause, "Exchange ui: server unreachable during enroll")
                     _uiState.value = ExchangeUiState.NoAccount(
                         ExchangeFormState(
                             host = trimmedHost,
@@ -403,7 +406,7 @@ class ExchangeViewModel @Inject constructor(
     }
 
     fun onAcceptUntrustedCertificate(pending: PendingSignIn, presentedFingerprint: String) {
-        Timber.d("S0019: user accepted certificate fingerprint $presentedFingerprint")
+        Timber.d("Exchange ui: user accepted the presented server certificate")
         onSignIn(
             host = pending.host,
             port = pending.port,
@@ -534,7 +537,6 @@ class ExchangeViewModel @Inject constructor(
             }
         }
 
-        Timber.d("S0019: directory loaded devices=${groups.size} hasSftpShares=$hasSftpShares")
         _uiState.update { current ->
             if (current is ExchangeUiState.AccountReady) {
                 current.copy(
@@ -562,7 +564,6 @@ class ExchangeViewModel @Inject constructor(
      */
     fun onKeepBroadcast(broadcast: ExchangeBroadcastItem, entryId: String, password: String? = null, onComplete: () -> Unit = {}) {
         viewModelScope.launch {
-            Timber.d("S0019: keeping broadcast id=${com.sza.streamsplayer.data.exchange.ExchangeTunnelProxy.hashId(broadcast.broadcastId)}")
             val result = importBroadcastUseCase(
                 rawPayload = broadcast.descriptorJson,
                 exchangeEntryId = entryId,
@@ -600,7 +601,6 @@ class ExchangeViewModel @Inject constructor(
                     }
                 }
             }
-            Timber.d("S0019: kept all broadcasts count=$count")
             onComplete(count)
         }
     }
@@ -639,9 +639,10 @@ class ExchangeViewModel @Inject constructor(
      */
     fun onRemoveAccount(onComplete: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
-            Timber.d("S0019: removing account entry")
             Timber.d("S0027: sign out on this device requested; kept channels remain")
             stopDirectory()
+            // Signing out is a deliberate end: `broadcast-end` before the control stream closes (item DX).
+            withContext(Dispatchers.IO) { accountManager.endAnnouncedBroadcast() }
             controlStream.setEntry(null)
             val result = withContext(Dispatchers.IO) { accountManager.removeAccountEntry() }
             _uiState.value = ExchangeUiState.NoAccount(ExchangeFormState())
@@ -656,7 +657,7 @@ class ExchangeViewModel @Inject constructor(
     fun onReplacePin(newPin: String, onComplete: () -> Unit = {}) {
         viewModelScope.launch {
             val currentEntry = entryStore.getAccountEntry() ?: return@launch
-            Timber.d("S0019: replacing pinned certificate for entry id=${ExchangeAccountManager.hashId(currentEntry.entryId)}")
+            Timber.d("Exchange ui: replacing pinned certificate for entry id=${ExchangeAccountManager.hashId(currentEntry.entryId)}")
             val updated = currentEntry.copy(pin = newPin, pinnedPublicKey = null)
             entryStore.saveAccountEntry(updated)
             _uiState.update { current ->
@@ -673,8 +674,9 @@ class ExchangeViewModel @Inject constructor(
      */
     fun onChangeServer(onComplete: () -> Unit = {}) {
         viewModelScope.launch {
-            Timber.d("S0019: user selected change server")
             stopDirectory()
+            // Leaving the server is a deliberate end too: `broadcast-end` before the control stream closes (item DX).
+            withContext(Dispatchers.IO) { accountManager.endAnnouncedBroadcast() }
             controlStream.setEntry(null)
             withContext(Dispatchers.IO) { accountManager.removeAccountEntry() }
             _uiState.value = ExchangeUiState.NoAccount(ExchangeFormState())

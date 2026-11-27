@@ -18,21 +18,33 @@ class WearExchangePresence @Inject constructor() {
     private var listing = false
     private var resumed = false
     private var interactive = false
+    private var commandTarget = false
+    private var backgroundPlayback = false
     private val mutableConnection = MutableStateFlow(false)
 
-    /** Something in front needs the control stream: a broadcast or player screen, or the Own list reading the directory. */
+    /**
+     * Something needs the control stream: a broadcast or player screen, or the Own list reading the directory - and,
+     * while the person listens to commands (REMOTE-CONTROL rule 8), any screen of the app in front or its background
+     * audio, so the target can be reached while the app runs (DEVICE-EXCHANGE item BM).
+     */
     val connection = mutableConnection.asStateFlow()
 
     @Synchronized fun screen(open: Boolean) { screen = open; publish() }
     @Synchronized fun listing(open: Boolean) { listing = open; publish() }
     @Synchronized fun resumed(value: Boolean) { resumed = value; publish() }
     @Synchronized fun interactive(value: Boolean) { interactive = value; publish() }
+    @Synchronized fun commandTarget(listening: Boolean) { commandTarget = listening; publish() }
+    @Synchronized fun backgroundPlayback(playing: Boolean) { backgroundPlayback = playing; publish() }
 
     private fun publish() {
-        mutableConnection.value = isWanted(screen || listing, resumed, interactive)
+        mutableConnection.value = isWanted(screen || listing, resumed, interactive) ||
+            isTargetWanted(commandTarget, resumed && interactive, backgroundPlayback)
     }
 
     companion object {
         fun isWanted(screen: Boolean, resumed: Boolean, interactive: Boolean) = screen && resumed && interactive
+
+        fun isTargetWanted(listening: Boolean, inFront: Boolean, backgroundPlayback: Boolean) =
+            listening && (inFront || backgroundPlayback)
     }
 }

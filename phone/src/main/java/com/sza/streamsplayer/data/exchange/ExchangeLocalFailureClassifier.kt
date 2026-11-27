@@ -21,6 +21,8 @@ object ExchangeLocalFailureClassifier {
         val message = when {
             chain.any { it is ExchangeCertificateChangedException || it is ExchangeCertificateUntrustedException } ->
                 ExchangeMessage.CERTIFICATE_CHANGED
+            // A server of another wire version is told apart from one that answered badly (compatibility law).
+            chain.any { it is DeviceExchangeVersionException } -> ExchangeMessage.VERSION_UNSUPPORTED
             chain.any { it is DeviceExchangeWireException } -> ExchangeMessage.UNANSWERED
             timeInvalid || chain.any { it is SSLException } -> ExchangeMessage.TLS_FAILED
             else -> ExchangeMessage.UNREACHABLE_SERVER

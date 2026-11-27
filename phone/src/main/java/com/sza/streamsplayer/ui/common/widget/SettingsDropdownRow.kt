@@ -65,6 +65,7 @@ class SettingsDropdownRow @JvmOverloads constructor(
     private var entries: List<CharSequence> = emptyList()
     private var selectedIndex: Int = -1
     private var optionsPopup: ListPopupWindow? = null
+    private var customOpenAction: (() -> Unit)? = null
 
     // -1 (MATCH_PARENT) keeps the legacy fill behaviour; a positive value caps the field to a fixed width.
     private var fieldWidthPx: Int = LayoutParams.MATCH_PARENT
@@ -161,6 +162,14 @@ class SettingsDropdownRow @JvmOverloads constructor(
     }
 
     /**
+     * Replaces the default popup list with [action] when the row is activated (touch, D-pad, keyboard),
+     * keeping the row's label-column alignment and value-as-text presentation.
+     */
+    fun setOnOpenListener(action: (() -> Unit)?) {
+        customOpenAction = action
+    }
+
+    /**
      * Stores the help payload and makes the help icon available.
      */
     override fun setHelp(@StringRes titleRes: Int, @StringRes messageRes: Int) {
@@ -251,7 +260,12 @@ class SettingsDropdownRow @JvmOverloads constructor(
      * uiautomator, neither of which was true of the former inline dropdown (S1390).
      */
     private fun showOptions() {
-        if (!isEnabled || entries.isEmpty() || optionsPopup != null) return
+        if (!isEnabled) return
+        customOpenAction?.let {
+            it()
+            return
+        }
+        if (entries.isEmpty() || optionsPopup != null) return
         // S2185: never narrower than the field it is anchored to, but expands past a compact
         // field (e.g. sdr_fieldMaxWidth) to fit the widest entry - see measurePopupContentWidth.
         val adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, entries)

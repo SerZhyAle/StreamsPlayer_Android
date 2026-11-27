@@ -29,6 +29,6 @@ abstract class BroadcastSourceModule {
     @Binds
     @Singleton
     abstract fun bindWatchCameraSessionAnnouncer(
-        impl: com.sza.streamsplayer.broadcast.NoOpWatchCameraSessionAnnouncer
+        impl: com.sza.streamsplayer.service.WearCameraSessionAnnouncer
     ): com.sza.streamsplayer.broadcast.WatchCameraSessionAnnouncer
 }

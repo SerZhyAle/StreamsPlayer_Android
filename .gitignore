@@ -58,4 +58,23 @@ DOWNLOADS/
 Thumbs.db
 desktop.ini
 
-# PLAN/ is tracked and public (CLAUDE.md section 4 item 6; S0046 input D1, owner 2026-11-13: everything public, as DeviceInfo).
+# PLAN/ is local and ignored by Git (CLAUDE.md section 4 item 6, owner 2026-11-16; supersedes 2026-11-13 S0046 D1).
+
+# Local specification workspace and archive.
+/PLAN/
+/PLAN/DONE/
+
+# Local agent instructions, config/memory, and portfolio/harness glue (REPO-LAYOUT 0.12 rule 8, STRMOB-0218).
+/CLAUDE.md
+/AGENTS.md
+/GEMINI.md
+/.claude/
+/.agents/
+/.codex/
+/.gemini/
+/memory/
+/.sza-canon.json
+/.sza-profile.json
+/docs/contracts/
+/docs/DOCUMENT_REGISTRY.jsonl
+/tools/harness.ps1

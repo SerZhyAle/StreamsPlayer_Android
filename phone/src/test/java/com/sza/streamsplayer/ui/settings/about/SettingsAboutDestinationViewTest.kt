@@ -86,7 +86,9 @@ class SettingsAboutDestinationViewTest {
 
         val built = listOf("en", "ru", "uk").map { SettingsAboutDestinationView.privacyUrlFor(it) }.toSet()
         assertEquals(3, built.size)
-        assertEquals(pages, built)
+        // The generator also writes the family landing pages (S0045), so the app's addresses must be
+        // among its pages, not equal to the whole set of them.
+        assertTrue(built.all(pages::contains))
     }
 
     @Test

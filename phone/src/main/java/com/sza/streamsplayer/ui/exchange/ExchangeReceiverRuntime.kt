@@ -6,10 +6,12 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import com.sza.streamsplayer.MainActivity
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorStore
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.exchange.CastReceiverHandler
 import com.sza.streamsplayer.data.exchange.DeviceExchangeEnvelope
 import com.sza.streamsplayer.data.exchange.EntryStore
@@ -17,6 +19,8 @@ import com.sza.streamsplayer.data.exchange.ExchangeCertificateChangedException
 import com.sza.streamsplayer.data.exchange.directory.SealedDirectoryOpener
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeControlStream
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeWelcome
+import com.sza.streamsplayer.domain.player.BroadcastDirectoryEnds
+import com.sza.streamsplayer.domain.player.BroadcastEndedException
 import com.sza.streamsplayer.ui.player.FullscreenPlayerActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +34,7 @@ import java.lang.ref.WeakReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
+import timber.log.Timber
 
 /** Application-owned receiver lifetime. Never opens an account stream for a foreign descriptor. */
 @Singleton
@@ -50,6 +55,8 @@ class ExchangeReceiverRuntime @Inject constructor(
     private var startedCount = 0
     private var initialized = false
     private var activeDialog: AlertDialog? = null
+    // S4609: the playback failure no window could show, until the stopped notice opens the app.
+    private var unshownFailure: Exception? = null
     private val preferences get() = context.getSharedPreferences("exchange_receiver", Context.MODE_PRIVATE)
     var playImmediately: Boolean
         get() = preferences.getBoolean("play_cast_immediately", false)
@@ -94,8 +101,24 @@ class ExchangeReceiverRuntime @Inject constructor(
         try { prompt.ask(refused) } finally { prompt.close() }
     }
 
-    fun showPlaybackFailure(error: Exception) {
-        val activity = resumed.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return
+    /** True while a window of this app is in front to show a dialog or ask a question in. */
+    fun hasWindow(): Boolean = resumed.get()?.let { !it.isFinishing && !it.isDestroyed } == true
+
+    /**
+     * Shows [error] in the window in front and answers true. S4609: with no window the failure is kept and the answer is
+     * false - the caller leaves the stopped notice, whose tap shows the kept failure here (see [onActivityResumed]).
+     */
+    fun showPlaybackFailure(error: Exception): Boolean {
+        val activity = resumed.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+        if (activity == null) {
+            unshownFailure = error
+            return false
+        }
+        unshownFailure = null
+        if (error is BroadcastEndedException) {
+            showBroadcastEnded(activity, error)
+            return true
+        }
         val builder = AlertDialog.Builder(activity)
         if (com.sza.streamsplayer.domain.player.BroadcastPlaybackPairs.isPasswordRefusal(error)) {
             builder.setTitle(R.string.broadcast_password_title)
@@ -109,12 +132,20 @@ class ExchangeReceiverRuntime @Inject constructor(
                 .setTitle(R.string.cert_changed_title)
                 .setMessage(activity.getString(R.string.cert_changed_message, error.pinned, error.presented))
                 .setPositiveButton(android.R.string.ok, null)
+        } else if (error is com.sza.streamsplayer.data.exchange.BroadcastNoRouteException) {
+            // S0042: which route needed what, not only "not available".
+            builder.setTitle(R.string.streams_unavailable_title)
+                .setMessage(com.sza.streamsplayer.ui.exchange.helpers.ExchangeMessageText.noRoute(activity, error.refusal))
+                .setPositiveButton(android.R.string.ok, null)
         } else {
             builder.setTitle(R.string.streams_unavailable_title)
                 .setMessage(R.string.stream_not_available)
                 .setPositiveButton(android.R.string.ok, null)
         }
-        if (activity is androidx.fragment.app.FragmentActivity) {
+        // A sealed route is no question of reaching a server, so the connection check is not offered for it.
+        val sealedRefusal = error is com.sza.streamsplayer.data.exchange.BroadcastNoRouteException &&
+            error.refusal == com.sza.streamsplayer.data.exchange.BroadcastRouteRefusal.SEALED_KEYS_MISSING
+        if (activity is androidx.fragment.app.FragmentActivity && !sealedRefusal) {
             builder.setNeutralButton(R.string.exchange_diagnose_button) { _, _ ->
                 val failure = com.sza.streamsplayer.data.exchange.ExchangeLocalFailureClassifier.of(error)
                 ExchangeDiagnosisDialog.show(
@@ -122,6 +153,26 @@ class ExchangeReceiverRuntime @Inject constructor(
                     message = failure.message,
                     host = null,
                 )
+            }
+        }
+        builder.show()
+        return true
+    }
+
+    /**
+     * LIVE-BROADCAST item T: the ended state of a broadcast the background service played - a clear status and an
+     * explicit reconnect, which plays the channel again through the catalog's own tap path; no removal, no diagnosis.
+     */
+    private fun showBroadcastEnded(activity: Activity, ended: BroadcastEndedException) {
+        val builder = AlertDialog.Builder(activity)
+            .setTitle(R.string.stream_broadcast_ended_title)
+            .setMessage(activity.getString(R.string.stream_broadcast_ended_message, ended.channelTitle))
+            .setNegativeButton(R.string.action_close, null)
+        ended.channelUrl?.let { url ->
+            builder.setPositiveButton(R.string.stream_broadcast_reconnect) { _, _ ->
+                activity.startActivity(Intent(activity, MainActivity::class.java)
+                    .putExtra(EXTRA_RECONNECT_URL, url)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
         }
         builder.show()
@@ -159,12 +210,26 @@ class ExchangeReceiverRuntime @Inject constructor(
                         })
                     }
                 }
-                DeviceExchangeEnvelope.TYPE_CAST_STOP, DeviceExchangeEnvelope.TYPE_BROADCAST_END -> {
-                    stop(envelope.string("broadcastId").orEmpty())
+                DeviceExchangeEnvelope.TYPE_CAST_STOP -> stop(envelope.string("broadcastId").orEmpty())
+                DeviceExchangeEnvelope.TYPE_BROADCAST_END -> {
+                    val id = envelope.string("broadcastId").orEmpty()
+                    // LIVE-BROADCAST item U: the removal does not close a player that still delivers; the player of
+                    // this broadcast, a cast one included, reads it at its stop and shows the end.
+                    BroadcastDirectoryEnds.onRemoved(id)
+                    dropPendingOffer(id)
                 }
                 DeviceExchangeEnvelope.TYPE_CHANGED -> {
+                    envelope.obj("upserts")?.getAsJsonArray("broadcasts")?.forEach { record ->
+                        val id = record.takeIf { it.isJsonObject }?.asJsonObject?.get("broadcastId")
+                        if (id != null && id.isJsonPrimitive) BroadcastDirectoryEnds.onAnnounced(id.asString)
+                    }
                     val ids = envelope.obj("removals")?.getAsJsonArray("broadcastIds")
-                    ids?.forEach { if (it.isJsonPrimitive) stop(it.asString) }
+                    ids?.forEach {
+                        if (it.isJsonPrimitive) {
+                            BroadcastDirectoryEnds.onRemoved(it.asString)
+                            dropPendingOffer(it.asString)
+                        }
+                    }
                 }
             }
         }
@@ -179,14 +244,18 @@ class ExchangeReceiverRuntime @Inject constructor(
     }
 
     private fun stop(id: String) {
-        if (id == pendingId) { offerJob?.cancel(); pendingId = null }
+        dropPendingOffer(id)
         handler.handleBroadcastEnded(id)
+    }
+
+    private fun dropPendingOffer(id: String) {
+        if (id == pendingId) { offerJob?.cancel(); pendingId = null }
     }
 
     private fun startCast(broadcast: BroadcastDescriptorDto) {
         val activity = resumed.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return
         val id = handler.currentBroadcastId ?: return
-        descriptors.saveDescriptor(broadcast.url, broadcast.sourceId, broadcast)
+        descriptors.saveDescriptor(broadcast.url, broadcast.sourceId, broadcast, BroadcastDescriptorOrigin.CAST)
         activity.startActivity(Intent(activity, FullscreenPlayerActivity::class.java).apply {
             putExtra(FullscreenPlayerActivity.EXTRA_CHANNEL_URL, broadcast.url)
             putExtra(FullscreenPlayerActivity.EXTRA_CHANNEL_TITLE, broadcast.title.orEmpty())
@@ -217,6 +286,12 @@ class ExchangeReceiverRuntime @Inject constructor(
         activity.intent.getStringExtra(EXTRA_CAST_ID)?.let { id ->
             if (id != handler.currentBroadcastId) activity.finish() else castPlayer = WeakReference(activity)
         }
+        // Read once: the extra is dropped so a later resume of the same window does not ask again.
+        if (activity.intent.getBooleanExtra(EXTRA_STOPPED_NOTICE, false)) {
+            activity.intent.removeExtra(EXTRA_STOPPED_NOTICE)
+            Timber.d("STRMOB-0182: stopped notice opened the app")
+            unshownFailure?.let { showPlaybackFailure(it) }
+        }
         refreshAccount()
     }
     override fun onActivityPaused(activity: Activity) {
@@ -235,5 +310,12 @@ class ExchangeReceiverRuntime @Inject constructor(
     override fun onActivityCreated(activity: Activity, state: Bundle?) {}
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
 
-    companion object { const val EXTRA_CAST_ID = "exchange_cast_id" }
+    companion object {
+        const val EXTRA_CAST_ID = "exchange_cast_id"
+
+        /** S4609: set on the intent of the stopped notice, so the window it opens shows the kept failure. */
+        const val EXTRA_STOPPED_NOTICE = "broadcast_stopped_notice"
+        // LIVE-BROADCAST item T: the stored address of a channel whose ended dialog asked to reconnect.
+        const val EXTRA_RECONNECT_URL = "broadcast_reconnect_url"
+    }
 }

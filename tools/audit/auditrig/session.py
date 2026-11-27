@@ -24,6 +24,7 @@ SNAPSHOT = 'sp-audit-clean'
 OS_CHURN = {
     'global': {
         'zen_mode_config_etag': 'rewritten by the notification policy on every restore; seen 2026-10-23 on API 35 (S0025 smoke run)',
+        'Phenotype_boot_count': 'a Play services boot counter, 6 -> 7 across the restore after an install-over update; seen 2026-11-13 on API 35 (S0025 d-20261113-8)',
     },
 }
 
@@ -114,8 +115,13 @@ class AdbDevice:
         deadline = time.monotonic() + 180
         since_reconnect = 0.0
         while time.monotonic() < deadline:
-            if self.adb.shell('getprop sys.boot_completed', timeout=30).strip() == '1':
-                return
+            try:
+                if self.adb.shell('getprop sys.boot_completed', timeout=15).strip() == '1':
+                    return
+            except CouldNotVerify:
+                # An adbd wedge right after snapshot load would abort the whole 180 s window on the
+                # first 15 s timeout unless we catch it and kick the connection below.
+                since_reconnect = 10.0
             time.sleep(2)
             since_reconnect += 2
             if since_reconnect >= 10:

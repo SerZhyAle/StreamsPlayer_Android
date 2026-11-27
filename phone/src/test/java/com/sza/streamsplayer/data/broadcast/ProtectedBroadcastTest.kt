@@ -1,7 +1,9 @@
 package com.sza.streamsplayer.data.broadcast
 
+import com.sza.streamsplayer.data.exchange.security.FakeKeyCipher
 import com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialPair
 import com.sza.streamsplayer.data.exchange.BroadcastPlaybackResolver
+import com.sza.streamsplayer.data.exchange.ExchangeConnection
 import com.sza.streamsplayer.data.exchange.ExchangeConnector
 import com.sza.streamsplayer.data.exchange.ExchangeTrust
 import com.sza.streamsplayer.data.exchange.ForeignEndpointTrustStore
@@ -20,6 +22,8 @@ import timber.log.Timber
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ProtectedBroadcastTest {
+
+    private val cipher = FakeKeyCipher()
     private val parser = BroadcastDescriptorParser()
     private val serializer = BroadcastDescriptorSerializer()
     private val descriptor = BroadcastDescriptorDto(url = "http://phone:8768/live", mode = "AUDIO_ONLY",
@@ -32,7 +36,7 @@ class ProtectedBroadcastTest {
         assertEquals(descriptor.auth, parser.parse(json)?.auth)
         assertEquals(descriptor.auth, parser.parse("fmsbcast://import?payload=" +
             java.net.URLEncoder.encode(serializer.serializeCompressed(descriptor), "UTF-8"))?.auth)
-        val store = BroadcastDescriptorStore(RuntimeEnvironment.getApplication())
+        val store = BroadcastDescriptorStore(RuntimeEnvironment.getApplication(), cipher)
         store.saveDescriptor(descriptor.url, null, descriptor)
         assertEquals(descriptor.auth, store.getByUrl(descriptor.url)?.auth)
     }
@@ -87,7 +91,7 @@ class ProtectedBroadcastTest {
     @Test
     fun `an own broadcast plays with its opened record's pair, which is kept in memory only`() = runBlocking {
         val own = descriptor.copy(credentials = BroadcastCredentialsDto(user = "account", password = "own-canary-0028"))
-        val store = BroadcastDescriptorStore(RuntimeEnvironment.getApplication())
+        val store = BroadcastDescriptorStore(RuntimeEnvironment.getApplication(), cipher)
         store.saveDescriptor(own.url, null, own)
         val prefs = RuntimeEnvironment.getApplication()
             .getSharedPreferences("broadcast_descriptors", android.content.Context.MODE_PRIVATE)
@@ -103,5 +107,51 @@ class ProtectedBroadcastTest {
         resolved.closeableProxy?.close()
         store.remove(own.url)
         assertNull(store.getByUrl(own.url))
+    }
+
+    @Test
+    fun `an opened directory record plays the LAN route and the sealed tunnel with its own pair and asks nothing`() {
+        runBlocking {
+            java.net.ServerSocket(0).use { exchange ->
+                val connector = object : ExchangeConnector {
+                    override fun connect(host: String, port: Int, pinnedCertificate: String?) =
+                        ExchangeConnection(java.net.Socket(host, port), "SHA256:fake")
+                }
+                // What the record's box leaves on the descriptor (item DK keys, item BF pair): nothing is asked.
+                val opened = BroadcastDescriptorDto(
+                    url = "rtsp://192.0.2.1:8554/live", mode = "AUDIO_ONLY", sourceId = "phone-a",
+                    auth = BroadcastAuthDto(user = "account"),
+                    credentials = BroadcastCredentialsDto(user = "account", password = "own-canary-0042"),
+                    endpoints = listOf(
+                        BroadcastEndpointDto(url = "rtsp://192.0.2.1:8554/live", transport = "RTSP"),
+                        BroadcastEndpointDto(
+                            url = "fmsx://127.0.0.1:${exchange.localPort}/b/id-0042/rtsp", transport = "TUNNEL",
+                            inner = "rtsp://192.0.2.1:8554/live", seal = BroadcastSealDto(v = 1, pin = "tunnel-pin"),
+                        ),
+                    ),
+                )
+                val resolver = BroadcastPlaybackResolver(connector,
+                    ForeignEndpointTrustStore(RuntimeEnvironment.getApplication()))
+                val expected = BroadcastCredentialPair("account", "own-canary-0042")
+
+                val lan = checkNotNull(resolver.resolveNext(opened, startIndex = 0))
+                assertEquals("rtsp://192.0.2.1:8554/live", lan.playUrl)
+                assertEquals(expected, BroadcastPlaybackPairs.forUrl(lan.playUrl))
+
+                val tunnel = checkNotNull(resolver.resolveNext(opened, startIndex = 1))
+                assertEquals("TUNNEL", tunnel.transport)
+                assertTrue(tunnel.playUrl.startsWith("rtsp://127.0.0.1:"))
+                assertEquals(expected, BroadcastPlaybackPairs.forUrl(tunnel.playUrl))
+
+                // Without the record's pair the same descriptor asks the question, before any endpoint is touched.
+                try {
+                    resolver.resolveNext(opened.copy(credentials = null), startIndex = 1)
+                    fail("Password question expected")
+                } catch (_: BroadcastPasswordRequiredException) { }
+
+                tunnel.closeableProxy?.close()
+                lan.closeableProxy?.close()
+            }
+        }
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- STRMOB-0168: REMOTE-CONTROL target - verb summaries and the consent channel; STRMOB-0196: the words of the device list
+     and the log the External control screen reads. The window's own words are strings_external_control.xml. -->
+<resources>
+    <string name="remote_command_consent_channel">Requests from your devices</string>
+    <string name="remote_command_verb_commands">List the commands this phone accepts</string>
+    <string name="remote_command_verb_version">Tell the app version</string>
+    <string name="remote_command_verb_status">Tell whether the app is running</string>
+    <string name="remote_command_verb_quit">Close the app</string>
+    <string name="remote_command_verb_playback_stop">Stop the audio that plays</string>
+    <string name="remote_command_verb_playback_pause">Pause the audio that plays</string>
+    <string name="remote_command_verb_playback_resume">Resume the paused audio</string>
+    <string name="remote_command_verb_stream_next">Switch to the next pinned audio channel</string>
+    <string name="remote_command_verb_stream_previous">Switch to the previous pinned audio channel</string>
+    <string name="remote_control_controllers_loading">Loading your devices..</string>
+    <string name="remote_control_controllers_failed">Couldn\'t load your devices - check the connection and open the list again.</string>
+    <string name="remote_control_log_verb_unknown">unknown command</string>
+    <string name="remote_control_outcome_refused">refused</string>
+</resources>

@@ -1,41 +1,41 @@
 {
-  "versionName": "2.61.0282.350",
-  "date": "2026-10-29",
+  "versionName": "2.61.1210.049",
+  "date": "2026-11-21",
   "pages": {
     "broadcast": {
-      "versionName": "2.61.0282.350",
-      "date": "2026-10-29",
+      "versionName": "2.61.1210.049",
+      "date": "2026-11-21",
       "inputs": [
-        "phone/src/main/res/layout/activity_broadcast_control.xml",
-        "phone/src/main/res/layout/fragment_settings_broadcast.xml",
-        "phone/src/main/res/layout/view_settings_toggle_row.xml",
-        "phone/src/main/res/layout/view_settings_dropdown_row.xml",
-        "phone/src/main/res/layout/view_settings_input_row.xml"
+        "phone/src/main/res/layout/activity_broadcast_control.xml"
       ],
-      "sha256": "f346f7cb30a54c730eba9d54e0973100e71097f9780e66bf6c2e33504f23b163"
+      "sha256": "805855224d5f2c7138f280221b9c403962ae243f372fc170340a452f7bba16e3",
+      "visibleSha256": "22c638a8a30e863cc1cf172d8eb9914965e12ba79da4fc8eae495cabeaeab671"
     },
     "broadcast-settings": {
-      "versionName": "2.61.0282.350",
-      "date": "2026-10-29",
+      "versionName": "2.61.1210.049",
+      "date": "2026-11-21",
       "inputs": [
-        "phone/src/main/res/layout/activity_broadcast_control.xml",
+        "phone/src/main/res/layout/activity_settings.xml",
+        "phone/src/main/res/layout/page_settings_broadcast.xml",
         "phone/src/main/res/layout/fragment_settings_broadcast.xml",
         "phone/src/main/res/layout/view_settings_toggle_row.xml",
         "phone/src/main/res/layout/view_settings_dropdown_row.xml",
         "phone/src/main/res/layout/view_settings_input_row.xml"
       ],
-      "sha256": "55a4934cb87510dcecf12219878df706f5abdf4c0437c3975a885b232d420118"
+      "sha256": "dee558cc1f3fe38a2590aeed6a396951f8b8268b817b03adb120dbad3978363a",
+      "visibleSha256": "4688c5513bc30cbd66704edc439b52f5e83cd2e12fc41fdbe75d1ac0be9d5674"
     },
     "catalog": {
-      "versionName": "2.61.0282.350",
-      "date": "2026-10-29",
+      "versionName": "2.61.1210.049",
+      "date": "2026-11-21",
       "inputs": [
         "phone/src/main/res/layout/activity_main.xml",
         "phone/src/main/res/layout/item_stream_channel.xml",
         "phone/src/main/res/layout/item_stream_section.xml",
         "phone/src/main/res/menu/main_menu.xml"
       ],
-      "sha256": "de733b5397f707cd4fe0ca387c3a48389eda1a78f98225fce24b280bbe567b0e"
+      "sha256": "5618bb29364cd55142b55bdb9a2efe2d49f0f4a3e8307180edd5d30059b46adc",
+      "visibleSha256": "968b5582118211c93711df17d610116eed291f78084762bb318e557f40e9a167"
     },
     "edit-channel": {
       "versionName": "2.61.0282.350",
@@ -47,12 +47,13 @@
       "sha256": "1cbbe6ad95c481e8f14d6b9496bf7b79a90e451fd0a9b9b99f325ec14e283633"
     },
     "filter-and-sort": {
-      "versionName": "2.61.0282.350",
-      "date": "2026-10-29",
+      "versionName": "2.61.1210.049",
+      "date": "2026-11-21",
       "inputs": [
         "phone/src/main/res/layout/sheet_stream_filter.xml"
       ],
-      "sha256": "7a3afce692ad260244e1cc05f4616eeea725b7adcadedf48d6166f5ee02e90a7"
+      "sha256": "03cd47a3faef1c96285316fd1f8f8e0bda5b6038936d87babbfb0bee898d74d4",
+      "visibleSha256": "6bb58e93cbcaef0e4c2c5a58bc51aa9f8cec1281cb2695c7ef0b956cb2cbba49"
     },
     "player": {
       "versionName": "2.61.0282.350",
@@ -64,12 +65,13 @@
       "sha256": "61a43b1d66d487c3104ffedb15a7f992c22dba9edcd4df93b5c3c99d5a74e294"
     },
     "qr-scanner": {
-      "versionName": "2.61.0282.350",
-      "date": "2026-10-29",
+      "versionName": "2.61.1210.049",
+      "date": "2026-11-21",
       "inputs": [
         "phone/src/main/res/layout/activity_qr_scanner.xml"
       ],
-      "sha256": "9e8b97f44f7ed67118828fd9efcdd7d6a02b368abaa5303164f8638f2cc13cc9"
+      "sha256": "a1bf67f494edbbb42de909a7e6d599fd2420ffe7faa10cf7315ee0ba8a59d164",
+      "visibleSha256": "0328df70d4f590309227b92ace6655adf352460a0d80ef591495fe46563351a8"
     },
     "widget-setup": {
       "versionName": "2.61.0282.350",

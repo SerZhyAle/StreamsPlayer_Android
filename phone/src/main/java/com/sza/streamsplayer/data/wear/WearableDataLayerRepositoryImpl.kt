@@ -5,8 +5,11 @@ import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import com.sza.streamsplayer.domain.model.WearEventEnvelope
 import com.sza.streamsplayer.domain.model.WearEventEnvelopeCodec
+import com.sza.streamsplayer.domain.model.WearListenCommandPayload
+import com.sza.streamsplayer.domain.model.WearListenSessionPayloadCodec
 import com.sza.streamsplayer.domain.model.WearNode
 import com.sza.streamsplayer.domain.repository.WearableDataLayerRepository
+import com.sza.streamsplayer.service.WearDataLayerPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
@@ -25,7 +28,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class WearableDataLayerRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val listenPayloadCodec: WearListenSessionPayloadCodec
 ) : WearableDataLayerRepository {
 
     private val envelopeCodec = WearEventEnvelopeCodec()
@@ -98,4 +102,16 @@ class WearableDataLayerRepositoryImpl @Inject constructor(
      * guards every other outgoing message guards these too - a watch the owner switched off in
      * settings must not be asked to open its microphone.
      */
+    override suspend fun sendListenStart(nodeId: String, requestId: String) =
+        sendListenCommand(nodeId, WearDataLayerPaths.LISTEN_START, requestId)
+
+    override suspend fun sendListenStop(nodeId: String, requestId: String) =
+        sendListenCommand(nodeId, WearDataLayerPaths.LISTEN_STOP, requestId)
+
+    private suspend fun sendListenCommand(nodeId: String, path: String, requestId: String) =
+        sendMessage(
+            nodeId,
+            path,
+            listenPayloadCodec.encodeCommand(WearListenCommandPayload(requestId))
+        )
 }

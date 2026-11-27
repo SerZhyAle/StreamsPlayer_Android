@@ -27,6 +27,17 @@ class WatchWearListenerService : WearableListenerService() {
     @Inject lateinit var storeTransferredStreamUseCase: StoreTransferredStreamUseCase
     @Inject lateinit var sendPins: SendStreamPinsDeltaUseCase
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
+    // S0129 (S2551): the camera-viewing half, which runs the other way - this watch asks and the phone answers.
+    @Inject lateinit var cameraPayloadCodec: CameraSessionPayloadCodec
+    @Inject lateinit var phoneCameraSessionHolder: com.sza.streamsplayer.wear.domain.repository.PhoneCameraSessionHolder
+    // S0130 (S2550): the listening half. The notifier is the ONLY one of these the start path touches -
+    // the microphone is opened from the window the owner's tap opens, never from here (ADR-6).
+    @Inject lateinit var listenRequestNotifier: com.sza.streamsplayer.wear.service.helpers.ListenRequestNotifier
+    @Inject lateinit var listenRequestRegistry: com.sza.streamsplayer.wear.domain.listen.ListenRequestRegistry
+    @Inject lateinit var listenAckSender: ListenAckSender
+    @Inject lateinit var listenSessionTerminator: com.sza.streamsplayer.wear.service.helpers.ListenSessionTerminator
+    @Inject lateinit var listenSessionStateHolder: com.sza.streamsplayer.wear.domain.listen.ListenSessionStateHolder
+    @Inject lateinit var listenPayloadCodec: ListenSessionPayloadCodec
     override fun onDataChanged(events: DataEventBuffer) {
         for (event in events) {
             if (event.type != DataEvent.TYPE_CHANGED || event.dataItem.uri.path != WearDataLayerPaths.STREAM_PINS) continue
@@ -55,6 +66,9 @@ class WatchWearListenerService : WearableListenerService() {
                 catch (e: Exception) { e.errorUnlessCancellation("Watch exchange hand-over failed") }
             }
             WearDataLayerPaths.PLAYBACK_CMD -> handlePlaybackCommand(event.data)
+            WearDataLayerPaths.CAMERA_VIEW_ACK -> handleCameraViewAck(event.data)
+            WearDataLayerPaths.LISTEN_START -> handleListenStart(event.sourceNodeId, event.data)
+            WearDataLayerPaths.LISTEN_STOP -> handleListenStop(event.sourceNodeId, event.data)
             WearDataLayerPaths.STREAM_TRANSFER -> applicationScope.launch {
                 try {
                     val envelope = envelopeCodec.decode(event.data)
@@ -93,6 +107,82 @@ class WatchWearListenerService : WearableListenerService() {
             }
         }
     }
+    /**
+     * S2551: the phone's answer to a camera command, carried from the donor listener (S0129).
+     *
+     * An undecodable payload and an ack naming another request are dropped rather than acted on. The id of the LIVE
+     * session is matched too (S3223): it is the id the phone names when it announces the end of a session nobody here
+     * asked to end.
+     */
+    private fun handleCameraViewAck(data: ByteArray) {
+        val ack = cameraPayloadCodec.decodeAck(data)
+        val awaited = phoneCameraSessionHolder.awaitingRequestId
+        val live = phoneCameraSessionHolder.liveRequestId
+        Timber.d("S0129: camera ack refusal=%s served=%s", ack?.refusal, ack?.url?.isNotBlank())
+        when {
+            ack == null -> Timber.w("Dropped an undecodable camera ack")
+
+            ack.requestId != awaited && ack.requestId != live ->
+                Timber.w("Dropped a camera ack for %s while awaiting %s", ack.requestId, awaited)
+
+            ack.refusal != null -> phoneCameraSessionHolder.markRefused(
+                ack.refusal.asSessionFailure(unrequested = ack.requestId != awaited)
+            )
+
+            else -> phoneCameraSessionHolder.markLive(
+                PhoneCameraSessionState.Live(
+                    requestId = ack.requestId,
+                    url = ack.url,
+                    lenses = ack.lenses,
+                    activeLensId = ack.activeLensId
+                )
+            )
+        }
+    }
+    /**
+     * S2550 ADR-6: the whole watch-side start path, and it deliberately starts nothing. It raises the
+     * request and returns; the microphone is opened from the window the owner's tap opens, and from
+     * nowhere else. The two answers it does send are the two the owner never sees: a watch with
+     * notifications off was never asked, and an unanswered request that timed out has expired.
+     */
+    private fun handleListenStart(nodeId: String, data: ByteArray) {
+        val command = listenPayloadCodec.decodeCommand(data) ?: return
+        Timber.d("S0130: listen start received")
+        if (isListenSessionTaken()) {
+            // Refused rather than queued, and answered without touching the registry: the phone that
+            // is already waiting must keep its claim on the one answer this watch has to give.
+            listenAckSender.answerRefusalTo(nodeId, command.requestId, ListenRefusal.BUSY)
+            return
+        }
+        listenRequestRegistry.remember(
+            com.sza.streamsplayer.wear.domain.listen.ListenRequester(nodeId, command.requestId)
+        )
+        val posted = listenRequestNotifier.notifyListenRequest {
+            listenAckSender.answerRefusal(ListenRefusal.EXPIRED)
+        }
+        if (!posted) {
+            listenAckSender.answerRefusal(ListenRefusal.NOT_ASKED)
+        }
+    }
+
+    /** True while this watch owes an answer to somebody, or is already serving one. */
+    private fun isListenSessionTaken(): Boolean =
+        listenRequestNotifier.hasPendingRequest || listenSessionStateHolder.state.value.isActive
+
+    /**
+     * The stop half. Idempotent by construction: a stop with nothing running still answers. The
+     * requester is remembered again, because a stop may arrive from a phone that reconnected under a
+     * new node id since it asked to listen.
+     */
+    private fun handleListenStop(nodeId: String, data: ByteArray) {
+        val command = listenPayloadCodec.decodeCommand(data) ?: return
+        listenRequestRegistry.remember(
+            com.sza.streamsplayer.wear.domain.listen.ListenRequester(nodeId, command.requestId)
+        )
+        listenSessionTerminator.end()
+        listenAckSender.answerRefusal(ListenRefusal.STOPPED)
+    }
+
     private suspend fun sendStreamTransferAck(nodeId: String, ack: WearStreamTransferAck) {
         if (nodeId.isBlank()) return
         try {

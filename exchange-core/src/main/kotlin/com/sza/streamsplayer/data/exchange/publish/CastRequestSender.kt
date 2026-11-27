@@ -2,6 +2,7 @@ package com.sza.streamsplayer.data.exchange.publish
 
 import com.sza.streamsplayer.data.broadcast.BroadcastEndpointDto
 import com.sza.streamsplayer.data.exchange.DeviceExchangeEnvelope
+import com.sza.streamsplayer.data.exchange.directory.DeviceExchangeDeviceRecord
 import com.sza.streamsplayer.data.exchange.directory.DeviceExchangeReceiverDeclaration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +117,21 @@ class CastRequestSender(
  * receiver's `plays` pairs decide when present, else the summary `modes` and `transports` do.
  */
 object CastEligibility {
+
+    /** One device of the account a live broadcast can be cast to; [online] is its presence, told in words by the picker. */
+    data class Target(val deviceId: String, val name: String, val online: Boolean)
+
+    /**
+     * The receivers that may be offered a cast of a broadcast with [endpoints] (S0095): every listed device but
+     * this one ([ownDeviceId]) whose declaration [covers] an endpoint, in the directory's order.
+     */
+    fun targets(
+        devices: List<DeviceExchangeDeviceRecord>,
+        ownDeviceId: String?,
+        endpoints: List<BroadcastEndpointDto>,
+    ): List<Target> = devices
+        .filter { it.deviceId != ownDeviceId && covers(it.receiver, endpoints) }
+        .map { Target(it.deviceId, it.deviceName, it.isOnline) }
 
     fun covers(
         declaration: DeviceExchangeReceiverDeclaration?,

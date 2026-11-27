@@ -181,6 +181,19 @@ class E2eVectorsTest {
         )
     }
 
+    @Test
+    fun `listener opens combined header and joinable flags before and after a ring`() {
+        val groupKey = ByteArray(32) { 1 }
+        val epochKey = ByteArray(32) { 2 }
+        val clear = "combined flags".toByteArray()
+        val ring = E2eRelayRecords.encodeKeyRing("broadcast", 1, "audio/aac", epochKey, listOf(groupKey))
+        val media = E2eRelayRecords.encodeMedia("broadcast", 1, epochKey, 3, clear)
+        val output = java.io.ByteArrayOutputStream()
+        val end = E2eRelayListener("broadcast", groupKey).pump((ring + media + media).inputStream(), output) { }
+        assertEquals(E2eRelayEnd.ENDED, end)
+        assertArrayEquals(clear + clear, output.toByteArray())
+    }
+
     private fun device(name: String): JsonObject =
         root.getAsJsonArray("devices").map { it.asJsonObject }.first { it.get("name").asString == name }
 

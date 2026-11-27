@@ -6,6 +6,8 @@
 
     <string name="search_channels">Search channels..</string>
     <string name="no_channels_found">No channels found</string>
+    <!-- S0133: the library is empty, as on the first start with no network; names the connection and the menu entry. -->
+    <string name="catalog_not_downloaded">No channels yet. Connect to the internet and choose Refresh catalog in the menu to download the list.</string>
     <string name="loading_catalog">Loading channels..</string>
     <string name="refresh_catalog">Refresh catalog</string>
     <!-- S0068: the update offer of a newly published channel list and its policy (Settings > General). -->
@@ -15,6 +17,17 @@
     <string name="settings_streams_catalog_refresh_manual">Only when I ask</string>
     <string name="settings_streams_catalog_refresh_on_open">Suggest when I open</string>
     <string name="settings_streams_catalog_refresh_wifi">Automatically on Wi-Fi</string>
+    <!-- S0141: the order and the media kind the channel list opens with (Settings > General). The entries are the catalog's own labels. -->
+    <string name="settings_streams_default_sort">Default order</string>
+    <string name="settings_streams_default_filter">Show by default</string>
+    <!-- STRMOB-0206: FMS_A Streams settings rows (Settings > General). -->
+    <string name="settings_streams_default_audio_language">Audio language for streams</string>
+    <string name="settings_streams_default_subtitle_language">Subtitle language for streams</string>
+    <string name="settings_streams_smart_buffering">Ultra-smart stream buffering</string>
+    <string name="settings_streams_smart_buffering_summary">Bigger start-up cushion and quiet reconnects when the connection is shaky</string>
+    <string name="settings_streams_clear_statuses">Clear play marks</string>
+    <string name="settings_streams_clear_statuses_confirm">Clear the green and red marks on all channels? The channels themselves stay.</string>
+    <string name="settings_streams_clear_statuses_done">Marks cleared.</string>
     <string name="add_channel">Add channel</string>
     <string name="settings">Settings</string>
     <string name="clear_filters">Clear filters</string>
@@ -48,6 +61,8 @@
     <string name="action_unpin">Unpin</string>
     <string name="action_share">Share</string>
     <string name="action_copy_address">Copy address</string>
+    <string name="streams_add_to_home_screen">Add to home screen</string>
+    <string name="streams_shortcut_unsupported">Your launcher does not support home-screen shortcuts</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="action_details">Details</string>
@@ -61,6 +76,7 @@
     <string name="playback_paused">Paused</string>
     <string name="playback_stopped">Stopped</string>
     <string name="streams_no_signal">No signal</string>
+    <string name="streams_error_no_network">No network. Connect to Wi-Fi or mobile data to play streams.</string>
     <string name="playback_notification_channel_name">Radio Playback</string>
     <string name="playback_notification_channel_desc">Controls and notifications for audio streams</string>
 
@@ -94,6 +110,11 @@
     <string name="streams_error_unsupported_in_build">This stream type is not supported in this app version.</string>
     <string name="streams_unavailable_title">Stream unavailable</string>
     <string name="streams_unavailable_message">\"%1$s\" is not responding. Remove it from your list?</string>
+    <string name="stream_broadcast_ended_title">Broadcast ended</string>
+    <string name="stream_broadcast_ended_message">\"%1$s\" is no longer on air. Reconnect when it starts again.</string>
+    <string name="stream_broadcast_reconnect">Reconnect</string>
+    <string name="streams_unavailable_refused_message">\"%1$s\" was refused by its server. Remove it from your list?</string>
+    <string name="streams_unavailable_certificate_message">\"%1$s\" uses a certificate this device does not trust. Remove it from your list?</string>
     <string name="stream_wait_buffering">Buffering..</string>
     <string name="stream_wait_reconnecting">Reconnecting..</string>
     <string name="tracks_title">Audio &amp; Subtitles</string>
@@ -112,6 +133,29 @@
     <string name="broadcast_control_mic_off">Microphone OFF</string>
     <string name="broadcast_control_screen_off">Screen Off</string>
     <string name="broadcast_control_screen_off_cd">Turn screen off while continuing broadcast</string>
+    <string name="broadcast_control_group_commands">Live controls</string>
+    <string name="broadcast_control_group_share">Link and sharing</string>
+    <string name="broadcast_control_light_frame_cd">Turn the bright white frame around the screen edges on or off to light your face</string>
+    <string name="broadcast_control_light_frame_off">Bright frame OFF</string>
+    <string name="broadcast_control_light_frame_on">Bright frame ON</string>
+    <string name="broadcast_control_preview_toggle_cd">Broadcast picture. Tap to show or hide the controls</string>
+    <string name="broadcast_control_torch_cd">Turn the camera flash on or off to light the scene</string>
+    <string name="broadcast_control_torch_off">Flashlight OFF</string>
+    <string name="broadcast_control_torch_on">Flashlight ON</string>
+    <string name="exchange_cast_list_failed">Could not get the device list from the exchange server</string>
+    <string name="exchange_cast_no_receivers">None of your devices can play this broadcast</string>
+    <string name="exchange_cast_nothing_chosen">Choose at least one device</string>
+    <string name="exchange_cast_pick_title">Play on</string>
+    <string name="exchange_cast_result_accepted">%1$s is playing the broadcast</string>
+    <string name="exchange_cast_send">Cast to my devices</string>
+    <string name="exchange_cast_send_failed">Not every request was sent. Check the connection to the server.</string>
+    <string name="exchange_cast_sent">Requests sent: %1$d</string>
+    <string name="exchange_cast_unknown_device">Another device</string>
+    <string name="exchange_devices_device_details">%1$s, %2$s</string>
+    <string name="exchange_devices_device_offline">Offline</string>
+    <string name="exchange_devices_device_online">Online</string>
+    <string name="exchange_portal_link_broadcast">About broadcasts and casting</string>
+    <string name="broadcast_portal_help">How broadcasting works between devices</string>
     <string name="broadcast_control_blank_screen_cd">Cover the app with a black screen while the broadcast keeps running</string>
     <string name="broadcast_control_stop">Stop Broadcast</string>
     <string name="broadcast_control_switch_camera">Switch Camera</string>
@@ -123,6 +167,8 @@
     <string name="broadcast_entry_mode_video_audio">Camera + audio</string>
     <string name="broadcast_entry_mode_video_only">Camera only</string>
     <string name="broadcast_entry_start">Start broadcast</string>
+    <string name="broadcast_control_file_action">Broadcast a file</string>
+    <string name="broadcast_control_screen_action">Broadcast the screen</string>
     <string name="broadcast_share_copy">Copy Link</string>
     <string name="broadcast_share_export_file">Export File</string>
     <string name="broadcast_share_help">How to watch this</string>
@@ -159,6 +205,10 @@
     <string name="tile_broadcast_label">Live Broadcast</string>
     <string name="broadcast_notification_title">Broadcasting Audio</string>
     <string name="broadcast_notification_text">Live audio broadcast is active</string>
+    <string name="broadcast_notification_file_title">Broadcasting a File</string>
+    <string name="broadcast_notification_file_text">Live file broadcast is active</string>
+    <string name="broadcast_notification_screen_title">Broadcasting the Screen</string>
+    <string name="broadcast_notification_screen_text">Live screen broadcast is active</string>
     <string name="broadcast_action_stop">Stop</string>
     <string name="broadcast_channel_name">Audio Broadcast</string>
     <string name="broadcast_channel_description">Notifications for ongoing audio broadcasts</string>
@@ -170,11 +220,14 @@
     <string name="camera_session_consent_channel_name">Watch camera requests</string>
     <string name="unit_bitrate_kbps">%1$s kbit/s</string>
     <string name="stream_send_to_watch_no_reply">Watch did not confirm - check the watch</string>
+    <string name="stream_send_to_watch_unplayable">The watch can\'t play this broadcast</string>
+    <string name="stream_send_to_watch_no_reply_update">The watch didn\'t answer. Update the app on the watch and try again</string>
     <string name="stream_send_to_watch_failed">Watch could not store the stream</string>
     <string name="stream_open_on_watch_opened">Playing on the watch</string>
     <string name="stream_open_on_watch_app_closed">Saved to the watch - open the watch app to play it</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="msg_operation_cancelled">Operation canceled</string>
 
     <!-- Live Broadcast extra S0006 -->
     <string name="broadcast_share_saved">File saved</string>
@@ -190,6 +243,7 @@
     <string name="broadcast_failed_network">Live Broadcast could not start: the device could not open a network port</string>
     <string name="broadcast_failed_encoder">Live Broadcast could not start: this device has no available audio encoder</string>
     <string name="broadcast_failed_capture">Live Broadcast stopped: audio capture was interrupted</string>
+    <string name="broadcast_failed_file">This file cannot be broadcast - it did not open, or it carries no playable track</string>
     <string name="broadcast_lens_back">Back</string>
     <string name="broadcast_lens_front">Front</string>
     <string name="broadcast_lens_external">External</string>
@@ -222,7 +276,14 @@
     <string name="import_playlist_empty">No channels found in playlist</string>
     <string name="import_playlist_unsupported">Unsupported playlist format</string>
     <string name="import_playlist_hls_error">The URL is an HLS manifest, not a playlist</string>
-    <string name="import_playlist_failed">Playlist import failed: %1$s</string>
+    <string name="import_playlist_failed_address">That is not a web address. Enter a link that starts with http:// or https://</string>
+    <string name="import_playlist_failed_unreachable">Could not reach the playlist address. Check the link and your connection.</string>
+    <string name="import_playlist_failed_timeout">The playlist address took too long to answer. Try again later.</string>
+    <string name="import_playlist_failed_not_found">No playlist was found at this address. Check the link.</string>
+    <string name="import_playlist_failed_server">The playlist address answered with an error. Try again later.</string>
+    <string name="import_playlist_failed_too_large">The file is too large to be a playlist (over 32 MiB).</string>
+    <string name="import_playlist_failed_media">This address is a live stream, not a playlist. Add it as a channel instead.</string>
+    <string name="import_playlist_failed_unreadable">The playlist could not be read. Check the link and try again.</string>
     <string name="media_exchange_portal">Media exchange and broadcasts</string>
     <string name="media_exchange_overview">Portal overview</string>
     <string name="media_exchange_live_broadcast">Live broadcast</string>
@@ -265,9 +326,19 @@
     <string name="import_broadcast_choose_file">Choose file (.fmsbcast, .json)</string>
     <string name="import_broadcast_success">Live broadcast imported</string>
     <string name="import_broadcast_updated">Live broadcast address updated</string>
-    <string name="import_broadcast_unsupported_version">This program cannot play this kind of broadcast</string>
     <string name="import_broadcast_invalid">Invalid broadcast descriptor</string>
+    <string name="stream_broadcast_wait_title">This broadcast has not started yet</string>
+    <string name="stream_broadcast_wait_message">It starts later. The link works until %1$s. The app checks for the start while this window is open.</string>
+    <string name="stream_broadcast_wait_started">The broadcast has started.</string>
+    <string name="stream_broadcast_wait_play">Play</string>
+    <string name="stream_broadcast_link_expired">This broadcast link is no longer valid. Ask the sender for a new one.</string>
     <string name="stream_not_available">Broadcast not available</string>
+    <!-- S4609: the notice a broadcast leaves when the background service stops it and no window can say why. -->
+    <string name="broadcast_stopped_text">Playback has stopped. Open StreamsPlayer to see why.</string>
+    <string name="broadcast_stopped_channel_name">Stopped broadcasts</string>
+    <string name="exchange_broadcast_no_route_sealed">This broadcast is protected. Its way through the server is sealed with keys this device has not opened.</string>
+    <string name="exchange_broadcast_no_route_own_network">This broadcast is offered only on the network of the device that is broadcasting, and nothing answered there. Connect to that network and try again.</string>
+    <string name="exchange_broadcast_no_route_unanswered">This broadcast did not answer. Check that it is still on, and that this device can reach its network or the exchange server.</string>
     <string name="cert_pin_title">Untrusted server certificate</string>
     <string name="cert_pin_message">The server presented a certificate that is not trusted by the device (%1$s). Trust and pin this certificate for this broadcast?</string>
     <string name="cert_pin_accept">Trust</string>
@@ -305,6 +376,7 @@
     <string name="exchange_refused_capacity">The server cannot take this: it has reached a limit of its own, or the item is too big to be listed.</string>
     <string name="exchange_refused_port_unavailable">The server has no free port to open for this folder.</string>
     <string name="exchange_refused_unavailable">The device or the server is not available right now.</string>
+    <string name="exchange_refused_ended">The broadcast has ended.</string>
     <string name="exchange_refused_rate_limited">Too many attempts in a row.</string>
     <string name="exchange_refused_token_not_stored">The sign-in of this device could not be stored securely.</string>
     <string name="exchange_refused_generic">The server refused this.</string>
@@ -401,6 +473,7 @@
     <string name="exchange_failure_capacity">The server cannot take this: it has reached a limit of its own, or the item is too big to be listed.</string>
     <string name="exchange_failure_port_unavailable">The server has no free port to open for this folder.</string>
     <string name="exchange_failure_unavailable">The device or the server is not available right now.</string>
+    <string name="exchange_failure_ended">The broadcast has ended.</string>
     <string name="exchange_failure_rate_limited">Too many attempts in a row.</string>
     <string name="exchange_failure_protection_unsupported">This folder is locked with a PIN, and this program cannot ask for it. Open it in a program that can.</string>
     <string name="exchange_failure_invitation_invalid">This invitation does not work.</string>
@@ -510,4 +583,91 @@
     <string name="about_related_windows_name">StreamsPlayer for Windows</string>
     <string name="broadcast_control_settings_button">Broadcast settings</string>
     <string name="about_related_fms_name" translatable="false">FastMediaSorter</string>
+    <!-- S0102: display names of the closed rubric set (STREAM-BANK 2.4); the ids stay English in storage. Same words as the watch. -->
+    <string name="streams_rubric_general">General</string>
+    <string name="streams_rubric_news">News</string>
+    <string name="streams_rubric_pop">Pop</string>
+    <string name="streams_rubric_religious">Religious</string>
+    <string name="streams_rubric_kids">Kids</string>
+    <string name="streams_rubric_oldies">Oldies</string>
+    <string name="streams_rubric_movies_series">Movies &amp; Series</string>
+    <string name="streams_rubric_country_folk">Country &amp; Folk</string>
+    <string name="streams_rubric_rock">Rock</string>
+    <string name="streams_rubric_sports">Sports</string>
+    <string name="streams_rubric_world">World</string>
+    <string name="streams_rubric_jazz_blues">Jazz &amp; Blues</string>
+    <string name="streams_rubric_chillout">Chillout</string>
+    <string name="streams_rubric_electronic">Electronic</string>
+    <string name="streams_rubric_hip_hop">Hip-hop</string>
+    <string name="streams_rubric_talk">Talk</string>
+    <string name="streams_rubric_local_radio">Local radio</string>
+    <string name="streams_rubric_comedy">Comedy</string>
+    <string name="streams_rubric_classical">Classical</string>
+    <string name="streams_rubric_latin">Latin</string>
+    <string name="streams_rubric_documentary">Documentary</string>
+    <string name="streams_rubric_education">Education</string>
+    <string name="streams_rubric_test">Test</string>
+    <string name="streams_rubric_rnb_soul">R&amp;B &amp; Soul</string>
+    <string name="streams_rubric_metal">Metal</string>
+    <string name="streams_rubric_webcam">Webcam</string>
+    <string name="streams_rubric_traffic_cams">Traffic cams</string>
+    <string name="streams_rubric_reggae">Reggae</string>
+    <string name="streams_rubric_shopping">Shopping</string>
+    <string name="streams_rubric_business">Business</string>
+    <string name="streams_rubric_lifestyle">Lifestyle</string>
+    <string name="streams_rubric_adult">Adult</string>
+    <!-- S0106: the audio visualizer screen and its setting -->
+    <string name="settings_visualize_audio_title">Show radio as a visualizer</string>
+    <string name="settings_visualize_audio_subtitle">A radio channel opens a full screen with moving waves and the track that is playing. The radio keeps playing when you close it.</string>
+    <!-- S0132: the Picture-in-Picture switch of the player, Settings > General -->
+    <string name="settings_pip_title">Picture-in-picture in the player</string>
+    <string name="settings_pip_subtitle">A video channel plays in a small window over other apps when you leave the app. Off: no window opens, and the button in the player is hidden.</string>
+    <!-- S0135: the watch camera standby switch, Settings > General (noLegal edition only) -->
+    <string name="settings_watch_camera_standby">Let my watch see my camera</string>
+    <string name="settings_watch_camera_standby_summary">Starts the camera now, so the paired watch can open the picture later while the phone stays in your pocket</string>
+    <string name="settings_watch_camera_standby_failed">Could not start the camera for the watch</string>
+    <string name="visualizer_stream_info">Channel information</string>
+    <string name="visualizer_info_address">Address: %1$s</string>
+    <string name="visualizer_info_now_playing">Now playing: %1$s</string>
+    <string name="apply">Apply</string>
+    <string name="broadcast_link_password_row">Password: %1$s</string>
+    <string name="broadcast_link_password_change">Change password</string>
+    <!-- S0159 (DEVICE-EXCHANGE item BD): the live broadcast's guests, from the share panel. -->
+    <string name="broadcast_guests_button">Guests</string>
+    <string name="broadcast_guests_title">Give the broadcast to a guest</string>
+    <string name="broadcast_guests_login_hint">Guest\'s login</string>
+    <string name="broadcast_guests_give">Give</string>
+    <string name="broadcast_guests_withdraw">Withdraw</string>
+    <string name="broadcast_guests_state_pending">Waiting for the server</string>
+    <string name="broadcast_guests_state_granted">Given</string>
+    <string name="broadcast_guests_state_refused">The server refused it</string>
+    <string name="broadcast_guests_empty">No guests yet. Enter a guest\'s login to give them this broadcast.</string>
+    <string name="broadcast_guests_withdraw_cd">Withdraw from %1$s</string>
+    <string name="broadcast_guests_login_invalid">Enter the guest\'s login: 3 to 64 letters, digits, dots, dashes or underscores</string>
+    <string name="broadcast_guests_give_failed">This guest already has the broadcast, or it is no longer announced through the server</string>
+    <string name="broadcast_link_password_generate_cd">Make a new broadcast password. The old one stops working</string>
+    <string name="broadcast_link_password_applied">Password changed. Tell it separately from the link - the link and the QR code do not carry it</string>
+    <string name="broadcast_link_password_title">Link password</string>
+    <string name="broadcast_link_password_mode_auto">Automatic</string>
+    <string name="broadcast_link_password_mode_none">No password</string>
+    <string name="broadcast_link_password_mode_custom">My own</string>
+    <string name="broadcast_link_password_field_hint">Password</string>
+    <string name="broadcast_link_password_show_cd">Show password</string>
+    <string name="broadcast_link_password_generate">Generate new</string>
+    <string name="broadcast_link_password_none_note">Anyone who has the link can open the broadcast</string>
+    <string name="broadcast_link_password_weak_hint">A short password is easy to guess</string>
+    <string name="broadcast_link_password_error_empty">Type a password or choose another option</string>
+    <string name="broadcast_link_password_error_too_long">Use up to 64 characters</string>
+    <string name="broadcast_link_password_error_control">Tabs and line breaks cannot be part of a password</string>
+    <string name="broadcast_link_password_none_row">Password: none</string>
+    <string name="broadcast_link_password_change_cd">Choose how the broadcast link is protected</string>
+    <string name="broadcast_link_password_settings_lan">Applies when the broadcast goes out through an exchange server</string>
+    <string name="broadcast_link_password_applied_open">Done. The link now opens without a password</string>
+    <string name="broadcast_link_password_store_failed">The password could not be saved on this device. Try again or choose another option</string>
+    <string name="broadcast_link_password_saved">Saved. It applies to the next broadcast through an exchange server</string>
+    <string name="streams_category_live_tv">Live TV</string>
+    <string name="streams_category_on_demand_video">On-demand video</string>
+    <string name="streams_category_test_streams">Test streams</string>
+    <!-- STRMOB-0192: the slogan of the startup brand frame, under the launcher icon at cold start. -->
+    <string name="splash_slogan">“I see and hear here..”</string>
 </resources>

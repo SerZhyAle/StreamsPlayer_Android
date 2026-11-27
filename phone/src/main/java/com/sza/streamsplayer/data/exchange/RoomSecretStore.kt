@@ -35,7 +35,7 @@ class RoomSecretStore @Inject constructor(
         val ciphertext = try {
             Base64.getDecoder().decode(ciphertextB64)
         } catch (e: Exception) {
-            Timber.d(e, "S0018: invalid base64 token ciphertext for entryId=${hashId(entity.entryId)}; moving to NeedsSignIn")
+            Timber.d(e, "Exchange secret: invalid base64 token ciphertext for entryId=${hashId(entity.entryId)}; moving to NeedsSignIn")
             entryStore.updateState(entity.entryId, ExchangeAccountState.NeedsSignIn)
             return null
         }
@@ -43,7 +43,7 @@ class RoomSecretStore @Inject constructor(
         val iv = try {
             Base64.getDecoder().decode(ivB64)
         } catch (e: Exception) {
-            Timber.d(e, "S0018: invalid base64 token iv for entryId=${hashId(entity.entryId)}; moving to NeedsSignIn")
+            Timber.d(e, "Exchange secret: invalid base64 token iv for entryId=${hashId(entity.entryId)}; moving to NeedsSignIn")
             entryStore.updateState(entity.entryId, ExchangeAccountState.NeedsSignIn)
             return null
         }
@@ -52,7 +52,7 @@ class RoomSecretStore @Inject constructor(
             val decrypted = keyCipher.decrypt(ciphertext, iv)
             String(decrypted, Charsets.UTF_8)
         } catch (e: Exception) {
-            Timber.d(e, "S0018: token decryption failed for entryId=${hashId(entity.entryId)}; moving to NeedsSignIn")
+            Timber.d(e, "Exchange secret: token decryption failed for entryId=${hashId(entity.entryId)}; moving to NeedsSignIn")
             entryStore.updateState(entity.entryId, ExchangeAccountState.NeedsSignIn)
             null
         }
@@ -71,10 +71,9 @@ class RoomSecretStore @Inject constructor(
             val ciphertextB64 = Base64.getEncoder().encodeToString(result.ciphertext)
             val ivB64 = Base64.getEncoder().encodeToString(result.iv)
             dao.updateToken(entity.entryId, ciphertextB64, ivB64)
-            Timber.d("S0018: saved token ciphertext for entryId=${hashId(entity.entryId)}")
             true
         } catch (e: Exception) {
-            Timber.d(e, "S0018: token encryption failed for entryId=${hashId(entity.entryId)}")
+            Timber.d(e, "Exchange secret: token encryption failed for entryId=${hashId(entity.entryId)}")
             false
         }
     }
@@ -88,7 +87,7 @@ class RoomSecretStore @Inject constructor(
 
         if (entity != null) {
             dao.updateToken(entity.entryId, null, null)
-            Timber.d("S0018: forgot token for entryId=${hashId(entity.entryId)}")
+            Timber.d("Exchange secret: forgot token for entryId=${hashId(entity.entryId)}")
         }
     }
 

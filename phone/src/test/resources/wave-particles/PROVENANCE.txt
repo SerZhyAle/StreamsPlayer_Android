@@ -1,0 +1,7 @@
+# Vendored copy of the WAVE-PARTICLES reference implementation from the shared contracts catalog (S0106).
+# Never edit it here: re-vendor it from the catalog and rewrite the sha256 row.
+# Source in the catalog: animated-backdrop/reference/wave-particles.js (rung 2 of section 7, contract version 0.12).
+# Read as text by WaveParticlesContractConstantsTest, which pairs the section 3 constants of the phone renderer
+# (AudioWaveParticleView) and the watch renderer (WaveParticleBackground) with it.
+# tools/contracts/check-sync.ps1 compares the bytes with the catalog's and this row with the vendored file.
+sha256 wave-particles.js dd90a5b307152bf5a5b326ce0274922329bdb9eefdc98c66dccdccc02cab1444

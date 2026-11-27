@@ -37,6 +37,10 @@ interface StreamSourceDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnore(source: StreamSourceEntity): Long
 
+    /** One-shot read of every stored address, for the normalized duplicate check of a playlist import. */
+    @Query("SELECT url FROM stream_sources")
+    suspend fun allUrls(): List<String>
+
     @Upsert
     suspend fun upsert(source: StreamSourceEntity)
 

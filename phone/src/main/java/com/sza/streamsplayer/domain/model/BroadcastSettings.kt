@@ -56,4 +56,6 @@ data class BroadcastSettings(
     // own switch, the two camera modes share theirs. The exchange server needs no switch (S0021, item DT).
     val publishAudioToDrive: Boolean = false,
     val publishVideoToDrive: Boolean = false,
+    // S0028: how the outward link of an announced broadcast is protected (auto, none, custom).
+    val linkPasswordMode: BroadcastLinkPasswordMode = BroadcastLinkPasswordMode.AUTO,
 )

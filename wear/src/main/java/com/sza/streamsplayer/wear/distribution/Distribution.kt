@@ -8,4 +8,11 @@ package com.sza.streamsplayer.wear.distribution
 interface Distribution {
     /** Stable identifier of the variant: `store` or `noLegal`. */
     val id: String
+
+    /**
+     * S0130 (the donor's S2941 / S4029): whether a listening request from the paired phone opens the
+     * microphone on its own through a full-screen window, or waits for Allow on that window. The window,
+     * the live indicator and the Stop action are shown either way.
+     */
+    val startsListeningAutomatically: Boolean
 }

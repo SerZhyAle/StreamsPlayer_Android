@@ -2,14 +2,19 @@ package com.sza.streamsplayer.domain.usecase.streams
 
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
 import com.sza.streamsplayer.data.repository.StreamSourceRepository
+import com.sza.streamsplayer.domain.repository.BroadcastPasswordStore
 import javax.inject.Inject
 
 class RemoveStreamSourceUseCase @Inject constructor(
     private val repository: StreamSourceRepository,
-    private val passwords: com.sza.streamsplayer.domain.repository.BroadcastPasswordStore? = null
+    private val passwords: BroadcastPasswordStore
 ) {
+    /**
+     * The password of a protected broadcast lives in the platform secret store beside the row, not in it,
+     * so deleting the row alone would leave a secret that no screen can reach and nothing ever clears.
+     */
     suspend operator fun invoke(source: StreamSourceEntity) {
         repository.remove(source)
-        passwords?.remove(source.id)
+        passwords.remove(source.id)
     }
 }

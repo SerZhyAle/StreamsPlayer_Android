@@ -70,8 +70,16 @@ class ExchangeTermsDictionaryTest {
 
     @Test
     fun `the vendored tables are read whole`() {
-        assertEquals(19, terms.size)
+        assertEquals(21, terms.size)
         assertEquals("сервер обмена", terms.getValue("exchange server").getValue("ru"))
+        // S0137: the two terms DEVICE-EXCHANGE 1.14 added to item CW; the English cell of the filed
+        // table is the single word, the term itself is the row key.
+        assertEquals("listener", terms.getValue("listener of a broadcast").getValue("en"))
+        assertEquals("слушатель", terms.getValue("listener of a broadcast").getValue("ru"))
+        assertEquals("слухач", terms.getValue("listener of a broadcast").getValue("uk"))
+        assertEquals("descriptor", terms.getValue("descriptor").getValue("en"))
+        assertEquals("дескриптор", terms.getValue("descriptor").getValue("ru"))
+        assertEquals("дескриптор", terms.getValue("descriptor").getValue("uk"))
         assertTrue(messages.containsKey("bad-credentials"))
         assertTrue(messages.size >= 28)
     }
@@ -171,6 +179,7 @@ class ExchangeTermsDictionaryTest {
             DeviceExchangeReasons.REASON_CAPACITY to ("capacity" to "exchange_refused_capacity"),
             DeviceExchangeReasons.REASON_PORT_UNAVAILABLE to ("port-unavailable" to "exchange_refused_port_unavailable"),
             DeviceExchangeReasons.REASON_UNAVAILABLE to ("unavailable" to "exchange_refused_unavailable"),
+            DeviceExchangeReasons.REASON_ENDED to ("ended" to "exchange_refused_ended"),
             DeviceExchangeReasons.REASON_RATE_LIMITED to ("rate-limited" to "exchange_refused_rate_limited"),
             DeviceExchangeReasons.REASON_SIGNED_OUT to ("signed-out" to "exchange_refused_signed_out"),
             DeviceExchangeReasons.REASON_INVITATION_INVALID to ("invitation-invalid" to "exchange_refused_invitation_invalid"),

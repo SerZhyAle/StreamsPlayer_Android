@@ -1,6 +1,7 @@
 package com.sza.streamsplayer.distribution
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class StoreDistributionTest {
@@ -15,5 +16,10 @@ class StoreDistributionTest {
             "https://play.google.com/store/apps/details?id=com.sza.streamsplayer",
             StoreDistribution().updatesUrl
         )
+    }
+
+    @Test
+    fun `the store edition confirms each watch camera request and offers no standby`() {
+        assertFalse(StoreDistribution().offersWatchCameraStandby)
     }
 }

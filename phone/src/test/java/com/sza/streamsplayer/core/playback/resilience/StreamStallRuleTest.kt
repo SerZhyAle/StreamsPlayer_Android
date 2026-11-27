@@ -174,6 +174,62 @@ class StreamStallRuleTest {
         assertEquals(StreamStallOutcome.Stalled(StreamStallReason.BUFFERING_TIMEOUT), noLongerLoading)
     }
 
+    /**
+     * STREAM-BANK 06 section 6.1: the RTSP-on-a-closed-port shape of S0085 - the engine never answers,
+     * so nothing is loading and nothing grows, and the stream was never READY.
+     */
+    @Test
+    fun `a stream never ready stalls as a first connection at the first buffering timeout`() {
+        val rule = StreamStallRule()
+        rule.onBufferingArmed(bufferingObservation(0L, isLoading = false, hasReachedReady = false), ARM_MS)
+
+        val outcome = rule.onBufferingDeadline(
+            bufferingObservation(0L, isLoading = false, hasReachedReady = false),
+            ARM_MS + BUFFERING_TIMEOUT_MS,
+        )
+
+        assertEquals(StreamStallOutcome.Stalled(StreamStallReason.FIRST_CONNECTION_TIMEOUT), outcome)
+    }
+
+    @Test
+    fun `the first connection bound waits for the timeout like any buffering leg`() {
+        val rule = StreamStallRule()
+        rule.onBufferingArmed(bufferingObservation(0L, isLoading = false, hasReachedReady = false), ARM_MS)
+
+        val outcome = rule.onBufferingDeadline(
+            bufferingObservation(0L, isLoading = false, hasReachedReady = false),
+            ARM_MS + BUFFERING_TIMEOUT_MS - ONE_MILLISECOND,
+        )
+
+        assertEquals(StreamStallOutcome.Progressing, outcome)
+    }
+
+    @Test
+    fun `a first connection whose buffer is growing is not bounded`() {
+        val rule = StreamStallRule()
+        rule.onBufferingArmed(bufferingObservation(BUFFERED_AT_ARM_MS, isLoading = true, hasReachedReady = false), ARM_MS)
+
+        val outcome = rule.onBufferingDeadline(
+            bufferingObservation(BUFFERED_AT_ARM_MS + BUFFER_GROWTH_MS, isLoading = true, hasReachedReady = false),
+            ARM_MS + BUFFERING_TIMEOUT_MS,
+        )
+
+        assertEquals(StreamStallOutcome.Progressing, outcome)
+    }
+
+    @Test
+    fun `a stall after the first ready keeps the buffering timeout and its budget`() {
+        val rule = StreamStallRule()
+        rule.onBufferingArmed(bufferingObservation(0L, isLoading = false, hasReachedReady = true), ARM_MS)
+
+        val outcome = rule.onBufferingDeadline(
+            bufferingObservation(0L, isLoading = false, hasReachedReady = true),
+            ARM_MS + BUFFERING_TIMEOUT_MS,
+        )
+
+        assertEquals(StreamStallOutcome.Stalled(StreamStallReason.BUFFERING_TIMEOUT), outcome)
+    }
+
     @Test
     fun `the buffering deadline cannot fire before its timeout has elapsed`() {
         val rule = StreamStallRule()
@@ -227,6 +283,7 @@ class StreamStallRuleTest {
         isLive: Boolean = false,
         bufferedDurationMs: Long = 0L,
         isLoading: Boolean = false,
+        hasReachedReady: Boolean = true,
     ) = StreamStallObservation(
         positionMs = positionMs,
         renderedFrames = renderedFrames,
@@ -235,6 +292,7 @@ class StreamStallRuleTest {
         bufferedDurationMs = bufferedDurationMs,
         isLoading = isLoading,
         isLive = isLive,
+        hasReachedReady = hasReachedReady,
     )
 
     private fun liveObservation(renderedFrames: Int?) =
@@ -248,10 +306,18 @@ class StreamStallRuleTest {
         bufferedDurationMs = 0L,
         isLoading = false,
         isLive = false,
+        hasReachedReady = true,
     )
 
-    private fun bufferingObservation(bufferedDurationMs: Long, isLoading: Boolean) =
-        videoObservation(bufferedDurationMs = bufferedDurationMs, isLoading = isLoading)
+    private fun bufferingObservation(
+        bufferedDurationMs: Long,
+        isLoading: Boolean,
+        hasReachedReady: Boolean = true,
+    ) = videoObservation(
+        bufferedDurationMs = bufferedDurationMs,
+        isLoading = isLoading,
+        hasReachedReady = hasReachedReady,
+    )
 
     private companion object {
         // StreamStallWatchdog before S1513: STALL_POLL_INTERVAL_MS, STALL_MAX_POLLS,

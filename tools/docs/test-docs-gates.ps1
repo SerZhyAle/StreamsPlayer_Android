@@ -136,14 +136,14 @@ Plain [other](other.md#a-heading), [self](#guide) and ![picture](img/a.png). Wri
 
     # The site and help fixtures: copies of the real pages, the real inputs read in place.
     $siteFx = Join-Path $fixtureBase 'site-repo'
-    foreach ($part in @('tools/site/build-site.ps1', 'docs/PRIVACY_POLICY.md', 'docs/PRIVACY_POLICY-ru.md', 'docs/PRIVACY_POLICY-uk.md', 'site')) {
+    foreach ($part in @('tools/site/build-site.ps1', 'docs/PRIVACY_POLICY.md', 'docs/PRIVACY_POLICY-ru.md', 'docs/PRIVACY_POLICY-uk.md', 'docs/site/landing-copy.json', 'docs/site/social-card-1200x630.png', 'phone/src/main/assets/help/favicon.ico', 'site')) {
         $target = Join-Path $siteFx $part
         $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target)
         Copy-Item -LiteralPath (Join-Path $repoRoot $part) -Destination $target -Recurse -Force
     }
     $helpOut = Join-Path $fixtureBase 'help-out'
     $null = New-Item -ItemType Directory -Force -Path $helpOut
-    foreach ($part in 'en', 'ru', 'uk', 'help.css') { Copy-Item -LiteralPath (Join-Path $repoRoot "phone/src/main/assets/help/$part") -Destination (Join-Path $helpOut $part) -Recurse -Force }
+    foreach ($part in 'en', 'ru', 'uk', 'help.css', 'favicon.ico') { Copy-Item -LiteralPath (Join-Path $repoRoot "phone/src/main/assets/help/$part") -Destination (Join-Path $helpOut $part) -Recurse -Force }
 } catch {
     Write-Host "docs-gates-selftest: COULD NOT VERIFY (fixture: $($_.Exception.Message))"
     if (Test-Path -LiteralPath $fixtureBase) { Remove-Item -LiteralPath $fixtureBase -Recurse -Force -ErrorAction SilentlyContinue }

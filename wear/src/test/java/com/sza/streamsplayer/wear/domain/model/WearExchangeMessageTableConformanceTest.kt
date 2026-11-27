@@ -27,6 +27,7 @@ class WearExchangeMessageTableConformanceTest {
         "`capacity`" to "wear_exchange_reason_capacity",
         "`port-unavailable`" to "wear_exchange_reason_port_unavailable",
         "`unavailable`" to "wear_exchange_reason_unavailable",
+        "`ended`" to "wear_exchange_reason_ended",
         "`rate-limited`" to "wear_exchange_reason_rate_limited",
         "`protection-unsupported`" to "wear_exchange_reason_protection_unsupported",
         "`limit-reached`" to "wear_exchange_reason_limit_reached",

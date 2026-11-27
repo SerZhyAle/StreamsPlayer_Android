@@ -1,16 +1,16 @@
 {
   "help": "filter-and-sort",
-  "surface": "StreamFilterBottomSheet",
+  "surface": "dialog_streams_filter",
   "elements": [
-    { "id": "collection", "viewId": "spinnerCollection", "labelKey": "collections" },
-    { "id": "category", "viewId": "spinnerCategory", "labelKey": "category" },
-    { "id": "language", "viewId": "spinnerLanguage", "labelKey": "language" },
-    { "id": "country", "viewId": "spinnerCountry", "labelKey": "country" },
-    { "id": "sort", "viewId": "spinnerSort", "labelKey": "sort_by" },
-    { "id": "pinned-only", "viewId": "cbPinnedOnly", "labelKey": "pinned_only" },
-    { "id": "clear", "viewId": "btnClearFilters", "labelKey": "clear_filters" },
-    { "id": "apply", "viewId": "btnApplyFilters", "labelKey": "action_apply" },
-    { "id": "help", "viewId": "btnFilterHelp", "labelKey": "help" }
+    { "id": "media-kind", "viewId": "toggleMediaKind" },
+    { "id": "collection", "viewId": "rowCollection", "labelKey": "streams_filter_collection" },
+    { "id": "category", "viewId": "rowCategory", "labelKey": "streams_filter_category" },
+    { "id": "language", "viewId": "rowLanguage", "labelKey": "streams_filter_language" },
+    { "id": "topic", "viewId": "rowTopic", "labelKey": "streams_filter_topic" },
+    { "id": "country", "viewId": "rowCountry", "labelKey": "streams_filter_country" },
+    { "id": "pinned-only", "viewId": "rowPinnedOnly", "labelKey": "streams_filter_pinned_only" },
+    { "id": "clear", "descKeys": ["streams_filter_clear"], "labelKey": "streams_filter_clear" },
+    { "id": "help", "viewId": "btnDialogHelp", "labelKey": "help", "glyph": "app.help" }
   ],
   "related": [
     { "help": "catalog" },
@@ -18,69 +18,66 @@
   ],
   "locales": {
     "en": {
-      "title": "Filter & Sort",
-      "purpose": "Narrow a long channel list to the stations you want and choose the order they appear in. The sheet opens over the main screen and the list changes when you press Apply.",
+      "title": "Filter",
+      "purpose": "Narrow a long channel list to the stations you want. Every choice applies live as you pick it; use the separate Sort button next to Filter on the catalog screen to change the list order.",
       "steps": [
-        "Pick a collection (1) if you want one ready-made group of channels.",
-        "Narrow further by category (2), language (3) and country (4). Each list offers only values that exist in your channels.",
-        "Choose the order in Sort by (5).",
-        "Tick Pinned only (6) to see just the channels you pinned.",
-        "Press Apply (8). To start over, press Clear filters (7)."
+        "Switch the media kind at the top (1) between All, Radio, Video, Own and Recent.",
+        "Tap Collection (2), Category (3), Language (4), Topic (5) or Country (6) to open a searchable picker.",
+        "Tick Pinned only (7) to show just the channels you pinned.",
+        "Press Clear filters (8) to reset every filter in place, or OK to close the dialog."
       ],
       "elements": {
-        "collection": { "summary": "A ready-made group of channels.", "details": "Choose one collection to see only its channels, or All collections to see them all.", "undo": "Choose All collections." },
-        "category": { "summary": "The kind of programme.", "details": "Music, news, talk and so on, as the channel catalog names them. All keeps every category.", "undo": "Choose All." },
-        "language": { "summary": "The language of the channel.", "details": "Shows only channels in the language you choose. All keeps every language.", "undo": "Choose All." },
-        "country": { "summary": "Where the channel is from.", "details": "Shows only channels from the country you choose. All keeps every country.", "undo": "Choose All." },
-        "sort": { "summary": "The order of the list.", "details": "By name, topic, language or country, or with the most recently played or added channels first. The order applies below the pinned channels, which always stay on top.", "undo": "Choose another order and press Apply." },
-        "pinned-only": { "summary": "Only the channels you pinned.", "details": "A quick way to your favourites. Pinned channels stay at the top of the list in any case; this box hides the others.", "undo": "Untick it and press Apply." },
-        "clear": { "summary": "Drops every filter and closes the sheet.", "details": "The list returns to all channels in the order you chose last. The search text is cleared as well.", "undo": "Open the sheet and set the filters again." },
-        "apply": { "summary": "Shows the list you set up.", "details": "Applies the collection, the category, the language, the country, the order and the pinned box together and closes the sheet. The bar above the list names what is on." },
-        "help": { "summary": "Opens this page.", "details": "The sheet stays open under the page; Back returns to it.", "shortcut": "F1" }
+        "media-kind": { "name": "All, Radio, Video, Own, Recent", "summary": "Chooses the kind of channels shown.", "details": "Mirrors the four quick media-kind icons beside the search field. Choosing Video switches the catalog into 16:9 grid view until you leave Video.", "undo": "Select All." },
+        "collection": { "summary": "A ready-made group of channels.", "details": "Opens a searchable list of curated collections. Pick All at the top to clear.", "undo": "Choose All." },
+        "category": { "summary": "The kind of programme.", "details": "Opens a searchable list of categories present in your catalog, such as Radio or Live TV.", "undo": "Choose All." },
+        "language": { "summary": "The language of the channel.", "details": "Opens a searchable list of languages present in your catalog.", "undo": "Choose All." },
+        "topic": { "summary": "The subject of the channel.", "details": "Opens a searchable list of topics in your app language, such as News, Jazz & Blues or Sports.", "undo": "Choose All." },
+        "country": { "summary": "Where the channel is from.", "details": "Opens a searchable list of countries with flags. The countries of your app language appear first as a block, followed by the full list.", "undo": "Choose All." },
+        "pinned-only": { "summary": "Only the channels you pinned.", "details": "Hides unpinned channels immediately while leaving the dialog open.", "undo": "Untick it." },
+        "clear": { "summary": "Resets every filter in place.", "details": "Clears media kind, collection, category, topic, language, country and Pinned only without closing the dialog.", "undo": "Pick the filters again." },
+        "help": { "summary": "Opens this page.", "details": "The dialog stays open under the page; Back returns to it.", "shortcut": "F1" }
       }
     },
     "ru": {
-      "title": "Фильтр и сортировка",
-      "purpose": "Сузьте длинный список до нужных станций и выберите порядок. Лист открывается поверх главного экрана, а список меняется, когда вы нажимаете «Применить».",
+      "title": "Фильтр",
+      "purpose": "Сузьте длинный список каналов до нужных станций. Каждый выбор применяется сразу; порядок списка меняется отдельной кнопкой «Сортировка» рядом с «Фильтром» на главном экране.",
       "steps": [
-        "Выберите коллекцию (1), если нужна готовая группа каналов.",
-        "Сузьте список по категории (2), языку (3) и стране (4). В каждом списке только значения, которые есть в ваших каналах.",
-        "Выберите порядок в поле «Сортировка» (5).",
-        "Отметьте «Только закреплённые» (6), чтобы видеть лишь закреплённые каналы.",
-        "Нажмите «Применить» (8). Чтобы начать заново, нажмите «Сбросить фильтры» (7)."
+        "Выберите тип каналов сверху (1): Все, Радио, Видео, Мои или Недавние.",
+        "Нажмите «Коллекция» (2), «Категория» (3), «Язык» (4), «Рубрика» (5) или «Страна» (6), чтобы открыть список выбора с поиском.",
+        "Отметьте «Только закреплённые» (7), чтобы видеть лишь закреплённые каналы.",
+        "Нажмите «Сбросить фильтры» (8), чтобы очистить выбор на месте, или «ОК», чтобы закрыть окно."
       ],
       "elements": {
-        "collection": { "summary": "Готовая группа каналов.", "details": "Выберите одну коллекцию, чтобы видеть только её каналы, или «Все коллекции», чтобы видеть все.", "undo": "Выберите «Все коллекции»." },
-        "category": { "summary": "Вид передач.", "details": "Музыка, новости, разговорные и так далее, как их называет каталог каналов. «Все» оставляет все категории.", "undo": "Выберите «Все»." },
-        "language": { "summary": "Язык канала.", "details": "Показывает только каналы на выбранном языке. «Все» оставляет все языки.", "undo": "Выберите «Все»." },
-        "country": { "summary": "Откуда канал.", "details": "Показывает только каналы выбранной страны. «Все» оставляет все страны.", "undo": "Выберите «Все»." },
-        "sort": { "summary": "Порядок списка.", "details": "По названию, теме, языку или стране либо с недавно воспроизведённых или добавленных каналов. Порядок действует ниже закреплённых каналов: они всегда остаются вверху.", "undo": "Выберите другой порядок и нажмите «Применить»." },
-        "pinned-only": { "summary": "Только закреплённые вами каналы.", "details": "Быстрый путь к любимым. Закреплённые каналы и так стоят вверху списка; эта отметка скрывает остальные.", "undo": "Снимите отметку и нажмите «Применить»." },
-        "clear": { "summary": "Убирает все фильтры и закрывает лист.", "details": "Список возвращается ко всем каналам в последнем выбранном порядке. Текст поиска тоже очищается.", "undo": "Откройте лист и задайте фильтры снова." },
-        "apply": { "summary": "Показывает настроенный список.", "details": "Применяет коллекцию, категорию, язык, страну, порядок и отметку закреплённых вместе и закрывает лист. Строка над списком называет то, что включено." },
-        "help": { "summary": "Открывает эту страницу.", "details": "Лист остаётся открытым под страницей; «Назад» возвращает к нему.", "shortcut": "F1" }
+        "media-kind": { "name": "Все, Радио, Видео, Мои, Недавние", "summary": "Выбирает тип отображаемых каналов.", "details": "Повторяет быстрые значки типа рядом с полем поиска. Выбор «Видео» переводит каталог в сетку 16:9 до выхода из этого фильтра.", "undo": "Выберите «Все»." },
+        "collection": { "summary": "Готовая подборка каналов.", "details": "Открывает список подборок с поиском. «Все» вверху снимает ограничение.", "undo": "Выберите «Все»." },
+        "category": { "summary": "Вид передач.", "details": "Открывает список категорий из вашего каталога с поиском.", "undo": "Выберите «Все»." },
+        "language": { "summary": "Язык канала.", "details": "Открывает список языков из вашего каталога с поиском.", "undo": "Выберите «Все»." },
+        "topic": { "summary": "Рубрика канала.", "details": "Открывает список рубрик на языке приложения с поиском.", "undo": "Выберите «Все»." },
+        "country": { "summary": "Страна канала.", "details": "Открывает список стран с флагами и поиском. Сначала идут страны языка приложения, затем весь список.", "undo": "Выберите «Все»." },
+        "pinned-only": { "summary": "Только закреплённые каналы.", "details": "Сразу скрывает незакреплённые каналы, не закрывая окно.", "undo": "Снимите отметку." },
+        "clear": { "summary": "Сбрасывает все фильтры на месте.", "details": "Очищает тип, коллекцию, категорию, рубрику, язык, страну и отметку закреплённых, не закрывая окно.", "undo": "Задайте фильтры снова." },
+        "help": { "summary": "Открывает эту страницу.", "details": "Окно остаётся открытым под страницей; «Назад» возвращает к нему.", "shortcut": "F1" }
       }
     },
     "uk": {
-      "title": "Фільтр і сортування",
-      "purpose": "Звузьте довгий список до потрібних станцій і виберіть порядок. Аркуш відкривається поверх головного екрана, а список змінюється, коли ви натискаєте «Застосувати».",
+      "title": "Фільтр",
+      "purpose": "Звузьте довгий список каналів до потрібних станцій. Кожен вибір застосовується одразу; порядок списку змінюється окремою кнопкою «Сортування» поруч із «Фільтром» на головному екрані.",
       "steps": [
-        "Виберіть колекцію (1), якщо потрібна готова група каналів.",
-        "Звузьте список за категорією (2), мовою (3) і країною (4). У кожному списку лише значення, які є у ваших каналах.",
-        "Виберіть порядок у полі «Сортування» (5).",
-        "Позначте «Лише закріплені» (6), щоб бачити тільки закріплені канали.",
-        "Натисніть «Застосувати» (8). Щоб почати знову, натисніть «Скинути фільтри» (7)."
+        "Виберіть тип каналів угорі (1): Усі, Радіо, Відео, Мої або Нещодавні.",
+        "Натисніть «Колекція» (2), «Категорія» (3), «Мова» (4), «Рубрика» (5) або «Країна» (6), щоб відкрити список вибору з пошуком.",
+        "Позначте «Лише закріплені» (7), щоб бачити тільки закріплені канали.",
+        "Натисніть «Скинути фільтри» (8), щоб очистити вибір на місці, або «ОК», щоб закрити вікно."
       ],
       "elements": {
-        "collection": { "summary": "Готова група каналів.", "details": "Виберіть одну колекцію, щоб бачити лише її канали, або «Усі колекції», щоб бачити всі.", "undo": "Виберіть «Усі колекції»." },
-        "category": { "summary": "Вид передач.", "details": "Музика, новини, розмовні й так далі, як їх називає каталог каналів. «Усі» залишає всі категорії.", "undo": "Виберіть «Усі»." },
-        "language": { "summary": "Мова каналу.", "details": "Показує лише канали вибраною мовою. «Усі» залишає всі мови.", "undo": "Виберіть «Усі»." },
-        "country": { "summary": "Звідки канал.", "details": "Показує лише канали вибраної країни. «Усі» залишає всі країни.", "undo": "Виберіть «Усі»." },
-        "sort": { "summary": "Порядок списку.", "details": "За назвою, темою, мовою чи країною або з нещодавно відтворених чи доданих каналів. Порядок діє нижче за закріплені канали: вони завжди лишаються вгорі.", "undo": "Виберіть інший порядок і натисніть «Застосувати»." },
-        "pinned-only": { "summary": "Лише закріплені вами канали.", "details": "Швидкий шлях до улюблених. Закріплені канали й так стоять угорі списку; ця позначка ховає решту.", "undo": "Зніміть позначку й натисніть «Застосувати»." },
-        "clear": { "summary": "Прибирає всі фільтри й закриває аркуш.", "details": "Список повертається до всіх каналів в останньому вибраному порядку. Текст пошуку теж очищається.", "undo": "Відкрийте аркуш і задайте фільтри знову." },
-        "apply": { "summary": "Показує налаштований список.", "details": "Застосовує колекцію, категорію, мову, країну, порядок і позначку закріплених разом та закриває аркуш. Рядок над списком називає те, що ввімкнено." },
-        "help": { "summary": "Відкриває цю сторінку.", "details": "Аркуш лишається відкритим під сторінкою; «Назад» повертає до нього.", "shortcut": "F1" }
+        "media-kind": { "name": "Усі, Радіо, Відео, Мої, Нещодавні", "summary": "Вибирає тип показаних каналів.", "details": "Повторює швидкі значки типу поруч із полем пошуку. Вибір «Відео» переводить каталог у сітку 16:9 до виходу з цього фільтра.", "undo": "Виберіть «Усі»." },
+        "collection": { "summary": "Готова добірка каналів.", "details": "Відкриває список добірок із пошуком. «Усі» вгорі знімає обмеження.", "undo": "Виберіть «Усі»." },
+        "category": { "summary": "Вид передач.", "details": "Відкриває список категорій із вашого каталогу з пошуком.", "undo": "Виберіть «Усі»." },
+        "language": { "summary": "Мова каналу.", "details": "Відкриває список мов із вашого каталогу з пошуком.", "undo": "Виберіть «Усі»." },
+        "topic": { "summary": "Рубрика каналу.", "details": "Відкриває список рубрик мовою застосунку з пошуком.", "undo": "Виберіть «Усі»." },
+        "country": { "summary": "Країна каналу.", "details": "Відкриває список країн із прапорами та пошуком. Спочатку йдуть країни мови застосунку, далі весь список.", "undo": "Виберіть «Усі»." },
+        "pinned-only": { "summary": "Лише закріплені канали.", "details": "Одразу ховає незакріплені канали, не закриваючи вікно.", "undo": "Зніміть позначку." },
+        "clear": { "summary": "Скидає всі фільтри на місці.", "details": "Очищає тип, колекцію, категорію, рубрику, мову, країну та позначку закріплених, не закриваючи вікно.", "undo": "Задайте фільтри знову." },
+        "help": { "summary": "Відкриває цю сторінку.", "details": "Вікно лишається відкритим під сторінкою; «Назад» повертає до нього.", "shortcut": "F1" }
       }
     }
   }

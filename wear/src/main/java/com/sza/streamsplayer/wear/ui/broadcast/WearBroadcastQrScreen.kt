@@ -64,6 +64,8 @@ private val CODE_MIN_SIDE = 104.dp
 @Composable
 fun WearBroadcastQrScreen(viewModel: WearBroadcastViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val published by viewModel.published.collectAsStateWithLifecycle()
+    val linkPassword by viewModel.linkPassword.collectAsStateWithLifecycle()
     val live = state as? WearBroadcastSessionState.Live
 
     WearScreenScaffold(contentPadding = PaddingValues(0.dp)) {
@@ -75,7 +77,8 @@ fun WearBroadcastQrScreen(viewModel: WearBroadcastViewModel = hiltViewModel()) {
             if (live == null) {
                 Caption(text = stringResource(R.string.wear_broadcast_qr_unavailable))
             } else {
-                BroadcastCode(payload = live.descriptorQrPayload)
+                val payload = remember(live, published) { viewModel.qrPayload(live) }
+                BroadcastCode(payload = payload, linkPassword = linkPassword)
             }
         }
     }
@@ -95,7 +98,7 @@ private fun codeSide(): Dp {
 }
 
 @Composable
-private fun BroadcastCode(payload: String) {
+private fun BroadcastCode(payload: String, linkPassword: String?) {
     val side = codeSide()
     // Encoding walks a bitmap pixel by pixel, so it is keyed on the payload and the pixel size and
     // survives every recomposition that changes neither - which is every one this screen has.
@@ -114,7 +117,11 @@ private fun BroadcastCode(payload: String) {
             contentDescription = null,
             modifier = Modifier.size(side)
         )
-        Caption(text = stringResource(R.string.wear_broadcast_qr_caption))
+        if (linkPassword != null) {
+            Caption(text = stringResource(R.string.wear_broadcast_qr_password, linkPassword))
+        } else {
+            Caption(text = stringResource(R.string.wear_broadcast_qr_caption))
+        }
     }
 }
 

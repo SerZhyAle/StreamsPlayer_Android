@@ -105,6 +105,8 @@ class WearExchangeAccountRepository @Inject constructor(
         fun enrollment(name: String, version: String) = DeviceExchangeEnrollment(
             deviceName = name, productVersion = version, product = "streamsplayer-wear", platform = "wearos",
             roles = listOf("broadcaster", "receiver"),
+            // STRMOB-0200: a REMOTE-CONTROL target, `discovery: listed`; the shared client sends it only beside `e2e-v1`.
+            capabilities = listOf(DeviceExchangeEnrollment.CAPABILITY_COMMAND_V1),
             receiver = JsonObject().apply {
                 add("modes", JsonArray().apply { add("AUDIO_ONLY") })
                 add("transports", JsonArray().apply { TRANSPORTS.forEach(::add) })

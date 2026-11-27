@@ -16,7 +16,9 @@ import com.sza.streamsplayer.wear.R
 import com.sza.streamsplayer.wear.data.wear.WatchPlaybackCommandEvents
 import com.sza.streamsplayer.wear.di.ApplicationScope
 import com.sza.streamsplayer.wear.domain.model.SOURCE_ID_STREAM
+import com.sza.streamsplayer.wear.domain.model.WearExchangeMessage
 import com.sza.streamsplayer.wear.domain.model.WearMediaFile
+import com.sza.streamsplayer.wear.domain.model.WearNetworkChannelKind
 import com.sza.streamsplayer.wear.domain.model.WearPlaybackCommand
 import com.sza.streamsplayer.wear.domain.model.WearPlaybackMode
 import com.sza.streamsplayer.wear.domain.playback.HostStopAction
@@ -27,6 +29,8 @@ import com.sza.streamsplayer.wear.domain.playback.WearBackgroundSessionState
 import com.sza.streamsplayer.wear.domain.playback.WearPlaybackStallPolicy
 import com.sza.streamsplayer.wear.domain.playback.WearPlaybackStallWatchdog
 import com.sza.streamsplayer.wear.domain.playback.WearStationInfo
+import com.sza.streamsplayer.wear.domain.playback.WearStreamFailure
+import com.sza.streamsplayer.domain.player.AfterEndAnswer
 import com.sza.streamsplayer.wear.domain.repository.PlaybackSetManager
 import com.sza.streamsplayer.wear.domain.repository.SelectedMedia
 import com.sza.streamsplayer.wear.domain.repository.SelectedMediaManager
@@ -35,15 +39,18 @@ import com.sza.streamsplayer.wear.domain.repository.WearPreferencesRepository
 import com.sza.streamsplayer.wear.domain.usecase.ClassifyWearStreamMediaKindUseCase
 import com.sza.streamsplayer.wear.domain.usecase.PublishPlaybackStateUseCase
 import com.sza.streamsplayer.wear.service.WearPlaybackService
+import com.sza.streamsplayer.wear.ui.common.messageRes
 import com.sza.streamsplayer.wear.ui.player.common.PlaybackProgressTicker
 import com.sza.streamsplayer.wear.ui.player.common.PlayerVolumeController
 import com.sza.streamsplayer.wear.ui.player.common.backwardSeekTarget
 import com.sza.streamsplayer.wear.ui.player.common.forwardSeekTarget
 import com.sza.streamsplayer.wear.ui.player.common.jumpToLive
 import com.sza.streamsplayer.wear.ui.player.common.resolveFavoriteIdentity
+import com.sza.streamsplayer.wear.ui.player.common.streamFailure
 import com.sza.streamsplayer.wear.ui.player.common.togglePlayPause
 import com.sza.streamsplayer.wear.ui.player.common.wearPlaybackStatePayload
 import com.sza.streamsplayer.wear.ui.player.helpers.StreamPlaybackSessionFactory
+import com.sza.streamsplayer.wear.ui.player.helpers.toPlayerMetadata
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +58,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -80,7 +91,8 @@ class AudioPlayerViewModel @Inject constructor(
     private val backgroundSessionState: WearBackgroundSessionState,
     @ApplicationScope private val applicationScope: CoroutineScope,
     private val broadcastResolver: com.sza.streamsplayer.wear.data.exchange.WearBroadcastPlaybackResolver,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val remotePlayback: com.sza.streamsplayer.wear.service.helpers.WearRemotePlayback? = null
 ) : ViewModel() {
 
     /**
@@ -218,7 +230,11 @@ class AudioPlayerViewModel @Inject constructor(
                     // A set of one is excluded deliberately: it has nowhere to advance to, and
                     // restarting the only track is exactly the endless loop S0902 removed below.
                     val setSize = playbackSetManager.currentSet.value?.files?.size ?: 0
-                    if (_uiState.value.playbackMode == WearPlaybackMode.LOOP) {
+                    if (networkSelection?.isDirectStream == true) {
+                        // S4473: a live source has no last second to finish on - its end is the producer
+                        // stopping, and moving on to another station or rewinding to 0:00 would hide that.
+                        showStreamFailure(WearStreamFailure.ENDED)
+                    } else if (_uiState.value.playbackMode == WearPlaybackMode.LOOP) {
                         exoPlayer.seekTo(0)
                         exoPlayer.play()
                     } else if (setSize > 1) {
@@ -245,14 +261,32 @@ class AudioPlayerViewModel @Inject constructor(
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
             val selected = networkSelection
             if (broadcastDescriptor != null && selected != null && hostVisible) {
+                // S4610: a broadcast first walks on to its next endpoint; only an exhausted walk reaches the
+                // screen, with the failure of the endpoint that failed last.
                 val next = (resolvedBroadcast?.candidateIndex ?: -1) + 1
+                val failure = error.streamFailure()
                 loadJob?.cancel()
-                loadJob = viewModelScope.launch { loadNetworkAudio(selected, next) }
+                loadJob = viewModelScope.launch { loadNetworkAudio(selected, next, walkFailure = failure) }
                 return
             }
             streamPlaybackSession.stop()
-            _uiState.update { it.copy(isLoading = false, error = context.getString(R.string.wear_stream_stalled)) }
+            Timber.w(error, "AudioPlayerViewModel: playback error %s", error.errorCodeName)
+            // S4473: an idle player drawn as a paused one - 0:00 and a Play button that cannot restart it -
+            // is replaced by the failure screen, which tells a failed source from a producer that is gone.
+            showStreamFailure(error.streamFailure())
         }
+    }
+
+    /**
+     * S4473: puts the source's failure or its producer's end on the screen and settles the session
+     * under it. Pausing is what releases the display hold, which follows `playWhenReady`.
+     * S4610: outside the listener, because an exhausted endpoint walk ends here as well.
+     */
+    private fun showStreamFailure(failure: WearStreamFailure) {
+        exoPlayer.pause()
+        streamPlaybackSession.stop()
+        _uiState.update { it.withStreamFailure(failure) }
+        publishPlaybackState()
     }
 
     private val streamPlaybackSession = streamPlaybackSessionFactory.create(
@@ -274,19 +308,28 @@ class AudioPlayerViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            var previous = broadcastResolver.networkChanges.value.kind
-            broadcastResolver.networkChanges.collect { channel ->
-                if (channel.kind != previous && broadcastDescriptor != null && hostVisible) {
-                    networkSelection?.let { selected ->
+            // S4610: a link lost on the way is not a change - the kind the watch lands on is compared with the
+            // kind it left, so Wi-Fi -> none -> Wi-Fi reloads nothing and Wi-Fi -> none -> LTE resolves the
+            // broadcast again from the top (DEVICE-EXCHANGE 7.7). Only a broadcast meant to sound, under a
+            // visible screen and not on its failure screen, is resolved again: a paused one stays paused.
+            broadcastResolver.networkChanges
+                .map { it.kind }
+                .filter { it != WearNetworkChannelKind.NONE }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    val playing = exoPlayer.playWhenReady && _uiState.value.streamFailure == null
+                    val selected = networkSelection
+                    if (broadcastDescriptor != null && hostVisible && playing && selected != null) {
                         loadJob?.cancel()
                         loadJob = viewModelScope.launch { loadNetworkAudio(selected) }
                     }
                 }
-                previous = channel.kind
-            }
         }
         Timber.d("AudioPlayerViewModel initialized with fileId: $fileId")
         exoPlayer.addListener(playerListener)
+        // STRMOB-0200: a remote `playback-stop` pauses the screen's player as the person's own tap would.
+        remotePlayback?.let { remote -> viewModelScope.launch { remote.screenStops.collect { exoPlayer.pause() } } }
 
         // Auto-load if fileId is valid (from SavedStateHandle)
         if (fileId != -1L) {
@@ -345,11 +388,6 @@ class AudioPlayerViewModel @Inject constructor(
         }
     }
 
-    private fun loadAudioFile() {
-        Timber.d("Loading audio file with fileId: $fileId")
-        loadMediaFile()
-    }
-
     /**
      * S2166 (strategic goal 5): the screen takes the running session back instead of preparing a
      * second player on the same track, which is what the owner would hear as the music restarting.
@@ -361,7 +399,7 @@ class AudioPlayerViewModel @Inject constructor(
     private fun attachToBackgroundSessionOrLoad() {
         val background = backgroundSessionState.session.value
         if (background == null) {
-            loadAudioFile()
+            loadMediaFile()
             return
         }
         context.startService(WearPlaybackService.stopIntent(context))
@@ -400,11 +438,7 @@ class AudioPlayerViewModel @Inject constructor(
             checkFavoriteState()
             background.streamMediaKind?.let(streamPlaybackSession::prepare)
             val metadata = _uiState.value.mediaFile?.let { file ->
-                MediaMetadata.Builder()
-                    .setTitle(file.title?.takeIf { it.isNotBlank() } ?: file.name)
-                    .setArtist(file.artist?.takeIf { it.isNotBlank() })
-                    .apply { file.albumArt?.let { setArtworkUri(it) } }
-                    .build()
+                file.toPlayerMetadata()
             }
             val mediaItemBuilder = MediaItem.Builder()
                 .setUri(Uri.parse(background.mediaUri))
@@ -448,7 +482,7 @@ class AudioPlayerViewModel @Inject constructor(
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
         _uiState.update {
-            it.withMediaFile(file).copy(currentPositionMs = 0, durationMs = 0, error = null)
+            it.withMediaFile(file).copy(currentPositionMs = 0, durationMs = 0, error = null, streamFailure = null)
         }
 
         val selection = networkSelection
@@ -533,7 +567,11 @@ class AudioPlayerViewModel @Inject constructor(
      * directly. S1687: which protocol that download speaks is the use case's decision, not this
      * screen's; this view model used to call SMB unconditionally and broke every other source.
      */
-    private suspend fun loadNetworkAudio(selected: SelectedMedia, startIndex: Int = 0) {
+    private suspend fun loadNetworkAudio(
+        selected: SelectedMedia,
+        startIndex: Int = 0,
+        walkFailure: WearStreamFailure? = null,
+    ) {
         if (selected.isDirectStream) {
             val mediaKind = ClassifyWearStreamMediaKindUseCase.AUDIO
             if (!streamPlaybackSession.prepare(mediaKind)) {
@@ -545,20 +583,41 @@ class AudioPlayerViewModel @Inject constructor(
             resolvedBroadcast = null
             val resolved = try {
                 broadcastDescriptor = broadcastResolver.descriptor(selected.streamUri)
-                broadcastDescriptor?.let { broadcastResolver.resolve(it, startIndex)
+                broadcastDescriptor?.let { broadcastResolver.resolve(it, startIndex, selected.streamUri)
                     ?: throw java.io.IOException("No supported watch broadcast endpoint") }
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (_: java.io.IOException) {
+            catch (_: com.sza.streamsplayer.wear.data.exchange.WearProtectedBroadcastException) {
+                Timber.d("S0028: watch refused protected broadcast without pass")
                 _uiState.update { it.copy(isLoading = false,
-                    error = context.getString(R.string.exchange_watch_playback_unavailable)) }
+                    error = context.getString(R.string.exchange_watch_broadcast_protected)) }
+                return
+            }
+            catch (_: com.sza.streamsplayer.wear.data.exchange.WearBroadcastFormatUnsupportedException) {
+                // LIVE-BROADCAST 1.1: a higher descriptor schema says so once, never the generic "unavailable".
+                _uiState.update { it.copy(isLoading = false,
+                    error = context.getString(WearExchangeMessage.FORMAT_UNSUPPORTED.messageRes())) }
+                return
+            }
+            catch (_: java.io.IOException) {
+                // S4610: a walk or a retry that finds no endpoint left ends on the failure screen, whose Retry
+                // starts at the top again (DEVICE-EXCHANGE 7.7); a first open keeps its text.
+                if (walkFailure != null) {
+                    // LIVE-BROADCAST item T with DEVICE-EXCHANGE item DY: a walk that found nothing after the broadcast
+                    // played asks the one reconnect, so a tunnel refused `ended`, a relay 404/410 or a closed port
+                    // reads as the producer gone rather than as a failed source.
+                    val descriptor = broadcastDescriptor
+                    val ended = walkFailure == WearStreamFailure.FAILED && descriptor != null &&
+                        broadcastResolver.afterEnd(descriptor) == AfterEndAnswer.ENDED
+                    Timber.d("STRMOB-0043: watch walk exhausted after play, ended=%b", ended)
+                    showStreamFailure(if (ended) WearStreamFailure.ENDED else walkFailure)
+                } else {
+                    _uiState.update { it.copy(isLoading = false,
+                        error = context.getString(R.string.exchange_watch_playback_unavailable)) }
+                }
                 return
             }
             resolvedBroadcast = resolved
-            val metadata = MediaMetadata.Builder()
-                .setTitle(selected.file.title?.takeIf { it.isNotBlank() } ?: selected.file.name)
-                .setArtist(selected.file.artist?.takeIf { it.isNotBlank() })
-                .apply { selected.file.albumArt?.let { setArtworkUri(it) } }
-                .build()
+            val metadata = selected.file.toPlayerMetadata()
             val mediaItem = MediaItem.Builder()
                 .setUri(Uri.parse(resolved?.playUrl ?: selected.streamUri))
                 .apply { resolved?.let { endpoint -> setLiveConfiguration(MediaItem.LiveConfiguration.Builder()
@@ -575,6 +634,27 @@ class AudioPlayerViewModel @Inject constructor(
     }
 
     fun togglePlayPause() = streamPlaybackSession.togglePlayPause(exoPlayer)
+
+    /**
+     * S4473: the Retry of the failure screen. An errored player sits idle and `play()` does not prepare it
+     * again, so the load path that opened the track is entered afresh - the network one with the selection
+     * paging kept current, and the first-open path when none is remembered.
+     */
+    fun retryPlayback() {
+        val failure = _uiState.value.streamFailure ?: return
+        _uiState.update { it.withRetryStarted() }
+        exoPlayer.stop()
+        exoPlayer.clearMediaItems()
+        loadJob?.cancel()
+        val selection = networkSelection
+        if (selection != null) {
+            // S4610: a retry is a reconnect, which starts at the top of a broadcast's endpoint list
+            // (DEVICE-EXCHANGE 7.7); one that still finds no endpoint returns to the failure screen.
+            loadJob = viewModelScope.launch { loadNetworkAudio(selection, walkFailure = failure) }
+        } else {
+            loadMediaFile()
+        }
+    }
 
     /** S3217: a file has no live edge, so only a direct stream is re-prepared. */
     fun jumpToLive() {
@@ -660,7 +740,8 @@ class AudioPlayerViewModel @Inject constructor(
             fileId = playingFileId,
             mediaUri = uri,
             positionMs = exoPlayer.currentPosition,
-            streamMediaKind = streamMediaKind
+            streamMediaKind = streamMediaKind,
+            stationName = _uiState.value.mediaFile?.name
         )
         // From API 31 a foreground service started by an app that has already left the foreground is
         // refused with an IllegalStateException, and ON_STOP is exactly that edge. The refusal is

@@ -8,9 +8,6 @@ import java.net.ServerSocket
  * One video session's RTSP door (S4258): the library server on a free inner port, closed by the internal pair, and
  * [RtspAuthGate] on the advertised [publicPort]. Every session goes through the gate, protected or not, so the
  * advertised address never changes when a broadcast becomes protected mid-session.
- *
- * Ported from FastMediaSorter without its `end()`, the deliberate end of contract LIVE-BROADCAST item T, which this
- * product carries with S0043; until then a session closes its gate at once.
  */
 internal class RtspGatedPort(val publicPort: Int, registry: BroadcastCredentialRegistry) {
 
@@ -26,6 +23,9 @@ internal class RtspGatedPort(val publicPort: Int, registry: BroadcastCredentialR
         check(gate.start()) { "RTSP port $publicPort is occupied or unavailable" }
     }
 
-    /** Closes at once. */
+    /** Closes at once; kept for a session that failed or never went live, where there is no viewer to tell. */
     fun close() = gate.stop()
+
+    /** The deliberate end of a live session: new connections refused, an RTCP BYE on every stream, then close. */
+    fun end() = gate.end(AnnounceBroadcastEndUseCase.STREAM_END_TIMEOUT_MS)
 }

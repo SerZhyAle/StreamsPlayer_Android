@@ -11,7 +11,7 @@ S0004, reviewed 2026-10-10 against ICON-SET vocabulary declarations, swept on de
 | `ic_pin_outline`, `ic_pin` / pin toggle | `action.pin` (outline and filled states) |
 | `ic_more_vert` / channel actions and toolbar overflow | `nav.more` |
 | `ic_play`, `ic_pause` / radio transport | `media.play`, `media.pause` |
-| `ic_play` / playing row marker | `media.play` (qualified label: Playing) |
+| `ic_play`, `ic_pause` / active row marker | `media.play` (qualified label: Playing), `media.pause` (qualified label: Paused, `STRMOB-0185`) |
 | `ic_close` / close radio | `nav.close` |
 | `ic_share`, `ic_copy`, `ic_edit`, `ic_delete` / channel actions | `action.share`, `action.copy`, `action.edit`, `action.delete` |
 | `ic_radio` / missing radio favicon and radio bar | `content.audio` (donor musical note, local filename retained) |
@@ -85,3 +85,19 @@ The settings rail draws every glyph monochrome from the theme (`SETTINGS-NAVIGAT
 | `ic_info` / the About destination | `app.info` |
 | `ic_chevron_right` / **Broadcast settings** on Broadcast Control, **Open General** on the Broadcast page (child navigation) | `nav.go-to` |
 | `ic_open_in_browse` / the web links of About and of the exchange screen | `nav.open-external` |
+
+## Catalog shell parity (STRMOB-0204)
+
+The phone catalog screen (`MainActivity`, `activity_main.xml`, `menu_streams.xml`) uses `StandardToolbar` with
+primary-coloured toolbar chrome and ported FastMediaSorter catalog vectors:
+
+| Drawable / surface | Role |
+| --- | --- |
+| `ic_view_grid`, `ic_view_list` / pinned toolbar toggle | `view.grid`, `view.list` |
+| `ic_import` / pinned **Update catalog** and overflow **Import from URL** | catalog download and playlist import |
+| `ic_add`, `ic_refresh`, `ic_delete` / overflow entries | add stream, check visible channels, clear downloaded |
+| `ic_filter_active`, `ic_sort`, `ic_audio`, `ic_video`, `ic_edit`, `ic_history` / search-row quick controls | active filter indicator, sort menu, Video / Radio / Own / Recent triggers |
+| `ic_check_circle`, `ic_stream_status_failed`, `ic_stop`, `ic_stream_status_unknown` / row and tile marks | verified online, playback failed, broadcast ended, unconfirmed |
+| `ic_arrow_upward`, `ic_arrow_downward`, `ic_move_to_top` / pinned overflow menu | reorder pinned channels |
+| `ic_double_arrow_up`, `ic_double_arrow_down`, `ic_vertical_align_top`, `ic_vertical_align_bottom` / floating scroll controls | page up/down and jump to top/bottom on long lists |
+| `ic_qr_scan`, `ic_select_all` / add-stream dialog and picker controls | QR scan in Add stream and option picker selection |

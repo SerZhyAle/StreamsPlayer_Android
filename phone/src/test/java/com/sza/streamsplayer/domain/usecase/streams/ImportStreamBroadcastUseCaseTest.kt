@@ -1,10 +1,12 @@
 package com.sza.streamsplayer.domain.usecase.streams
 
+import com.sza.streamsplayer.data.broadcast.BroadcastAuthDto
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorSerializer
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
 import com.sza.streamsplayer.data.repository.StreamSourceRepository
+import com.sza.streamsplayer.domain.repository.BroadcastPasswordStore
 import com.sza.streamsplayer.testing.InMemoryRoomRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -245,15 +247,140 @@ class ImportStreamBroadcastUseCaseTest {
         assertEquals("b1", row.exchangeBroadcastId)
     }
 
+    // LIVE-BROADCAST item M (S0093, FastMediaSorter replacePassword_keepsTheRecordedUserAndTheNewPassword).
+    @Test
+    fun replacePassword_keepsTheRecordedUserAndTheNewPassword() = runTest {
+        val passwords = FakeBroadcastPasswordStore()
+        val useCase = ImportStreamBroadcastUseCase(parser, addStreamUseCase, repo, passwordStore = passwords)
+        val protectedDto = BroadcastDescriptorDto(
+            schemaVersion = 1,
+            url = "http://192.168.1.50:8768/live-audio.aac",
+            title = "Protected",
+            mode = "AUDIO_ONLY",
+            auth = BroadcastAuthDto(user = "listener"),
+        )
+        useCase(serializer.serialize(protectedDto), password = "old")
+        val id = requireNotNull(dao.getByUrl("http://192.168.1.50:8768/live-audio.aac")).id
+
+        assertEquals(true, useCase.replacePassword(id, "new"))
+        assertEquals(BroadcastPasswordStore.StoredPair("listener", "new"), passwords.pairs[id])
+        assertEquals(false, useCase.replacePassword("unknown-row", "new"))
+    }
+
+    // S4289 (S0093): the descriptor's mode decides the row's kind on import and on every refresh.
+
+    @Test
+    fun importVideoBroadcast_storesAVideoKindEvenWhenTheUrlHasNoExtension() = runTest {
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "VIDEO_AUDIO")))
+
+        assertEquals("VIDEO", dao.getByUrl(LIVE_URL)?.mediaKind)
+    }
+
+    @Test
+    fun importVideoOnlyBroadcastOverRtsp_keepsTheRtspKind() = runTest {
+        importUseCase(serializer.serialize(watchDto(RTSP_URL, mode = "VIDEO_ONLY")))
+
+        assertEquals("RTSP", dao.getByUrl(RTSP_URL)?.mediaKind)
+    }
+
+    @Test
+    fun importOfABroadcastThatSwitchedFromAudioToVideo_refreshesTheKindAndKeepsTheRest() = runTest {
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, title = "Kitchen watch", mode = "AUDIO_ONLY")))
+        val before = requireNotNull(dao.getByUrl(LIVE_URL))
+        repo.pinToTop(before.id)
+
+        val video = watchDto(LIVE_URL, title = "Kitchen watch", mode = "VIDEO_AUDIO")
+        val result = importUseCase(serializer.serialize(video))
+
+        assertEquals(ImportStreamBroadcastUseCase.ImportResult.Updated, result)
+        assertEquals(1, dao.observeAll().first().size)
+        val after = requireNotNull(dao.getByUrl(LIVE_URL))
+        assertEquals(before.id, after.id)
+        assertEquals("VIDEO", after.mediaKind)
+        assertEquals("Kitchen watch", after.title)
+        assertEquals("the pin must survive the kind refresh", true, after.pinned)
+    }
+
+    @Test
+    fun importOfABroadcastThatSwitchedFromVideoToAudio_refreshesTheKindBack() = runTest {
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "VIDEO_AUDIO")))
+
+        val result = importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "AUDIO_ONLY")))
+
+        assertEquals(ImportStreamBroadcastUseCase.ImportResult.Updated, result)
+        assertEquals("AUDIO", dao.getByUrl(LIVE_URL)?.mediaKind)
+    }
+
+    @Test
+    fun importOfABroadcastWhoseKindDidNotChange_isADuplicate() = runTest {
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "VIDEO_AUDIO")))
+
+        val result = importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "VIDEO_AUDIO")))
+
+        assertEquals(ImportStreamBroadcastUseCase.ImportResult.Duplicate, result)
+    }
+
+    @Test
+    fun importOverwritesATypeTheUserChoseInTheEditDialog() = runTest {
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "AUDIO_ONLY")))
+        val typed = requireNotNull(dao.getByUrl(LIVE_URL))
+        repo.updateUserFields(typed.id, typed.url, typed.title, "VIDEO")
+
+        val result = importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "AUDIO_ONLY")))
+
+        assertEquals(ImportStreamBroadcastUseCase.ImportResult.Updated, result)
+        assertEquals("AUDIO", dao.getByUrl(LIVE_URL)?.mediaKind)
+    }
+
+    @Test
+    fun importOfAKnownDeviceOnANewAddressAndANewMode_movesTheRowAndRefreshesTheKind() = runTest {
+        importUseCase(serializer.serialize(watchDto(FIRST_URL, mode = "AUDIO_ONLY")))
+        val before = requireNotNull(dao.getByUrl(FIRST_URL))
+        repo.pinToTop(before.id)
+
+        val result = importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "VIDEO_AUDIO")))
+
+        assertEquals(ImportStreamBroadcastUseCase.ImportResult.Updated, result)
+        val after = requireNotNull(dao.getByUrl(LIVE_URL))
+        assertEquals(before.id, after.id)
+        assertEquals("VIDEO", after.mediaKind)
+        assertEquals("the pin must survive the move", true, after.pinned)
+    }
+
+    @Test
+    fun importWithAModeThisAppDoesNotKnow_keepsTheStoredKindAndClassifiesANewRowByUrl() = runTest {
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "FUTURE_MODE")))
+        assertEquals("AUDIO", dao.getByUrl(LIVE_URL)?.mediaKind)
+        importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "VIDEO_AUDIO")))
+
+        val result = importUseCase(serializer.serialize(watchDto(LIVE_URL, mode = "FUTURE_MODE")))
+
+        assertEquals(ImportStreamBroadcastUseCase.ImportResult.Duplicate, result)
+        assertEquals("VIDEO", dao.getByUrl(LIVE_URL)?.mediaKind)
+    }
+
+    private class FakeBroadcastPasswordStore : BroadcastPasswordStore {
+        val pairs = mutableMapOf<String, BroadcastPasswordStore.StoredPair>()
+        override suspend fun get(streamId: String) = pairs[streamId]
+        override suspend fun put(streamId: String, user: String, password: String?): Boolean {
+            pairs[streamId] = BroadcastPasswordStore.StoredPair(user, password)
+            return true
+        }
+        override suspend fun remove(streamId: String) {
+            pairs.remove(streamId)
+        }
+    }
+
     private fun watchDto(
         url: String,
         sourceId: String? = WATCH_ID,
         title: String = "Galaxy Watch",
+        mode: String = "AUDIO_ONLY",
     ) = BroadcastDescriptorDto(
         schemaVersion = 1,
         url = url,
         title = title,
-        mode = "AUDIO_ONLY",
+        mode = mode,
         sourceId = sourceId
     )
 
@@ -261,5 +388,7 @@ class ImportStreamBroadcastUseCaseTest {
         const val WATCH_ID = "6f1a8f0e-0f4e-4a2b-9d1c-2b7f1a8f0e00"
         const val FIRST_URL = "http://192.168.1.77:41000/live-audio.aac"
         const val SECOND_URL = "http://192.168.1.77:52311/live-audio.aac"
+        const val LIVE_URL = "http://192.168.1.77:41000/live"
+        const val RTSP_URL = "rtsp://192.168.1.77:8554/live"
     }
 }

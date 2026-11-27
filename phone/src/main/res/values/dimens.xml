@@ -13,6 +13,8 @@
     <dimen name="settings_help_icon_margin">4dp</dimen>
     <dimen name="settings_help_icon_size">@dimen/icon_tier_24</dimen>
     <dimen name="settings_input_numeric_max_width">140dp</dimen>
+    <!-- S4486: top and bottom padding of the field in an inline SettingsInputRow, so the box stays in proportion with the text-only rows around it (the outlined default is 16dp). -->
+    <dimen name="settings_inline_input_vertical_padding">8dp</dimen>
     <dimen name="settings_row_value_text_size">16sp</dimen>
     <dimen name="settings_switch_margin_end">10dp</dimen>
     <dimen name="toggler_desc_text_size">12sp</dimen>
@@ -34,4 +36,49 @@
     <dimen name="stream_channel_icon_size">40dp</dimen>
     <dimen name="stream_channel_icon_gap">8dp</dimen>
     <dimen name="stream_grid_artwork_height">96dp</dimen>
+
+    <!-- S4281 (S0095): the bright frame of the broadcast control screen is a 24dp border drawn over the screen.
+         The drawable strokes a rectangle, and a stroke is centred on the edge so half of it falls outside the
+         bounds: the stroke is therefore twice the visible width. -->
+    <dimen name="broadcast_light_frame_stroke">48dp</dimen>
+
+    <!-- S4835: Material's short-screen side inset, used in every orientation (themes.xml MaterialAlertDialog.StreamsPlayer). -->
+    <dimen name="dialog_background_inset_horizontal">10dp</dimen>
+    <!-- External control: the sections column stops growing on wide windows so its rows stay readable. -->
+    <dimen name="external_control_content_max_width">720dp</dimen>
+
+    <!-- STRMOB-0204: FMS_A catalog, toolbar, scroll-button, picker and dialog tokens -->
+    <dimen name="dimension_zero">0dp</dimen>
+    <dimen name="spacing_none">0dp</dimen>
+    <dimen name="token_spacing_4">4dp</dimen>
+    <dimen name="token_spacing_8">8dp</dimen>
+    <dimen name="token_spacing_12">12dp</dimen>
+    <dimen name="token_spacing_16">16dp</dimen>
+    <dimen name="token_spacing_24">24dp</dimen>
+    <dimen name="padding_small">6dp</dimen>
+    <dimen name="margin_large">16dp</dimen>
+    <dimen name="list_item_height">48dp</dimen>
+    <dimen name="item_divider_height">1dp</dimen>
+    <dimen name="item_row_padding_horizontal">12dp</dimen>
+    <dimen name="item_row_padding_vertical">8dp</dimen>
+    <dimen name="toolbar_title_icon_gap">8dp</dimen>
+    <dimen name="dialog_padding_large">24dp</dimen>
+    <dimen name="dialog_field_spacing">2dp</dimen>
+    <dimen name="browse_scroll_button_size">40dp</dimen>
+    <dimen name="browse_scroll_button_margin">40dp</dimen>
+    <dimen name="browse_scroll_button_padding">6dp</dimen>
+    <dimen name="resource_card_title_text_size">16sp</dimen>
+    <dimen name="resource_card_desc_text_size">14sp</dimen>
+    <dimen name="settings_dropdown_compact_width">240dp</dimen>
+    <dimen name="settings_width_icon">@dimen/icon_tier_32</dimen>
+    <dimen name="empty_state_padding">32dp</dimen>
+    <dimen name="empty_state_icon_size">64dp</dimen>
+    <dimen name="empty_state_text_margin_top">16dp</dimen>
+    <dimen name="streams_list_side_padding">0dp</dimen>
+    <dimen name="streams_mini_control_min_height">56dp</dimen>
+    <dimen name="streams_media_filter_button_size">40dp</dimen>
+    <dimen name="streams_section_header_padding">12dp</dimen>
+    <dimen name="streams_header_search_width">280dp</dimen>
+    <dimen name="stream_grid_placeholder_padding">28dp</dimen>
+    <dimen name="stream_grid_logo_padding">8dp</dimen>
 </resources>

@@ -7,6 +7,7 @@
     <string name="exchange_watch_network_only">Доступно только в этой сети.</string>
     <string name="exchange_watch_pair_through_phone">Чтобы использовать свой аккаунт, откройте Сервер обмена на телефоне и выберите Подключить часы.</string>
     <string name="exchange_watch_playback_unavailable">Эта трансляция недоступна. Откройте её снова с телефона.</string>
+    <string name="exchange_watch_broadcast_protected">Эта трансляция защищена паролем, а у часов нет пароля к ней. Отправьте её на часы с телефона или слушайте на телефоне.</string>
     <string name="wear_help_on_phone">Помощь на телефоне</string>
     <string name="exchange_diagnose_button">Почему не подключается?</string>
     <string name="wear_exchange_details_on_phone">Подробности - на телефоне.</string>
@@ -14,6 +15,7 @@
     <string name="wear_exchange_reason_limit_clipboard">Этот сервер не принимает буфер такого размера или отключил буфер. Отправьте что-нибудь поменьше или обратитесь к тому, кто управляет сервером.</string>
     <string name="wear_exchange_reason_capacity">Сервер не может это принять: он достиг своего предела или объект слишком большой, чтобы показать его в списке.</string>
     <string name="wear_exchange_reason_unavailable">Сейчас устройство или сервер недоступны.</string>
+    <string name="wear_exchange_reason_ended">Трансляция закончилась.</string>
     <string name="wear_exchange_reason_device_revoked">Это устройство удалено из аккаунта.</string>
     <string name="wear_exchange_reason_signed_out">Пароль этого аккаунта изменили, поэтому это устройство вышло из аккаунта.</string>
     <string name="wear_exchange_reason_bad_credentials">Логин или пароль неверны.</string>

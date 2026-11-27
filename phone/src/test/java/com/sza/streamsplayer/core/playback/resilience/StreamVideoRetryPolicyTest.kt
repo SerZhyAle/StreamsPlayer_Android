@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.core.playback.resilience
 
+import com.sza.streamsplayer.core.playback.RadioStreamBufferConfig
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -21,6 +22,9 @@ class StreamVideoRetryPolicyTest {
         assertEquals(BEHIND_LIVE_MAX_DELAY_MS, StreamVideoRetryPolicy.BEHIND_LIVE_MAX_DELAY_MS)
         assertEquals(TRANSIENT_BASE_DELAY_MS, StreamVideoRetryPolicy.TRANSIENT_BASE_DELAY_MS)
         assertEquals(TRANSIENT_MAX_DELAY_MS, StreamVideoRetryPolicy.TRANSIENT_MAX_DELAY_MS)
+        // The transient cap was written at the call site as the shared retry ceiling (S1512), so the
+        // two must not be allowed to drift apart now that the policy names its own.
+        assertEquals(RadioStreamBufferConfig.MAX_RETRY_DELAY_MS, TRANSIENT_MAX_DELAY_MS)
     }
 
     @Test
@@ -133,6 +137,26 @@ class StreamVideoRetryPolicyTest {
         assertEquals(SURFACE, policy.onFailure(transient(READ_POSITION_ERROR_CODE)))
     }
 
+    /**
+     * S4258: Media3 reports a refused RTSP answer ("OPTIONS 401") under an IO code the ladder retries, so the
+     * refusal flag, not the class, decides - and it spends no budget a real network drop would need.
+     */
+    @Test
+    fun `a refused broadcast password surfaces at once and spends no retry`() {
+        val policy = StreamVideoRetryPolicy()
+
+        val refusal = failure(
+            failureClass = StreamFailureClass.TRANSIENT_NETWORK,
+            errorCode = StreamFailureClass.ERROR_CODE_IO_UNSPECIFIED,
+            isRtsp = true,
+            isPasswordRefusal = true,
+        )
+
+        assertEquals(SURFACE, policy.onFailure(refusal))
+        assertEquals(SURFACE, policy.onFailure(refusal))
+        assertEquals(retry(DOUBLING_DELAY_1_MS, FIRST), policy.onFailure(transient()))
+    }
+
     @Test
     fun `all four unconditionally recoverable codes take the transient ladder`() {
         UNCONDITIONALLY_RECOVERABLE_CODES.forEach { errorCode ->
@@ -160,7 +184,8 @@ class StreamVideoRetryPolicyTest {
         failureClass: StreamFailureClass,
         errorCode: Int,
         isRtsp: Boolean = false,
-    ): StreamVideoFailure = StreamVideoFailure(failureClass, errorCode, isRtsp)
+        isPasswordRefusal: Boolean = false,
+    ): StreamVideoFailure = StreamVideoFailure(failureClass, errorCode, isRtsp, isPasswordRefusal)
 
     private fun reAnchor(delayMs: Long, attempt: Int): StreamVideoRetryDecision =
         StreamVideoRetryDecision.ReAnchor(delayMs, attempt)

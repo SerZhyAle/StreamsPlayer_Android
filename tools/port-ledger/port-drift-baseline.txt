@@ -1,0 +1,14 @@
+# Accepted debt of tools/port-ledger/assert-port-drift.ps1 (CHECK-BASELINE 0.12, a set baseline).
+#
+# One line per FastMediaSorter source file whose change is accepted as not yet carried:
+#   <source path>|<source SHA-256 when accepted, or "missing" for a removed source>|<date accepted>
+# A line covers every uncarried ledger row of that source while the source still hashes to the recorded value;
+# the moment FastMediaSorter changes the file again the line stops covering it and the next change is a new
+# FAIL (the same rule as decide-drift.ps1). The set may only fall: carry the change (record-port.ps1 -Refresh)
+# or write the decision (decide-drift.ps1), then delete the line; the gate reports a line that no longer
+# matches an uncarried row as STALE-BASELINE. A line added by an edit is an acceptance made on purpose: the
+# gate compares this file with its copy at HEAD and names every added line (BASELINE-RISE), so the reason for
+# a new line goes in the commit that adds it.
+#
+# S0073: the lines dated 2026-11-13 are the initial acceptance, taken from check-drift.ps1 on that day
+# (152 uncarried rows in 149 sources). The carry tickets S0074-S0077 empty the set, ticket by ticket.

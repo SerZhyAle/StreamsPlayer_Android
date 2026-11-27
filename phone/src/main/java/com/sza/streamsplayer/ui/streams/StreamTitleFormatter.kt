@@ -11,6 +11,12 @@ import com.sza.streamsplayer.core.playback.NowPlayingMetadata
  */
 object StreamTitleFormatter {
 
+    /** STRMOB-0178: the quoted-name limit a failure dialog keeps (the owner's example number). */
+    private const val DIALOG_TITLE_LIMIT = 60
+
+    /** STRMOB-0178: the truncation mark, in the house UI spelling of an ellipsis. */
+    private const val DIALOG_TITLE_ELLIPSIS = ".."
+
     /**
      * Returns the title to display: if [title] is exactly `head (paren)` and `paren` equals `head`
      * (trimmed, case-insensitive), returns the trimmed head; otherwise returns [title] unchanged. Only the
@@ -25,6 +31,22 @@ object StreamTitleFormatter {
         val head = trimmed.substring(0, open).trim()
         val paren = trimmed.substring(open + 2, trimmed.length - 1).trim()
         return if (head.isNotEmpty() && head.equals(paren, ignoreCase = true)) head else title
+    }
+
+    /**
+     * The name a failure dialog may quote (STRMOB-0178). Catalog rows exist about 400 characters long,
+     * and a dialog quoting one whole fills the screen before its question is read. A name up to
+     * [maxChars] characters passes whole; a longer one is cut inside that window - back to a word
+     * boundary when one falls there - and ends with the house ellipsis. Pure + UI-only, like [display]:
+     * the stored title is never mutated, only what the dialog renders.
+     */
+    fun short(title: String, maxChars: Int = DIALOG_TITLE_LIMIT): String {
+        val trimmed = title.trim()
+        if (trimmed.length <= maxChars) return trimmed
+        val cut = trimmed.take(maxChars)
+        val boundary = cut.lastIndexOf(' ')
+        val head = (if (boundary > 0) cut.substring(0, boundary) else cut).trimEnd()
+        return "$head$DIALOG_TITLE_ELLIPSIS"
     }
 
     /**

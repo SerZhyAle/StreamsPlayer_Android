@@ -9,6 +9,9 @@ once, in [DOC_QUALITY_VARIANTS.md](../../docs/design/DOC_QUALITY_VARIANTS.md).
 | The registry: one record per maintained document, shape 1 in `.sza-canon.json` | `docs/DOCUMENT_REGISTRY.jsonl` |
 | What is deliberately no document of the registry, each with its reason | `tools/docs/registry-ignore.txt` |
 | The term base: glossary entries and forbidden words | `docs/TERMBASE.json` |
+| The shared look concepts the parity gate holds, one phone key per wear key | `tools/docs/look-parity-concepts.json` |
+| The look-parity divergences accepted today, each with its reason; the baseline only falls | `tools/docs/look-parity-baseline.txt` |
+| The family topic table the shared-behaviour gate holds | `docs/design/SHARED_BEHAVIOUR_DOCS.md` |
 | The English block each translation was rebuilt from | `docs/l10n-fingerprints.jsonl`, written only by `-Record` |
 
 | Script | When | What it holds | Verdict line |
@@ -19,6 +22,8 @@ once, in [DOC_QUALITY_VARIANTS.md](../../docs/design/DOC_QUALITY_VARIANTS.md).
 | `assert-translation-freshness.ps1` | release; after an English edit to see what it staled | external rule 3, items F and G: a stale, new, gone, missing, extra or untranslated block in help, policies, permission sentences, portal sections and the term base | `assert-translation-freshness: PASS (..)` |
 | `assert-translation-freshness.ps1 -Record [-Doc x] [-Locale ru]` | after rebuilding a translation from the English text | clears the flag of what you rebuilt, and nothing else; refuses a block with no variant or left in English | same |
 | `assert-termbase.ps1` | a term or a word retired; any prose edit | external rule 4: the term base's own shape, and no forbidden word in the help sources, the policies, the portal sections | `assert-termbase: PASS (..)` |
+| `assert-look-parity.ps1` | a user-visible label of a shared look concept changes in the phone or the wear app; a family terminology decision lands (S0079) | the paired phone and Wear label strings of `look-parity-concepts.json` are equal per locale; the accepted debt is `look-parity-baseline.txt` and only falls (the S0073 baseline rules, including the committed-copy check) | `assert-look-parity: PASS (..)` |
+| `assert-shared-behaviour-topics.ps1 -CatalogRoot <catalog> -FmsRoot <fms> -WindowsRoot <win>` | a behaviour Topic of `docs/design/SHARED_BEHAVIOUR_DOCS.md` changes; a help page's contract binding changes (S0080) | the family topic table complete, every sibling citation resolving in the read-only sibling roots, every contract citation naming a pointer and a catalog document, every drift-watch citation a port-ledger destination, and every registry `contract` value linked to the table (`DOC-INTERNAL-QUALITY` 0.13 item X) | `assert-shared-behaviour-topics: PASS (..)` |
 | `assert-docs.ps1` | release, CI (the sweep runs it) | the five above and `tools/help/generate-help-pages.ps1 -Check`, one verdict, every child run and quoted | `assert-docs: PASS (6 gates)` |
 | `test-docs-gates.ps1` | release; record as a RELEASE item after editing a gate | seeds a small repository and copies of the real help and site with one defect of every kind and requires each gate to name exactly those; code spans, frozen records and re-wrapped paragraphs stay unreported | `docs-gates-selftest: PASS (run=53 skipped=0)` |
 

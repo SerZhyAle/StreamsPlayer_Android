@@ -778,6 +778,51 @@
 
             </LinearLayout>
 
+            <!-- STRMOB-0196: the External control group of REMOTE-CONTROL rule 18 (WINDOW.md section 2): the listening
+                 switch with its note and the way to the External control screen, and nothing else of remote control on
+                 this screen. Shown in every exchange state: the screen explains what is missing and opens also with no
+                 server. Turning the switch on here opens the screen at its device list. -->
+            <LinearLayout
+                android:id="@+id/layoutExternalControlGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ui_group_sibling_gap"
+                android:orientation="vertical">
+
+                <com.sza.streamsplayer.ui.common.widget.CollapsibleSectionHeader
+                    android:id="@+id/headerExternalControl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:csh_title="@string/external_control_name" />
+
+                <LinearLayout
+                    android:id="@+id/groupExternalControlBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/ui_group_body_inset"
+                    android:paddingTop="@dimen/ui_group_body_inset">
+
+                    <com.sza.streamsplayer.ui.common.widget.SettingsToggleRow
+                        android:id="@+id/rowRemoteControlListening"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:str_subtitle="@string/external_control_switch_note"
+                        app:str_title="@string/external_control_switch" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenExternalControl"
+                        style="@style/Widget.StreamsPlayer.Button.Outlined"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/margin_normal"
+                        android:focusable="true"
+                        android:text="@string/external_control_open" />
+                </LinearLayout>
+            </LinearLayout>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

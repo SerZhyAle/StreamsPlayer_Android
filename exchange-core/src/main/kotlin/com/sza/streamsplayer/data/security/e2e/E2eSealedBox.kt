@@ -46,6 +46,10 @@ object E2eSealedBox {
 
     const val CLIPBOARD_CONTEXT = "clipboard"
 
+    fun commandContext(requestId: String): String = "command:$requestId"
+
+    fun commandResultContext(requestId: String): String = "command-result:$requestId"
+
     /** Seals [payload]; the caller has already cut [recipients] to the 40 seen most recently. */
     fun seal(
         payload: JsonObject,

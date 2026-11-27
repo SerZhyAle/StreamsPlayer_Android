@@ -13,6 +13,7 @@ import com.sza.streamsplayer.ui.common.help.HelpKeys
 import com.sza.streamsplayer.ui.common.help.HelpOpenManager
 import com.sza.streamsplayer.ui.common.help.HelpSurfaceIds
 import com.sza.streamsplayer.ui.common.help.HelpTooltipManager
+import com.sza.streamsplayer.ui.broadcast.helpers.BroadcastCastManager
 import com.sza.streamsplayer.ui.broadcast.helpers.BroadcastControlManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -27,9 +28,13 @@ class BroadcastControlActivity : AppCompatActivity() {
     @Inject
     lateinit var controlManager: BroadcastControlManager
 
+    @Inject
+    lateinit var castManager: BroadcastCastManager
+
     private lateinit var binding: ActivityBroadcastControlBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.sza.streamsplayer.core.util.ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         binding = ActivityBroadcastControlBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -43,6 +48,7 @@ class BroadcastControlActivity : AppCompatActivity() {
         }
 
         controlManager.setup(this, binding)
+        castManager.setup(this, binding.btnCastToDevices)
         binding.btnHelp.setOnClickListener { HelpOpenManager.open(this, HelpSurfaceIds.BROADCAST) }
         androidx.appcompat.widget.TooltipCompat.setTooltipText(binding.btnHelp, HelpTooltipManager.tooltipText(this))
     }
@@ -59,6 +65,7 @@ class BroadcastControlActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        castManager.onDetach()
         controlManager.onDetach()
         super.onDestroy()
     }

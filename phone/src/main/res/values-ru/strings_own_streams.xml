@@ -2,7 +2,7 @@
 <!-- S0038: Own streams - saved channels together with the live broadcasts of the account's other devices. -->
 <resources>
     <string name="own_section_live">В эфире на моих устройствах</string>
-    <string name="own_section_saved">Сохранённые потоки</string>
+    <string name="own_section_saved">Сохранённые каналы</string>
     <string name="own_device_unnamed">Устройство без названия</string>
     <string name="own_live_untitled">Прямая трансляция</string>
     <string name="own_kind_audio">Звук</string>

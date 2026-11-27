@@ -74,11 +74,10 @@ private val BATTERY_BAR_GAP_DP = 1.dp
 private val TIME_TEXT_PADDING_DP = 2.dp
 private const val CLOCK_SAMPLE_TEXT = "00:00"
 
-/** The item the library's `scrollAway(ScalingLazyListState)` follows by default (S4073). */
-private const val CLOCK_ANCHOR_ITEM_INDEX = 1
-
-/** Rounding room around the centre line, so an item resting on it does not flicker the clock. */
+/** Rounding room around the clock clearance, so an item resting on the boundary does not flicker the clock. */
 private val CLOCK_SCROLL_SLOP = 2.dp
+private val CLOCK_CLEARANCE_DP = 28.dp
+private const val HALF_DIVISOR = 2f
 
 /**
  * Share of the shorter screen edge kept clear of controls on a round display. A chord near the top
@@ -214,14 +213,17 @@ fun WearScreenScaffold(
                 val clockTextHeight = with(LocalDensity.current) {
                     rememberTextMeasurer().measure(CLOCK_SAMPLE_TEXT, textStyle).size.height.toDp()
                 }
-                // S4073: the library's scrollAway slides the clock up in step with the list, so at any
+                val clockBottomPx = with(LocalDensity.current) {
+                    (TIME_TEXT_PADDING_DP + clockTextHeight + BATTERY_BAR_GAP_DP + BATTERY_BAR_HEIGHT_DP + CLOCK_SCROLL_SLOP)
+                        .toPx()
+                }
+                // S4073 / S0153: the library's scrollAway slides the clock up in step with the list, so at any
                 // scroll position between its two ends the digits stand half past the top edge - the
                 // frame both Play WO-V16 rejections were captured in. The reviewed view therefore never
-                // slides it: the clock is drawn whole wherever the library would leave it unmoved and
-                // not drawn at all from the first pixel the library would start sliding it. ORIGINAL
-                // keeps the slide (S2773).
+                // slides it: the clock is drawn whole while item 0 stays below the clock and battery bar,
+                // and hidden as soon as scrolling brings item 0 into that clearance. ORIGINAL keeps the slide (S2773).
                 val original = LocalWearGeometryMode.current == WearGeometryMode.ORIGINAL
-                val clockAtRest = rememberClockAtRest(scrollState)
+                val clockAtRest = rememberClockAtRest(scrollState, clockBottomPx)
                 if (original || clockAtRest) {
                     Box(
                         modifier = Modifier
@@ -280,6 +282,13 @@ fun WearScreenScaffold(
  */
 @Composable
 fun wearScreenInsets(): PaddingValues = PaddingValues(uniformRoundInset())
+
+/**
+ * Top padding for scrolling lists whose first item starts below [TimeText] and the battery bar,
+ * ensuring resting content never overlaps the clock on any round screen size (S0153).
+ */
+@Composable
+fun wearClockClearance(): Dp = CLOCK_CLEARANCE_DP.coerceAtLeast(uniformRoundInset())
 
 /**
  * The module's uniform clearance: [ROUND_INSET_FRACTION] of the shorter edge on a round display,
@@ -388,15 +397,18 @@ fun wearSideBandInset(controlHeight: Dp): Dp {
  *
  * @param edgeOffset distance from the nearer of the top and bottom edges of the display to the edge of
  * the element being placed.
+ * @param clearInOriginal answer the chord in the ORIGINAL view too. Only for a control whose clipping
+ * the owner ruled a defect (S4470); every other caller keeps the view's uniform inset. Pass the same
+ * value to [wearBandEdgeOffset] for the same band, or the two stop being inverses.
  */
 @Composable
-fun wearChordInset(edgeOffset: Dp): Dp {
+fun wearChordInset(edgeOffset: Dp, clearInOriginal: Boolean = false): Dp {
     val configuration = LocalConfiguration.current
     // S2773: before this function existed, every one of its callers paid the module's uniform inset -
     // the streams toolbar, the audio player's title and command row, the calculator keypad. The
     // original view answers that, which restores each of them without any of them being edited. The
     // square screen joins that branch because the uniform inset IS SQUARE_INSET there.
-    val original = LocalWearGeometryMode.current == WearGeometryMode.ORIGINAL
+    val original = LocalWearGeometryMode.current == WearGeometryMode.ORIGINAL && !clearInOriginal
     if (!configuration.isScreenRound || original) {
         return uniformRoundInset()
     }
@@ -420,15 +432,17 @@ fun wearChordInset(edgeOffset: Dp): Dp {
  * returns the padding that leaves exactly [bandWidth] between its two sides.
  *
  * @param bandWidth width the element cannot give up.
+ * @param clearInOriginal lower the band to the chord in the ORIGINAL view too; see [wearChordInset],
+ * which has to receive the same value.
  */
 @Composable
-fun wearBandEdgeOffset(bandWidth: Dp): Dp {
+fun wearBandEdgeOffset(bandWidth: Dp, clearInOriginal: Boolean = false): Dp {
     val configuration = LocalConfiguration.current
     // S2773: before this function existed no band was lowered at all - each sat within the module's
     // uniform inset and lost whatever the arc took. The original view answers that same uniform inset,
     // so a band returns to where it stood and is clipped rather than moved. The square screen joins
     // that branch because the uniform inset IS SQUARE_INSET there.
-    val original = LocalWearGeometryMode.current == WearGeometryMode.ORIGINAL
+    val original = LocalWearGeometryMode.current == WearGeometryMode.ORIGINAL && !clearInOriginal
     if (!configuration.isScreenRound || original) {
         return uniformRoundInset()
     }
@@ -575,32 +589,43 @@ private fun sagitta(radius: Float, halfChord: Float): Float =
     radius - sqrt((radius * radius - halfChord * halfChord).coerceAtLeast(0f))
 
 /**
- * S4073: whether the library's `scrollAway(listState)` would leave the clock unmoved right now.
+ * S4073 / S0153: whether the clock and battery bar stay clear of the list's first item right now.
  *
- * The same reading the library takes - item [CLOCK_ANCHOR_ITEM_INDEX] at or below the viewport's
- * centre line - so the clock leaves at the scroll position it always started leaving at, before a row
- * can reach it. True with no list, with too few items for the anchor and before the first layout, so
- * a screen opens with its clock.
- *
- * A switch rather than a fade: on the watch an animation owes the stored animations-off setting a
- * branch (the S2250 ratchet), and a whole-or-absent clock is all the shape rule asks for.
+ * Measures item 0's top edge in viewport coordinates against [clockBottomPx], so the clock hides
+ * whole before item 0 (or any subsequent row) slides under the clock or battery bar, regardless of
+ * item height or auto-centering. True with no list, an empty list, and before the first layout.
  */
 @Composable
-private fun rememberClockAtRest(listState: ScalingLazyListState?): Boolean {
+private fun rememberClockAtRest(listState: ScalingLazyListState?, clockBottomPx: Float): Boolean {
     if (listState == null) return true
-    val slopPx = with(LocalDensity.current) { CLOCK_SCROLL_SLOP.toPx() }
-    val atRest by remember(listState, slopPx) {
+    val atRest by remember(listState, clockBottomPx) {
         derivedStateOf {
             val info = listState.layoutInfo
-            val anchor = info.visibleItemsInfo.firstOrNull { it.index == CLOCK_ANCHOR_ITEM_INDEX }
-            when {
-                info.totalItemsCount <= CLOCK_ANCHOR_ITEM_INDEX -> true
-                anchor == null -> false
-                else -> -anchor.offset <= slopPx
+            val first = info.visibleItemsInfo.firstOrNull { it.index == 0 }
+            val firstTopPx = first?.let {
+                info.viewportSize.height / HALF_DIVISOR + it.offset - it.size / HALF_DIVISOR
             }
+            isClockClearOfFirstItem(
+                totalItemsCount = info.totalItemsCount,
+                hasVisibleItems = info.visibleItemsInfo.isNotEmpty(),
+                firstItemTopPx = firstTopPx,
+                clockBottomPx = clockBottomPx
+            )
         }
     }
     return atRest
+}
+
+/** Pure visibility predicate for [rememberClockAtRest]; tested on JVM without composition. */
+internal fun isClockClearOfFirstItem(
+    totalItemsCount: Int,
+    hasVisibleItems: Boolean,
+    firstItemTopPx: Float?,
+    clockBottomPx: Float
+): Boolean = when {
+    totalItemsCount == 0 || !hasVisibleItems -> true
+    firstItemTopPx == null -> false
+    else -> firstItemTopPx >= clockBottomPx
 }
 
 /**

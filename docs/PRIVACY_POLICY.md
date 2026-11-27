@@ -1,9 +1,9 @@
 # Privacy Policy for StreamsPlayer
 
-**Last updated: November 10, 2026**
+**Last updated: November 24, 2026**
 
 StreamsPlayer is a player for internet radio, live video (HLS, DASH) and RTSP streams that can also broadcast live
-from the microphone and the camera. It is an Android app for phones, an app for Wear OS watches and a watch face,
+from the microphone and the camera, and from the phone a stored file or its own screen. It is an Android app for phones, an app for Wear OS watches and a watch face,
 published by Serhii Zhyhunenko (SerZhyAle). This policy covers all three packages and says which one it means
 where they differ.
 
@@ -11,8 +11,8 @@ In short:
 
 - **The developer receives none of your data.** The developer runs no server, keeps no accounts and the app
   contains no analytics, crash reporting, advertising or tracking code.
-- **Everything optional is off until you turn it on:** the exchange server, Google Drive, and publishing a
-  broadcast through a server.
+- **Everything optional is off until you turn it on:** the exchange server, Google Drive, publishing a
+  broadcast through a server, and listening to remote commands.
 - **What leaves your device goes to a place you chose:** the stream you play, the server you named, your own
   Google account, the listeners you gave an address to.
 
@@ -21,10 +21,13 @@ In short:
 - It has no telemetry: no analytics, no crash reporting, no advertising, no advertising identifier and no
   third-party tracking library. The libraries it is built from are listed in section 10.
 - It creates no account. An account on an exchange server is made elsewhere (section 9); this app only signs in.
-- It writes no log file in the version you install, and sends no diagnostics anywhere.
+- It writes no diagnostic log file in the version you install and sends no diagnostics anywhere. The only log it keeps
+  on the phone and on the watch is the local remote-command request log you can read on the **External control** screen (section 2),
+  which stays on the device.
 - It does not ask for your contacts, your location, your photos or files, or your phone number (section 4 lists
   every permission).
-- It does not record broadcasts and keeps no copy of what it plays or sends.
+- It does not record broadcasts and keeps no copy of what it plays or sends. The one recording it makes is the one you
+  ask for when you listen to your own watch from the phone (section 2), and it stays on the phone.
 
 ## 2. What stays on your device
 
@@ -35,6 +38,16 @@ In short:
   leaves Android Keystore (AES-256-GCM). The password you type to sign in is wiped from memory right after it is
   used and is never written to disk or to a log.
 - The channel catalog and the channel pictures you downloaded are stored on the device.
+- **Watch recordings.** When you listen to your paired watch with **Record watch audio**, the phone saves what it
+  hears as an AAC file in `Music/StreamsPlayer` (on Android 9 and older, in the app's own Music folder). The file
+  stays on the phone and is sent nowhere; a file in `Music/StreamsPlayer` stays there when the app is removed.
+- **External control (phone and watch).** On the phone and on the watch, each for itself, the **Listen to commands from my other devices** switch, your
+  per-device grants and allowed command kinds (stored in a separate preferences file so they are never exported or
+  transferred), the short-lived cache of recently answered request identifiers (up to 500 entries, kept until their
+  replay window ends) and the on-device request log (up to 200 entries showing the time, the asking device's name and
+  identifier, the command and the outcome, without command arguments; the **External control** screen shows the last 20
+  lines and **Open the full log** shows all saved entries) all stay on that device in private non-backed-up storage and
+  are sent nowhere.
 - Removing the app, or clearing its storage in Android settings, deletes all of this.
 
 ## 3. What leaves your device, and where it goes
@@ -61,6 +74,11 @@ Each line is one thing the app can send, to whom, and when.
 - **A live broadcast on your network.** While you broadcast, listeners connect straight to your phone or watch at the
   address it shows. This connection does not pass through any server and is not encrypted: anyone on that network
   who has the address can listen. It starts only when you start a broadcast and stops when you stop it.
+- **Listening to your watch from the phone.** When you ask to listen, the phone sends the request to your paired
+  watch over the Wear OS Data Layer. The watch opens its microphone only after you allow the request on the watch,
+  says on its screen and in a notification that the microphone is on, and can stop it at any moment. The sound goes
+  straight from the watch to the phone over your Wi-Fi network, through no server and without encryption; the watch
+  ends the session by itself when nobody takes the sound for 90 seconds.
 - **The exchange server (optional).** Section 5.
 - **Google Drive (optional).** Section 7.
 - **Between your phone and your watch.** The two devices exchange your pins and channels, playback and broadcast
@@ -74,7 +92,8 @@ Each line is one thing the app can send, to whom, and when.
 The app asks only for the permissions below. This table is generated from the merged manifests of the store release
 of the phone app, the Wear OS app and the watch face, and a check fails when the manifests and the table differ.
 Android asks you at the moment of use for the microphone, the camera and notifications; you can refuse or withdraw
-any of them in Android settings.
+any of them in Android settings. A screen broadcast asks Android's own permission to capture the screen every time it
+starts, and that permission ends with the broadcast.
 
 <!-- permissions:begin (generated by tools/privacy/permissions.ps1 from the merged store release manifests; do not edit) -->
 | Permission | Where | What it is for |
@@ -84,10 +103,11 @@ any of them in Android settings.
 | `android.permission.CHANGE_NETWORK_STATE` | Watch | Lets the watch hold its own Wi-Fi or mobile connection while the audio player or a broadcast is on screen. |
 | `android.permission.FOREGROUND_SERVICE` | Phone, Watch | Lets playback and the broadcasts you start keep running, with a notification you can see. |
 | `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Phone, Watch | Android requires it to mark the running playback service as media playback. |
+| `android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION` | Phone | Android requires it to mark the running screen broadcast service as one that captures the screen; it runs only while you broadcast the screen, after you allow it in the system dialog of that broadcast. |
 | `android.permission.FOREGROUND_SERVICE_MICROPHONE` | Phone, Watch | Android requires it to mark the running broadcast service as one that uses the microphone; it runs only while you broadcast sound. |
-| `android.permission.INTERNET` | Phone, Watch | Plays the streams you choose and connects to the services you set up yourself: your exchange server and, on the phone, Google Drive and the channel catalog on GitHub. |
+| `android.permission.INTERNET` | Phone, Watch | Plays the streams you choose and connects to the services you set up yourself: your exchange server and, on the phone, Google Drive; and it downloads the channel catalog and channel pictures from GitHub. |
 | `android.permission.POST_NOTIFICATIONS` | Phone, Watch | Shows playback controls and the on-air status of a broadcast in the notification shade. |
-| `android.permission.RECORD_AUDIO` | Phone, Watch | Microphone broadcast on the phone or the watch. Used only after you start a broadcast. |
+| `android.permission.RECORD_AUDIO` | Phone, Watch | Microphone broadcast on the phone or the watch, and listening to the watch from the paired phone. Used only after you start a broadcast or allow the phone's request on the watch. |
 | `android.permission.WAKE_LOCK` | Phone, Watch | Keeps playback or a broadcast running while the screen is off. |
 
 The watch face asks for no permissions.
@@ -101,7 +121,8 @@ you. The developer of this app runs no exchange server and offers none to the pu
 sign in to a server.
 
 - **What the app sends.** At sign-in: your login and password, this device's name, a random device identifier and
-  the public part of the device's encryption key. While connected: that the device is online, and, for each broadcast
+  the public part of the device's encryption key (and on the phone, that it can accept encrypted remote commands).
+  While connected: that the device is online, and, for each broadcast
   the phone starts, its title, its mode (sound or camera) and the addresses a listener can try. For the relay through
   the server, its content as well - encrypted on your device first (section 6). Listening to a broadcast sends the
   server the request to join it.
@@ -113,16 +134,28 @@ sign in to a server.
 - **Adding a server is the choice.** Without an exchange server a broadcast stays on your own network. Once you add
   one, every broadcast of the phone is announced on it from its start, and the broadcast screen names the server and
   the state of the broadcast there. Removing the server keeps broadcasts on your network again. A guest of a server
-  announces nothing.
+  announces nothing. When you give a broadcast to a guest of the same server, the server receives the guest's login
+  and an entry sealed so that only the guest's devices open it; the password and key inside it never reach the server
+  in clear, and withdrawing the guest ends that entry.
 - **Broadcasts of other people.** Opening a shared broadcast connects to the addresses its link names, which can be
   another person's exchange server. That path sends no password and no token, and needs no account. The accepted
   certificate is kept locally for that broadcast, and a changed one is refused.
 - **Casts to your own device.** A broadcast sent from another device of your account asks before it plays. Playing
   such casts without asking is an optional setting, off by default, and works only while the app is open.
+- **Commands from your other devices (phone and watch).** Listening is off until you turn on **Listen to commands from my
+  other devices** on the phone's Exchange server or **External control** screen, or on the watch's **External control**
+  screen, and connect an exchange server that supports
+  encrypted commands. Only trusted devices of your own exchange account that you explicitly tick under **Who can
+  control this device** can ask, and only for the command kinds you allow (**No access**, **Ask each time**, or
+  **Always allow**). A device removed from your account or whose encryption key changed loses access at once. When a
+  command needs your confirmation, the phone or the watch asks in a notification and under **Waiting for your answer** with
+  **Allow** and **Decline**; without an answer within 60 seconds, or with notifications turned off, it is declined.
+  Each request and its answer pass through the exchange server encrypted on the device (section 6).
 - **What the server keeps.** That is decided by whoever runs the server. The server program of this app family keeps
   the account, its devices and the records of published broadcasts until the account is deleted, passes broadcast
-  content on without storing it, and writes a log whose retention its operator sets and which holds no password,
-  token or content. Broadcast identifiers work as access keys and are never written to this app's logs.
+  content and encrypted command messages on without storing them, and writes a log whose retention its operator sets
+  and which holds no password, token or content. Broadcast identifiers work as access keys and are never written to
+  this app's logs.
 - **The developer** receives none of this.
 
 ## 6. Encryption: what the exchange server can and cannot see
@@ -138,11 +171,13 @@ The text below is the one every program of this family gives, in these words:
 For this app that means:
 
 - **Encrypted on your device, unreadable to the server:** the sound and the picture of a broadcast you publish
-  through the server, including a broadcast sent by your watch. Only your other devices of the account, and the
-  people you gave the link, can open it.
+  through the server, including a broadcast sent by your watch, as well as remote-command requests sent to your
+  phone and the phone's answers. Only your other devices of the account, and the people you gave the link, can open
+  the broadcast, and only the allowed devices of your account can exchange command boxes with your phone.
 - **Visible to the server, because without it the server connects nothing:** your login, each device's name and
-  presence, a broadcast's title and mode, who connects to whom and when, the addresses clients connect from, and the
-  size and timing of what is sent.
+  presence (and whether it accepts commands), a broadcast's title and mode, who connects to whom and when (including
+  when a command request or answer passes between two devices), the addresses clients connect from, and the size and
+  timing of what is sent.
 - **No clear fallback.** If a server does not support encryption, the app does not publish a broadcast through it.
 - **Not covered:** the connection on your own network (section 3), which does not use the server, and the streams
   you play from other people's servers.

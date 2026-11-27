@@ -124,7 +124,7 @@ class EvaluateTests(unittest.TestCase):
         rows = evaluate.load_budgets(BUDGETS_JSON)
         self.assertEqual(sorted({r['id'].split('-')[0] + '-' + r['id'].split('-')[1].rstrip('ab') for r in rows}),
                          sorted({f'B-{n}' for n in range(1, 11)}))
-        promoted = {'B-1', 'B-3', 'B-5a', 'B-7b'}  # decision 14.1, 2026-11-08
+        promoted = {'B-1', 'B-3', 'B-5a', 'B-7b', 'B-4b', 'B-5b', 'B-6', 'B-7a'}  # decision 14.1, 2026-11-08 and 2026-11-14
         for row in rows:
             self.assertEqual(row['status'], 'promoted' if row['id'] in promoted else 'hypothesis', row['id'])
             if row['id'] in promoted:

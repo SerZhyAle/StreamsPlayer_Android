@@ -322,6 +322,31 @@ class DeviceExchangeE2eFakeServerTest {
     }
 
     @Test
+    fun `the descriptor handed to the own watch carries the own group key on the sealed relay`() = runBlocking {
+        // S0032 item DK, LIVE-BROADCAST item P: "Send to watch" hands the published endpoints with the own key.
+        server.features = listOf("directory", "tunnel", "relay", "cast", "sealed")
+        publisher.start(audioSession())
+
+        val live = awaitState { it is BroadcastExchangePublisher.PublishState.Published }
+        assertTrue("expected Published, was $live", live is BroadcastExchangePublisher.PublishState.Published)
+        val broadcastId = publisher.published.value!!.broadcastId
+        val published = publisher.published.value!!.endpoints
+        val handed = publisher.ownDeviceDescriptor(
+            BroadcastDescriptorDto(url = published.first().url, mode = "AUDIO_ONLY", endpoints = published),
+        )
+
+        val relay = handed.endpoints?.single { it.transport == "RELAY" }
+        val ownKey = com.sza.streamsplayer.data.security.e2e.E2eBytes.b64url(relayKeys.ownKey(broadcastId)!!)
+        assertEquals("the own group key, not a link key", ownKey, relay?.seal?.key)
+        assertTrue("no endpoint leaves a seal for a clear route", handed.endpoints.orEmpty().all {
+            it.seal == null || it.transport in setOf("RELAY", "TUNNEL")
+        })
+        assertTrue("the published record itself carries no key", published.all { it.seal?.key == null })
+
+        publisher.end()
+    }
+
+    @Test
     fun `sealed broadcast without a tunnel identity lists no TUNNEL endpoint`() = runBlocking {
         // Item DP: the identity provider of this setup refuses, so a sealed record must not offer a clear tunnel.
         server.features = listOf("directory", "tunnel", "relay", "cast", "sealed")

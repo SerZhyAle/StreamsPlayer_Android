@@ -49,7 +49,6 @@ class DeviceExchangeDirectoryClient(
 
     /** Sends `list` and reads back the `directory` snapshot. */
     fun list(): DirectorySnapshot {
-        Timber.d("S0016: sending list request")
         checkNotNull(session).send(DeviceExchangeEnvelope.of(DeviceExchangeEnvelope.TYPE_LIST))
         val response = checkNotNull(session).receive() ?: throw IllegalStateException("connection closed before directory received")
         if (response.type == DeviceExchangeEnvelope.TYPE_REFUSED) {
@@ -62,19 +61,17 @@ class DeviceExchangeDirectoryClient(
         }
         val snapshot = parseSnapshot(response)
         lastRevision = snapshot.revision
-        Timber.d("S0016: directory received revision=${snapshot.revision} devices=${snapshot.devices.size} resources=${snapshot.resources.size} broadcasts=${snapshot.broadcasts.size}")
+        Timber.d("Exchange directory: received revision=${snapshot.revision} devices=${snapshot.devices.size} resources=${snapshot.resources.size} broadcasts=${snapshot.broadcasts.size}")
         return snapshot
     }
 
     /** Sends `subscribe` to receive `changed` pushes. */
     fun subscribe() {
-        Timber.d("S0016: subscribing to directory changes")
         checkNotNull(session).send(DeviceExchangeEnvelope.of(DeviceExchangeEnvelope.TYPE_SUBSCRIBE))
     }
 
     /** Sends `bye` before closing. */
     fun bye() {
-        Timber.d("S0016: sending bye")
         checkNotNull(session).send(DeviceExchangeEnvelope.of(DeviceExchangeEnvelope.TYPE_BYE))
     }
 
@@ -89,7 +86,7 @@ class DeviceExchangeDirectoryClient(
     ): DirectoryChanged {
         val revision = envelope.int("revision") ?: 0
         if (lastRevision > 0 && revision > lastRevision + 1) {
-            Timber.d("S0016: directory revision gap detected expected=${lastRevision + 1} got=$revision; resyncing")
+            Timber.d("Exchange directory: revision gap detected expected=${lastRevision + 1} got=$revision; resyncing")
             onRevisionGap()
         }
         lastRevision = revision

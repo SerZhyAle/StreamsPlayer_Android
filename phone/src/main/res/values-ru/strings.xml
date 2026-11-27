@@ -6,6 +6,8 @@
 
     <string name="search_channels">Поиск каналов..</string>
     <string name="no_channels_found">Каналы не найдены</string>
+    <!-- S0133 -->
+    <string name="catalog_not_downloaded">Каналов пока нет. Подключитесь к интернету и выберите в меню «Обновить каталог», чтобы загрузить список.</string>
     <string name="loading_catalog">Загрузка каналов..</string>
     <string name="refresh_catalog">Обновить каталог</string>
     <string name="streams_catalog_refresh_suggestion">Обновить список каналов?</string>
@@ -14,6 +16,17 @@
     <string name="settings_streams_catalog_refresh_manual">Только когда я попрошу</string>
     <string name="settings_streams_catalog_refresh_on_open">Предлагать при открытии</string>
     <string name="settings_streams_catalog_refresh_wifi">Автоматически по Wi-Fi</string>
+    <!-- S0141: the order and the media kind the channel list opens with (Settings > General) -->
+    <string name="settings_streams_default_sort">Порядок по умолчанию</string>
+    <string name="settings_streams_default_filter">Что показывать сначала</string>
+    <!-- STRMOB-0206: FMS_A Streams settings rows (Settings > General) -->
+    <string name="settings_streams_default_audio_language">Язык аудио для трансляций</string>
+    <string name="settings_streams_default_subtitle_language">Язык субтитров для трансляций</string>
+    <string name="settings_streams_smart_buffering">Сверхинтеллектуальная буферизация трансляций</string>
+    <string name="settings_streams_smart_buffering_summary">Больше запаса при старте и тихое переподключение при слабой связи</string>
+    <string name="settings_streams_clear_statuses">Очистить отметки воспроизведения</string>
+    <string name="settings_streams_clear_statuses_confirm">Убрать зелёные и красные отметки со всех каналов? Сами каналы останутся.</string>
+    <string name="settings_streams_clear_statuses_done">Отметки убраны.</string>
     <string name="add_channel">Добавить канал</string>
     <string name="settings">Настройки</string>
     <string name="clear_filters">Сбросить фильтры</string>
@@ -47,6 +60,8 @@
     <string name="action_unpin">Открепить</string>
     <string name="action_share">Поделиться</string>
     <string name="action_copy_address">Копировать адрес</string>
+    <string name="streams_add_to_home_screen">На домашний экран</string>
+    <string name="streams_shortcut_unsupported">Ваш лаунчер не поддерживает ярлыки на домашнем экране</string>
     <string name="action_edit">Редактировать</string>
     <string name="action_delete">Удалить</string>
     <string name="action_details">Сведения</string>
@@ -60,6 +75,7 @@
     <string name="playback_paused">Пауза</string>
     <string name="playback_stopped">Остановлено</string>
     <string name="streams_no_signal">Нет сигнала</string>
+    <string name="streams_error_no_network">Нет сети. Подключитесь, чтобы воспроизвести трансляцию.</string>
     <string name="playback_notification_channel_name">Воспроизведение радио</string>
     <string name="playback_notification_channel_desc">Управление и уведомления для аудиотрансляций</string>
 
@@ -93,13 +109,18 @@
     <string name="streams_error_unsupported_in_build">Этот тип трансляции не поддерживается в этой версии приложения.</string>
     <string name="streams_unavailable_title">Трансляция недоступна</string>
     <string name="streams_unavailable_message">«%1$s» не отвечает. Удалить из вашего списка?</string>
+    <string name="stream_broadcast_ended_title">Трансляция завершена</string>
+    <string name="stream_broadcast_ended_message">«%1$s» больше не в эфире. Подключитесь снова, когда трансляция возобновится.</string>
+    <string name="stream_broadcast_reconnect">Подключиться снова</string>
+    <string name="streams_unavailable_refused_message">«%1$s» - сервер отказал в подключении. Удалить из вашего списка?</string>
+    <string name="streams_unavailable_certificate_message">«%1$s» использует сертификат, которому это устройство не доверяет. Удалить из вашего списка?</string>
     <string name="stream_wait_buffering">Буферизация..</string>
     <string name="stream_wait_reconnecting">Восстановление соединения..</string>
     <string name="tracks_title">Аудио и субтитры</string>
     <string name="tracks_audio">Аудио</string>
     <string name="tracks_subtitles">Субтитры</string>
     <string name="tracks_off">Откл</string>
-    <string name="action_retry">Повторить</string>
+    <string name="action_retry">Повторить попытку</string>
     <string name="action_previous_channel">Предыдущий канал</string>
     <string name="action_next_channel">Следующий канал</string>
 
@@ -111,6 +132,29 @@
     <string name="broadcast_control_mic_off">Микрофон ВЫКЛ</string>
     <string name="broadcast_control_screen_off">Погасить экран</string>
     <string name="broadcast_control_screen_off_cd">Выключить экран без остановки вещания</string>
+    <string name="broadcast_control_group_commands">Управление эфиром</string>
+    <string name="broadcast_control_group_share">Ссылка и обмен</string>
+    <string name="broadcast_control_light_frame_cd">Включить или выключить яркую белую рамку по краям экрана, чтобы подсветить лицо</string>
+    <string name="broadcast_control_light_frame_off">Яркая рамка ВЫКЛ</string>
+    <string name="broadcast_control_light_frame_on">Яркая рамка ВКЛ</string>
+    <string name="broadcast_control_preview_toggle_cd">Картинка вещания. Нажмите, чтобы показать или скрыть кнопки управления</string>
+    <string name="broadcast_control_torch_cd">Включить или выключить вспышку камеры, чтобы подсветить кадр</string>
+    <string name="broadcast_control_torch_off">Фонарик ВЫКЛ</string>
+    <string name="broadcast_control_torch_on">Фонарик ВКЛ</string>
+    <string name="exchange_cast_list_failed">Не удалось получить список устройств с сервера обмена</string>
+    <string name="exchange_cast_no_receivers">Ни одно из ваших устройств не может воспроизвести эту трансляцию</string>
+    <string name="exchange_cast_nothing_chosen">Выберите хотя бы одно устройство</string>
+    <string name="exchange_cast_pick_title">Воспроизвести на</string>
+    <string name="exchange_cast_result_accepted">%1$s воспроизводит трансляцию</string>
+    <string name="exchange_cast_send">Cast на мои устройства</string>
+    <string name="exchange_cast_send_failed">Не все запросы отправлены. Проверьте связь с сервером.</string>
+    <string name="exchange_cast_sent">Отправлено запросов: %1$d</string>
+    <string name="exchange_cast_unknown_device">Другое устройство</string>
+    <string name="exchange_devices_device_details">%1$s, %2$s</string>
+    <string name="exchange_devices_device_offline">Не в сети</string>
+    <string name="exchange_devices_device_online">В сети</string>
+    <string name="exchange_portal_link_broadcast">О трансляциях и cast</string>
+    <string name="broadcast_portal_help">Как работает трансляция между устройствами</string>
     <string name="broadcast_control_blank_screen_cd">Закрыть приложение чёрным экраном, не останавливая вещание</string>
     <string name="broadcast_control_stop">Остановить вещание</string>
     <string name="broadcast_control_switch_camera">Сменить камеру</string>
@@ -122,6 +166,8 @@
     <string name="broadcast_entry_mode_video_audio">Камера + звук</string>
     <string name="broadcast_entry_mode_video_only">Только камера</string>
     <string name="broadcast_entry_start">Начать вещание</string>
+    <string name="broadcast_control_file_action">Вещать готовый файл</string>
+    <string name="broadcast_control_screen_action">Вещать экран</string>
     <string name="broadcast_share_copy">Копировать ссылку</string>
     <string name="broadcast_share_export_file">Экспорт в файл</string>
     <string name="broadcast_share_help">Как это смотреть</string>
@@ -158,6 +204,10 @@
     <string name="tile_broadcast_label">Вещание</string>
     <string name="broadcast_notification_title">Вещание звука</string>
     <string name="broadcast_notification_text">Прямое вещание звука активно</string>
+    <string name="broadcast_notification_file_title">Вещание файла</string>
+    <string name="broadcast_notification_file_text">Идёт вещание файла</string>
+    <string name="broadcast_notification_screen_title">Вещание экрана</string>
+    <string name="broadcast_notification_screen_text">Идёт вещание экрана</string>
     <string name="broadcast_action_stop">Остановить</string>
     <string name="broadcast_channel_name">Вещание звука</string>
     <string name="broadcast_channel_description">Уведомления об активном вещании звука</string>
@@ -169,11 +219,14 @@
     <string name="camera_session_consent_channel_name">Запросы камеры с часов</string>
     <string name="unit_bitrate_kbps">%1$s кбит/с</string>
     <string name="stream_send_to_watch_no_reply">Часы не подтвердили получение - проверьте часы</string>
+    <string name="stream_send_to_watch_unplayable">Часы не могут воспроизвести эту трансляцию</string>
+    <string name="stream_send_to_watch_no_reply_update">Часы не ответили. Обновите приложение на часах и попробуйте снова</string>
     <string name="stream_send_to_watch_failed">Часы не смогли сохранить трансляцию</string>
     <string name="stream_open_on_watch_opened">Играет на часах</string>
     <string name="stream_open_on_watch_app_closed">Сохранено на часах - откройте приложение на часах, чтобы включить</string>
     <string name="ok">ОК</string>
     <string name="cancel">Отмена</string>
+    <string name="msg_operation_cancelled">Операция отменена</string>
 
     <!-- Live Broadcast extra S0006 -->
     <string name="broadcast_share_saved">Файл сохранён</string>
@@ -189,6 +242,7 @@
     <string name="broadcast_failed_network">Не удалось начать вещание: не открылся сетевой порт</string>
     <string name="broadcast_failed_encoder">Не удалось начать вещание: на устройстве нет доступного аудиокодера</string>
     <string name="broadcast_failed_capture">Вещание прервано: захват звука остановлен</string>
+    <string name="broadcast_failed_file">Этот файл нельзя вещать - он не открылся или не содержит проигрываемой дорожки</string>
     <string name="broadcast_lens_back">Задняя</string>
     <string name="broadcast_lens_front">Фронтальная</string>
     <string name="broadcast_lens_external">Внешняя</string>
@@ -221,7 +275,14 @@
     <string name="import_playlist_empty">В плейлисте не найдено каналов</string>
     <string name="import_playlist_unsupported">Неподдерживаемый формат плейлиста</string>
     <string name="import_playlist_hls_error">URL является HLS-манифестом, а не плейлистом</string>
-    <string name="import_playlist_failed">Ошибка импорта плейлиста: %1$s</string>
+    <string name="import_playlist_failed_address">Это не веб-адрес. Введите ссылку, которая начинается с http:// или https://</string>
+    <string name="import_playlist_failed_unreachable">Не удалось связаться с адресом плейлиста. Проверьте ссылку и подключение к сети.</string>
+    <string name="import_playlist_failed_timeout">Адрес плейлиста слишком долго не отвечает. Попробуйте позже.</string>
+    <string name="import_playlist_failed_not_found">По этому адресу плейлист не найден. Проверьте ссылку.</string>
+    <string name="import_playlist_failed_server">Адрес плейлиста ответил ошибкой. Попробуйте позже.</string>
+    <string name="import_playlist_failed_too_large">Файл слишком большой для плейлиста (больше 32 МиБ).</string>
+    <string name="import_playlist_failed_media">Этот адрес - прямой эфир, а не плейлист. Добавьте его как канал.</string>
+    <string name="import_playlist_failed_unreadable">Не удалось прочитать плейлист. Проверьте ссылку и попробуйте ещё раз.</string>
     <string name="media_exchange_portal">Обмен медиа и трансляции</string>
     <string name="media_exchange_overview">Обзор портала</string>
     <string name="media_exchange_live_broadcast">Прямые трансляции</string>
@@ -264,9 +325,18 @@
     <string name="import_broadcast_choose_file">Выбрать файл (.fmsbcast, .json)</string>
     <string name="import_broadcast_success">Трансляция импортирована</string>
     <string name="import_broadcast_updated">Адрес трансляции обновлен</string>
-    <string name="import_broadcast_unsupported_version">Эта программа не умеет воспроизводить такую трансляцию</string>
     <string name="import_broadcast_invalid">Недопустимый дескриптор трансляции</string>
+    <string name="stream_broadcast_wait_title">Эта трансляция ещё не началась</string>
+    <string name="stream_broadcast_wait_message">Она начнётся позже. Ссылка действует до %1$s. Пока это окно открыто, приложение проверяет, не началась ли трансляция.</string>
+    <string name="stream_broadcast_wait_started">Трансляция началась.</string>
+    <string name="stream_broadcast_wait_play">Играть</string>
+    <string name="stream_broadcast_link_expired">Эта ссылка на трансляцию больше не действует. Попросите у отправителя новую.</string>
     <string name="stream_not_available">Трансляция недоступна</string>
+    <string name="broadcast_stopped_text">Воспроизведение остановлено. Откройте StreamsPlayer, чтобы узнать причину.</string>
+    <string name="broadcast_stopped_channel_name">Остановленные трансляции</string>
+    <string name="exchange_broadcast_no_route_sealed">Эта трансляция защищена. Её путь через сервер закрыт ключами, которые это устройство не открыло.</string>
+    <string name="exchange_broadcast_no_route_own_network">Эта трансляция доступна только в сети устройства, которое ведёт вещание, и там никто не ответил. Подключитесь к этой сети и повторите.</string>
+    <string name="exchange_broadcast_no_route_unanswered">Эта трансляция не ответила. Проверьте, что вещание идёт и что это устройство может связаться с его сетью или сервером обмена.</string>
     <string name="cert_pin_title">Недоверенный сертификат сервера</string>
     <string name="cert_pin_message">Сервер предоставил сертификат, которому устройство не доверяет (%1$s). Доверять и закрепить сертификат для этой трансляции?</string>
     <string name="cert_pin_accept">Доверять</string>
@@ -303,6 +373,7 @@
     <string name="exchange_refused_capacity">Сервер не может это принять: он достиг своего предела или объект слишком большой, чтобы показать его в списке.</string>
     <string name="exchange_refused_port_unavailable">У сервера нет свободного порта для этой папки.</string>
     <string name="exchange_refused_unavailable">Сейчас устройство или сервер недоступны.</string>
+    <string name="exchange_refused_ended">Трансляция закончилась.</string>
     <string name="exchange_refused_rate_limited">Слишком много попыток подряд.</string>
     <string name="exchange_refused_token_not_stored">Не удалось надёжно сохранить вход этого устройства.</string>
     <string name="exchange_refused_generic">Сервер отказал в этом.</string>
@@ -400,6 +471,7 @@
     <string name="exchange_failure_capacity">Сервер не может это принять: он достиг своего предела или объект слишком большой, чтобы показать его в списке.</string>
     <string name="exchange_failure_port_unavailable">У сервера нет свободного порта для этой папки.</string>
     <string name="exchange_failure_unavailable">Сейчас устройство или сервер недоступны.</string>
+    <string name="exchange_failure_ended">Трансляция закончилась.</string>
     <string name="exchange_failure_rate_limited">Слишком много попыток подряд.</string>
     <string name="exchange_failure_protection_unsupported">Эта папка закрыта PIN-кодом, и эта программа не умеет его запрашивать. Откройте её в программе, которая умеет.</string>
     <string name="exchange_failure_invitation_invalid">Это приглашение не подходит.</string>
@@ -508,4 +580,91 @@
     <string name="about_download_updates">Загрузка и обновления</string>
     <string name="about_related_windows_name">StreamsPlayer для Windows</string>
     <string name="broadcast_control_settings_button">Настройки вещания</string>
+    <!-- S0102: display names of the closed rubric set (STREAM-BANK 2.4); the ids stay English in storage. Same words as the watch. -->
+    <string name="streams_rubric_general">Разное</string>
+    <string name="streams_rubric_news">Новости</string>
+    <string name="streams_rubric_pop">Поп</string>
+    <string name="streams_rubric_religious">Религия</string>
+    <string name="streams_rubric_kids">Детям</string>
+    <string name="streams_rubric_oldies">Ретро</string>
+    <string name="streams_rubric_movies_series">Кино и сериалы</string>
+    <string name="streams_rubric_country_folk">Кантри и фолк</string>
+    <string name="streams_rubric_rock">Рок</string>
+    <string name="streams_rubric_sports">Спорт</string>
+    <string name="streams_rubric_world">Музыка мира</string>
+    <string name="streams_rubric_jazz_blues">Джаз и блюз</string>
+    <string name="streams_rubric_chillout">Чилаут</string>
+    <string name="streams_rubric_electronic">Электроника</string>
+    <string name="streams_rubric_hip_hop">Хип-хоп</string>
+    <string name="streams_rubric_talk">Разговорное</string>
+    <string name="streams_rubric_local_radio">Местное радио</string>
+    <string name="streams_rubric_comedy">Юмор</string>
+    <string name="streams_rubric_classical">Классика</string>
+    <string name="streams_rubric_latin">Латина</string>
+    <string name="streams_rubric_documentary">Документальное</string>
+    <string name="streams_rubric_education">Образование</string>
+    <string name="streams_rubric_test">Тестовые</string>
+    <string name="streams_rubric_rnb_soul">Ритм-н-блюз и соул</string>
+    <string name="streams_rubric_metal">Метал</string>
+    <string name="streams_rubric_webcam">Веб-камеры</string>
+    <string name="streams_rubric_traffic_cams">Дорожные камеры</string>
+    <string name="streams_rubric_reggae">Регги</string>
+    <string name="streams_rubric_shopping">Магазины</string>
+    <string name="streams_rubric_business">Бизнес</string>
+    <string name="streams_rubric_lifestyle">Стиль жизни</string>
+    <string name="streams_rubric_adult">Для взрослых</string>
+    <!-- S0106: the audio visualizer screen and its setting -->
+    <string name="settings_visualize_audio_title">Радио с визуализацией</string>
+    <string name="settings_visualize_audio_subtitle">Радиоканал открывается на весь экран с движущимися волнами и играющим треком. Радио продолжает играть, когда вы закрываете экран.</string>
+    <!-- S0132: the Picture-in-Picture switch of the player, Settings > General -->
+    <string name="settings_pip_title">Картинка в картинке в плеере</string>
+    <string name="settings_pip_subtitle">Видеоканал играет в небольшом окне поверх других приложений, когда вы выходите из приложения. Выключено: окно не открывается, а кнопка в плеере скрыта.</string>
+    <!-- S0135: the watch camera standby switch, Settings > General (noLegal edition only) -->
+    <string name="settings_watch_camera_standby">Разрешить часам видеть мою камеру</string>
+    <string name="settings_watch_camera_standby_summary">Включает камеру сразу, чтобы парные часы могли открыть картинку позже, пока телефон лежит в кармане</string>
+    <string name="settings_watch_camera_standby_failed">Не удалось включить камеру для часов</string>
+    <string name="visualizer_stream_info">Сведения о канале</string>
+    <string name="visualizer_info_address">Адрес: %1$s</string>
+    <string name="visualizer_info_now_playing">Сейчас играет: %1$s</string>
+    <string name="apply">Применить</string>
+    <string name="broadcast_link_password_row">Пароль: %1$s</string>
+    <string name="broadcast_link_password_change">Изменить пароль</string>
+    <!-- S0159 (DEVICE-EXCHANGE item BD): the live broadcast's guests, from the share panel. -->
+    <string name="broadcast_guests_button">Гости</string>
+    <string name="broadcast_guests_title">Выдать трансляцию гостю</string>
+    <string name="broadcast_guests_login_hint">Логин гостя</string>
+    <string name="broadcast_guests_give">Выдать</string>
+    <string name="broadcast_guests_withdraw">Отозвать</string>
+    <string name="broadcast_guests_state_pending">Ждёт ответа сервера</string>
+    <string name="broadcast_guests_state_granted">Выдано</string>
+    <string name="broadcast_guests_state_refused">Сервер отклонил выдачу</string>
+    <string name="broadcast_guests_empty">Гостей пока нет. Введите логин гостя, чтобы выдать ему эту трансляцию.</string>
+    <string name="broadcast_guests_withdraw_cd">Отозвать у %1$s</string>
+    <string name="broadcast_guests_login_invalid">Введите логин гостя: от 3 до 64 латинских букв, цифр, точек, дефисов или подчёркиваний</string>
+    <string name="broadcast_guests_give_failed">У этого гостя трансляция уже есть, или она больше не объявлена через сервер</string>
+    <string name="broadcast_link_password_generate_cd">Создать новый пароль трансляции. Старый перестанет работать</string>
+    <string name="broadcast_link_password_applied">Пароль изменён. Сообщите его отдельно от ссылки - ни ссылка, ни QR-код его не содержат</string>
+    <string name="broadcast_link_password_title">Пароль ссылки</string>
+    <string name="broadcast_link_password_mode_auto">Автоматический</string>
+    <string name="broadcast_link_password_mode_none">Без пароля</string>
+    <string name="broadcast_link_password_mode_custom">Свой</string>
+    <string name="broadcast_link_password_field_hint">Пароль</string>
+    <string name="broadcast_link_password_show_cd">Показать пароль</string>
+    <string name="broadcast_link_password_generate">Сгенерировать новый</string>
+    <string name="broadcast_link_password_none_note">Трансляцию сможет открыть каждый, у кого есть ссылка</string>
+    <string name="broadcast_link_password_weak_hint">Короткий пароль легко подобрать</string>
+    <string name="broadcast_link_password_error_empty">Введите пароль или выберите другой вариант</string>
+    <string name="broadcast_link_password_error_too_long">Используйте не больше 64 символов</string>
+    <string name="broadcast_link_password_error_control">Табуляция и перенос строки не могут быть частью пароля</string>
+    <string name="broadcast_link_password_none_row">Пароль: нет</string>
+    <string name="broadcast_link_password_change_cd">Выбрать, как защищена ссылка трансляции</string>
+    <string name="broadcast_link_password_settings_lan">Действует, когда трансляция идёт через сервер обмена</string>
+    <string name="broadcast_link_password_applied_open">Готово. Теперь ссылка открывается без пароля</string>
+    <string name="broadcast_link_password_store_failed">Не удалось сохранить пароль на этом устройстве. Попробуйте ещё раз или выберите другой вариант</string>
+    <string name="broadcast_link_password_saved">Сохранено. Действует для следующей трансляции через сервер обмена</string>
+    <string name="streams_category_live_tv">Прямое ТВ</string>
+    <string name="streams_category_on_demand_video">Видео по запросу</string>
+    <string name="streams_category_test_streams">Тестовые трансляции</string>
+    <!-- STRMOB-0192: the slogan of the startup brand frame, under the launcher icon at cold start. -->
+    <string name="splash_slogan">«Вижу и слушаю здесь..»</string>
 </resources>

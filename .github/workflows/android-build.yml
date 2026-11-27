@@ -81,6 +81,10 @@ jobs:
           SP_STORE_PASSWORD: ${{ inputs.build_type == 'release' && secrets.STREAMSPLAYER_STORE_PASSWORD || '' }}
           SP_KEY_ALIAS: ${{ inputs.build_type == 'release' && secrets.STREAMSPLAYER_KEY_ALIAS || '' }}
           SP_KEY_PASSWORD: ${{ inputs.build_type == 'release' && secrets.STREAMSPLAYER_KEY_PASSWORD || '' }}
+          SP_UPLOAD_KEYSTORE_BASE64: ${{ inputs.build_type == 'release' && inputs.flavor == 'store' && secrets.STREAMSPLAYER_UPLOAD_KEYSTORE_BASE64 || '' }}
+          SP_UPLOAD_STORE_PASSWORD: ${{ inputs.build_type == 'release' && inputs.flavor == 'store' && secrets.STREAMSPLAYER_UPLOAD_STORE_PASSWORD || '' }}
+          SP_UPLOAD_KEY_ALIAS: ${{ inputs.build_type == 'release' && inputs.flavor == 'store' && secrets.STREAMSPLAYER_UPLOAD_KEY_ALIAS || '' }}
+          SP_UPLOAD_KEY_PASSWORD: ${{ inputs.build_type == 'release' && inputs.flavor == 'store' && secrets.STREAMSPLAYER_UPLOAD_KEY_PASSWORD || '' }}
         run: |
           chmod +x gradlew
           ./tools/ci/build-packages.ps1 -BuildType $env:SP_BUILD_TYPE -Flavor $env:SP_FLAVOR -Module $env:SP_MODULE

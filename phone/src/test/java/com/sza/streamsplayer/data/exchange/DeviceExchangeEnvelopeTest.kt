@@ -102,7 +102,7 @@ class DeviceExchangeEnvelopeTest {
             val envelope = DeviceExchangeEnvelope.of(type)
             assertEquals(envelope, DeviceExchangeEnvelope.decode(envelope.encode()))
         }
-        assertEquals(32, DeviceExchangeEnvelope.KNOWN_TYPES.size)
+        assertEquals(35, DeviceExchangeEnvelope.KNOWN_TYPES.size)
         assertFalse(DeviceExchangeEnvelope.decode("""{"schemaVersion":2,"type":"ping"}""").isKnown)
     }
 

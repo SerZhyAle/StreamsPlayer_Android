@@ -20,6 +20,9 @@ enum class ExchangeMessage(val code: String, val kind: Kind, val step: ExchangeC
 
     /** A `refused.reason` and also a reason of a `cast-result`; the table row is the same. */
     UNAVAILABLE("unavailable", Kind.WIRE, ExchangeCheckStep.PC_ASLEEP),
+
+    /** A tunnel `connect` refused for a broadcast that ended (item DY): a deliberate end, never a lost connection. */
+    ENDED("ended", Kind.WIRE, null),
     RATE_LIMITED("rate-limited", Kind.WIRE, ExchangeCheckStep.SIGN_IN_RATE),
     PROTECTION_UNSUPPORTED("protection-unsupported", Kind.WIRE, null),
     INVITATION_INVALID("invitation-invalid", Kind.WIRE, ExchangeCheckStep.INVITATION),

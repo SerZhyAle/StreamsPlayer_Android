@@ -19,6 +19,13 @@ internal data class StreamStallObservation(
     val isLoading: Boolean,
     /** Carried for the archive, not the decision - a no-evidence line has to name a live one (S1467). */
     val isLive: Boolean,
+    /**
+     * The stream has reached STATE_READY at least once since the caller prepared it (STREAM-BANK 06
+     * section 6.1). The caller keeps the flag across its own watchdog recoveries and clears it only
+     * when the user starts the stream again, so a stall after the first READY is never read as a
+     * first connection.
+     */
+    val hasReachedReady: Boolean,
 )
 
 /**
@@ -31,6 +38,12 @@ internal enum class StreamStallReason(val diagnostic: String) {
     RENDERED_FRAMES_FROZEN("rendered frames frozen"),
     POSITION_FROZEN("position frozen"),
     BUFFERING_TIMEOUT("buffering timeout"),
+
+    /**
+     * STREAM-BANK 06 section 6.1: a stream that never reached READY since it was prepared. The caller
+     * surfaces the section 5.4 dialog at once and spends no watchdog recovery.
+     */
+    FIRST_CONNECTION_TIMEOUT("first connection timeout"),
 }
 
 /**
@@ -138,6 +151,11 @@ internal class StreamStallRule(
      * loading keeps the leg alive. The elapsed-time check is not the scheduler's job done twice: it
      * is what keeps the deadline on the caller's monotonic clock, and it is unreachable in
      * production because the caller only asks after its own delay has fired.
+     *
+     * STREAM-BANK 06 section 6.1: the same deadline on a stream that has not reached READY since it
+     * was prepared answers [StreamStallReason.FIRST_CONNECTION_TIMEOUT] instead, so the caller shows
+     * its dialog without spending a recovery. The re-arm above stays: a first connection whose buffer
+     * is genuinely growing is not bounded here.
      */
     fun onBufferingDeadline(observation: StreamStallObservation, nowMs: Long): StreamStallOutcome {
         val armedAtMs = bufferingArmedAtMs
@@ -148,6 +166,8 @@ internal class StreamStallRule(
         val deadlineReached = nowMs - armedAtMs >= bufferingTimeoutMs
         return if (stillFilling || !deadlineReached) {
             StreamStallOutcome.Progressing
+        } else if (!observation.hasReachedReady) {
+            StreamStallOutcome.Stalled(StreamStallReason.FIRST_CONNECTION_TIMEOUT)
         } else {
             StreamStallOutcome.Stalled(StreamStallReason.BUFFERING_TIMEOUT)
         }

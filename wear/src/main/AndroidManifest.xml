@@ -51,10 +51,23 @@
             <intent-filter><action android:name="androidx.media3.session.MediaSessionService" /></intent-filter>
         </service>
         <service android:name=".service.VoiceRecordingService" android:exported="false" android:foregroundServiceType="microphone" />
+        <!-- S0130 (the donor's S2550 ADR-6): the window the listening-request notification opens. Not exported:
+             only the notification reaches it, and the microphone is started from this window and nowhere else. -->
+        <activity android:name=".ui.listen.ListenRequestActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <service android:name=".tile.WearStreamTileService" android:exported="true" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER" android:label="@string/sp_channels">
             <intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" /></intent-filter>
             <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/tile_preview_stream" />
         </service>
+        <receiver android:name=".service.WearExchangeCastActionReceiver" android:exported="false" />
+        <!-- STRMOB-0200: the no-UI door of the consent notification's Allow and Decline (REMOTE-CONTROL rule 10). Not
+             exported: only the notification reaches it, so no remote request answers its own consent. -->
+        <activity
+            android:name=".ui.remotecontrol.RemoteCommandConsentActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 
 </manifest>

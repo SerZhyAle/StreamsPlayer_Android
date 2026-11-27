@@ -146,10 +146,6 @@ object SupportIntentFactory {
         return Intent(Intent.ACTION_VIEW, Uri.parse("$PLAY_WEB_URI_PREFIX$pkg"))
     }
 
-    /** Default subject prefix used when callers do not pass an explicit one. */
-    fun defaultBugSubject(): String =
-        "FastMediaSorter ${BuildConfig.VERSION_NAME} bug report"
-
     /** Append the app version so every support email names the build it came from. */
     fun versionedSubject(subject: String): String {
         val version = BuildConfig.VERSION_NAME

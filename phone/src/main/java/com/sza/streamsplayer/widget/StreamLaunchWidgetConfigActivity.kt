@@ -25,11 +25,13 @@ import com.sza.streamsplayer.ui.common.help.HelpOpenManager
 import com.sza.streamsplayer.ui.common.help.HelpSurfaceIds
 import com.sza.streamsplayer.ui.common.help.HelpTooltipManager
 import com.sza.streamsplayer.databinding.ItemWidgetConfigChannelBinding
-import com.sza.streamsplayer.domain.usecase.streams.ObserveStreamSourcesUseCase
+import com.sza.streamsplayer.domain.usecase.streams.ObserveStreamCatalogSnapshotUseCase
 import com.sza.streamsplayer.ui.streams.RowDiffBudget
+import com.sza.streamsplayer.ui.streams.helpers.StreamTopicRubricCatalog
 import com.sza.streamsplayer.ui.streams.helpers.StreamWidgetResolveManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,7 +48,7 @@ class StreamLaunchWidgetConfigActivity : AppCompatActivity() {
     lateinit var resolveManager: StreamWidgetResolveManager
 
     @Inject
-    lateinit var observeStreams: ObserveStreamSourcesUseCase
+    lateinit var observeCatalogSnapshot: ObserveStreamCatalogSnapshotUseCase
 
     @Inject
     lateinit var faviconAtlasStore: FaviconAtlasStore
@@ -61,6 +63,7 @@ class StreamLaunchWidgetConfigActivity : AppCompatActivity() {
     private val faviconSlicer by lazy { FaviconAtlasSlicer { faviconAtlasStore.atlasFile() } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.sza.streamsplayer.core.util.ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         _binding = ActivityStreamLaunchWidgetConfigBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -124,7 +127,9 @@ class StreamLaunchWidgetConfigActivity : AppCompatActivity() {
     private fun loadChannels() {
         binding.progressBar.isVisible = true
         lifecycleScope.launch {
-            allChannels = observeStreams().first()
+            // S0127 (S2021): the shared snapshot, so placing several tiles in a row reads the catalog once. A null
+            // value is a read still in flight and is skipped; an empty catalog arrives as an empty list.
+            allChannels = observeCatalogSnapshot().filterNotNull().first()
             atlasCoords = withContext(Dispatchers.IO) { faviconAtlasStore.coords() }
             binding.progressBar.isVisible = false
             filterChannels(binding.etSearch.text?.toString().orEmpty())
@@ -210,7 +215,9 @@ class StreamLaunchWidgetConfigActivity : AppCompatActivity() {
                 binding.tvChannelTitle.text = channel.title
                 val subtitleParts = listOfNotNull(
                     channel.mediaKind.takeIf { it.isNotBlank() },
-                    (channel.topic ?: channel.category)?.takeIf { it.isNotBlank() },
+                    (StreamTopicRubricCatalog.label(itemView.context, channel.topic)
+                        ?: com.sza.streamsplayer.ui.streams.helpers.StreamCategoryCatalog.label(itemView.context, channel.category))
+                        ?.takeIf { it.isNotBlank() },
                 )
                 binding.tvChannelSubtitle.text = subtitleParts.joinToString(" • ")
                 binding.tvChannelSubtitle.isVisible = subtitleParts.isNotEmpty()

@@ -51,6 +51,7 @@ class HelpPageActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.sza.streamsplayer.core.util.ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         binding = ActivityHelpPageBinding.inflate(layoutInflater)
         setContentView(binding.root)

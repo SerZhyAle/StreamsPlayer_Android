@@ -374,7 +374,7 @@ def scene_radio(adb, ui, fixtures, run_dir, by_id, uid):
                         json.dumps(events['holds_after_stop'])))
     path = os.path.join(run_dir, 'SC-07-events.json')
     _write_json(path, events)
-    verdicts = [_judge_scene('SC-07 P4 radio playing (sampler)', [by_id[i] for i in ('B-4a', 'B-5a', 'B-5b', 'B-7a')], run_dir, 'playing', 60,
+    verdicts = [_judge_scene('SC-07 P4 radio playing (sampler)', [by_id[i] for i in ('B-4a-radio', 'B-5a', 'B-5b', 'B-7a')], run_dir, 'playing', 60,
                              sampler_csv=sampling.csv, control_csv=os.path.join(run_dir, 'control.csv')),
                 _judge_scene('SC-07 P3 release after stop', [by_id['B-6']], run_dir, 'playing', 0,
                              events=path if events['codec_release_ms'] is not None else None)]
@@ -448,7 +448,7 @@ def scene_video(adb, ui, fixtures, run_dir, by_id, uid, scene, title, prefix, se
     path = os.path.join(run_dir, f'{scene}-{slug}-events.json')
     _write_json(path, events)
     verdicts = ([_judge_scene(f'{scene} P1 frames ({title})', [by_id['B-3']], run_dir, 'playing', 0, frames=frames_path)] if frames_path else []) + [
-                _judge_scene(f'{scene} P4 playing ({title})', [by_id[i] for i in ('B-4a', 'B-5a', 'B-5b')], run_dir, 'playing', 30,
+                _judge_scene(f'{scene} P4 playing ({title})', [by_id[i] for i in ('B-4a-hls', 'B-5a', 'B-5b')], run_dir, 'playing', 30,
                              sampler_csv=sampling.csv, control_csv=os.path.join(run_dir, 'control.csv')),
                 _judge_scene(f'{scene} P3 release ({title})', [by_id['B-6']], run_dir, 'playing', 0,
                              events=path if events['codec_release_ms'] is not None else None),
@@ -463,6 +463,10 @@ def scene_failures(adb, ui, fixtures, run_dir, by_id, uid):
     tail = sampler_module.LogTail(adb, os.path.join(run_dir, 'SC-21.logcat.txt'))
     tail.start()
     pid_before = pid_of(adb)
+    base_codecs = holds(adb, uid, pid_before).get('codecs') or 0
+    # P3/P4 (the phase B exit action item, 2026-11-13): the counters over the fault scene, a window as long as the
+    # scene takes (ten faults of ~20 s plus the two 60 s silent ones and the no-network step)
+    sampling = Sampling(adb, run_dir, 'SC-21-faults', max(60, int(420 * time_scale))).start()
     try:
         for title, url, fault in streams.FAULTS:
             _, row = find_row(ui, title)
@@ -526,12 +530,15 @@ def scene_failures(adb, ui, fixtures, run_dir, by_id, uid):
         print(f'  fault no network: toast {toast} retry {entry["retry_ok_ms"]} ms')
     finally:
         tail.stop()
+    release_ms, after = release_after(adb, uid, base_codecs)
+    sampling.join()
     log = open(os.path.join(run_dir, 'SC-21.logcat.txt'), encoding='utf-8', errors='replace').read()
     own = [line for line in log.splitlines() if PACKAGE in line or 'streamsplayer' in line.lower() or 'Stream' in line]
     leaks = unredacted(log)
     surfaced = [r['toast']['ms'] for r in results if r.get('toast')]
     events = {'faults': results, 'error_surface_ms': surfaced, 'floor_ms': 300.0, 'unredacted_urls': leaks[:20],
-              'crashed': pid_of(adb) != pid_before, 'log_lines': len(own)}
+              'crashed': pid_of(adb) != pid_before, 'log_lines': len(own), 'release_after_faults_ms': release_ms,
+              'holds_after_faults': after}
     path = os.path.join(run_dir, 'SC-21-events.json')
     _write_json(path, events)
     for r in results:
@@ -541,8 +548,12 @@ def scene_failures(adb, ui, fixtures, run_dir, by_id, uid):
         checks.append(check(f'{r["fault"]}: the next channel plays without a restart', r.get('retry_ok_ms') is not None, f'{r.get("retry_ok_ms")} ms'))
     checks.append(check('no whole fixture URL in the log', not leaks, '; '.join(leaks[:5]) or 'none'))
     checks.append(check('the process survived every fault', not events['crashed'], f'pid {pid_before} -> {pid_of(adb)}'))
+    checks.append(check('after the faults nothing is held: no decoder, wake lock, audio focus or foreground service', release_ms is not None,
+                        f'{release_ms} ms, {json.dumps(after)}'))
     return [_judge_scene('SC-21 P1 error surfacing (B-10)', [by_id['B-10']], run_dir, 'playing', 0, events=path),
-            outcome_verdict('SC-21 P2 wrapped errors', checks)]
+            _judge_scene('SC-21 P4 fault scene (sampler)', [by_id[i] for i in ('B-5a', 'B-5b')], run_dir, 'playing', 30,
+                         sampler_csv=sampling.csv, control_csv=os.path.join(run_dir, 'control.csv')),
+            outcome_verdict('SC-21 P2/P3 wrapped errors and release', checks)]
 
 
 def scene_storms(adb, ui, fixtures, run_dir, by_id, uid):

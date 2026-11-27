@@ -74,4 +74,8 @@ data class StreamSourceEntity(
     // S0018: nullable bindings to the local exchange account entry and the server's broadcastId.
     val exchangeEntryId: String? = null,
     val exchangeBroadcastId: String? = null
-)
+) {
+    // S4675: a row's address can name a broadcast and carry a user name and password, so it is not printed.
+    override fun toString(): String =
+        "StreamSourceEntity(id=$id, title=$title, mediaKind=$mediaKind, sourceOrigin=$sourceOrigin)"
+}

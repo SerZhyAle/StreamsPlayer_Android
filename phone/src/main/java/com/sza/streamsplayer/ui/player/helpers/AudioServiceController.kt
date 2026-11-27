@@ -3,13 +3,20 @@ package com.sza.streamsplayer.ui.player.helpers
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
+import com.sza.streamsplayer.core.playback.StreamFailureSignal
+import com.sza.streamsplayer.core.playback.resilience.StreamFailureReason
 import com.sza.streamsplayer.ui.player.AudioPlaybackService
 import timber.log.Timber
 
@@ -23,6 +30,27 @@ class AudioServiceController(
     private val controllerLock = Any()
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var mediaController: MediaController? = null
+
+    /**
+     * S0146: called on the main thread with the reason and url of a stream the service ended in failure
+     * ([StreamFailureSignal]). Set by the inline audio host; null ignores the signal.
+     */
+    var onStreamFailure: ((reason: StreamFailureReason?, url: String) -> Unit)? = null
+
+    private val controllerListener = object : MediaController.Listener {
+        override fun onCustomCommand(
+            controller: MediaController,
+            command: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (command.customAction != StreamFailureSignal.ACTION) {
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            }
+            val url = StreamFailureSignal.urlOf(args)
+            if (url != null) onStreamFailure?.invoke(StreamFailureSignal.reasonOf(args), url)
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+    }
 
     /** Whether the controller is currently connected to the service */
     val isConnected: Boolean
@@ -153,7 +181,9 @@ class AudioServiceController(
                 context,
                 ComponentName(context, AudioPlaybackService::class.java),
             )
-            val future = MediaController.Builder(context, sessionToken).buildAsync()
+            val future = MediaController.Builder(context, sessionToken)
+                .setListener(controllerListener)
+                .buildAsync()
             controllerFuture = future
             return ControllerConnectionRequest.FutureRequest(future)
         }

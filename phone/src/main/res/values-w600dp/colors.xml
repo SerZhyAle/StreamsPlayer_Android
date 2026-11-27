@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="browse_scroll_button_tint" type="color">@color/white</item>
+</resources>

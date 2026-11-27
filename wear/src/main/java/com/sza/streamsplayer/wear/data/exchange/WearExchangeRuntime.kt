@@ -3,7 +3,10 @@ package com.sza.streamsplayer.wear.data.exchange
 import com.google.gson.Gson
 import com.sza.streamsplayer.broadcast.BroadcastMode
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
+import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorSerializer
 import com.sza.streamsplayer.data.broadcast.BroadcastEndpointDto
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialRegistry
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastLinkChoice
 import com.sza.streamsplayer.data.exchange.ExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountState
 import com.sza.streamsplayer.data.exchange.publish.BroadcastExchangePublisher
@@ -13,9 +16,13 @@ import com.sza.streamsplayer.wear.di.ApplicationScope
 import com.sza.streamsplayer.wear.domain.broadcast.WearBroadcastSessionState
 import com.sza.streamsplayer.wear.domain.broadcast.WearBroadcastSessionStateHolder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
@@ -31,13 +38,35 @@ class WearExchangeRuntime @Inject constructor(
     private val broadcast: WearBroadcastSessionStateHolder,
     val presence: WearExchangePresence,
     private val network: com.sza.streamsplayer.wear.domain.repository.WearNetworkChannelMonitor,
+    private val cast: com.sza.streamsplayer.wear.service.helpers.WearExchangeCastCoordinator,
+    private val credentials: BroadcastCredentialRegistry,
+    private val descriptorSerializer: BroadcastDescriptorSerializer,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
     val publishState = publisher.state
+    val published = publisher.published
+    val linkPassword: StateFlow<String?> = credentials.revision
+        .map { credentials.linkPair?.password }
+        .stateIn(scope, SharingStarted.Eagerly, credentials.linkPair?.password)
+
+    fun qrPayload(live: WearBroadcastSessionState.Live): String {
+        val currentPublished = publisher.published.value ?: return live.descriptorQrPayload
+        val descriptor = Gson().fromJson(live.descriptorJson, BroadcastDescriptorDto::class.java)
+        val outward = publisher.outwardDescriptor(descriptor.copy(endpoints = currentPublished.endpoints))
+        return descriptorSerializer.serializeCompressed(outward)
+    }
 
     /** DEVICE-EXCHANGE 1.6 item DS: the watch's one entry is its outgoing entry while it is connected and may produce. */
     suspend fun hasOutgoingEntry(): Boolean = store.getAccountEntry()?.let(::mayProduce) == true
+
+    /**
+     * The wearer's stop of a live broadcast is a deliberate end (LIVE-BROADCAST item T, DEVICE-EXCHANGE item DX): the
+     * service calls this before it stops the LAN server, so `broadcast-end` and the relay upload's clean end go out
+     * while the stream is still served. Bounded, and nothing is waited for without a control stream; the holders let go
+     * when the session state leaves `Live` below. True when `broadcast-end` was written.
+     */
+    suspend fun endBroadcastDeliberately(): Boolean = publisher.announceDeliberateEnd()
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
@@ -79,10 +108,15 @@ class WearExchangeRuntime @Inject constructor(
                     tunnelPort = { if (it == "http") live.endpoint.port else null },
                     holdPresence = true, relaySourceUrl = live.endpoint.url,
                     minimumServerListeners = 1, lanListeners = { broadcast.lanListeners.value },
+                    linkChoice = BroadcastLinkChoice.Generated,
                 ))
             }
         }
         scope.launch { broadcast.lanListeners.collect { publisher.updateLanListeners(it) } }
+        // S0098, DEVICE-EXCHANGE 7.8: offers are heard while the stream is held; an accepted cast holds it for its
+        // `cast-stop`, as the donor's presence policy does with the coordinator's playing flag.
+        scope.launch { cast.follow() }
+        scope.launch { cast.playing.collect { control.updatePlaybackActive(it) } }
     }
 
     private fun mayProduce(entry: ExchangeAccountEntry) = entry.state == ExchangeAccountState.Connected && !entry.isGuest

@@ -4,9 +4,9 @@
   "elements": [
     { "id": "viewfinder", "viewId": "qrPreview" },
     { "id": "hint", "viewId": "tvQrHint" },
-    { "id": "help", "viewId": "btnQrHelp", "labelKey": "help" },
+    { "id": "help", "viewId": "btnQrHelp", "labelKey": "help", "glyph": "app.help" },
     { "id": "paste", "viewId": "btnQrPaste", "labelKey": "qr_scanner_paste_instead" },
-    { "id": "close", "viewId": "btnQrClose", "labelKey": "qr_scanner_close" }
+    { "id": "close", "viewId": "btnQrClose", "labelKey": "qr_scanner_close", "glyph": "nav.close" }
   ],
   "related": [
     { "help": "catalog" },

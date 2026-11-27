@@ -1,11 +1,15 @@
 package com.sza.streamsplayer.wear.service
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Bundle
+import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.media3.common.AudioAttributes
@@ -14,14 +18,25 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.wear.ongoing.OngoingActivity
+import androidx.wear.ongoing.Status
+import com.google.common.collect.ImmutableList
+import com.sza.streamsplayer.wear.MainActivity
 import com.sza.streamsplayer.wear.R
 import com.sza.streamsplayer.wear.core.notification.NotificationIcons
 import com.sza.streamsplayer.wear.core.notification.WearNotificationIds
+import com.sza.streamsplayer.wear.domain.model.WearLaunchTarget
+import com.sza.streamsplayer.wear.domain.model.WearTileTargetRef
+import com.sza.streamsplayer.wear.domain.model.normalizeWearStreamUrl
+import com.sza.streamsplayer.wear.domain.model.writeTo
 import com.sza.streamsplayer.wear.domain.playback.WEAR_PLAYBACK_STALL_TIMEOUT_MS
 import com.sza.streamsplayer.wear.domain.playback.WearBackgroundSession
 import com.sza.streamsplayer.wear.domain.playback.WearBackgroundSessionState
@@ -45,6 +60,9 @@ import javax.inject.Inject
 
 /** The typed startForeground overload does not exist below API 29; there the type is simply absent. */
 private const val FOREGROUND_SERVICE_TYPE_NONE = 0
+private const val ONGOING_STATUS_TEMPLATE = "#station#"
+private const val ONGOING_STATUS_PART = "station"
+private const val CONTENT_INTENT_REQUEST_CODE = 4204
 
 /**
  * S2166: owner of the watch's playback session (ADR-2).
@@ -62,6 +80,7 @@ private const val FOREGROUND_SERVICE_TYPE_NONE = 0
  * visible beside every other notification this module can post.
  */
 @AndroidEntryPoint
+@OptIn(UnstableApi::class)
 class WearPlaybackService : MediaSessionService() {
 
     @Inject
@@ -82,6 +101,7 @@ class WearPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
     private var isStopping = false
+    private var currentStationTitle: String? = null
 
     /**
      * The hold outlives the screen that opened the stream, so it hangs on the service's own scope and
@@ -138,6 +158,11 @@ class WearPlaybackService : MediaSessionService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val file = playbackSetManager.currentSet.value?.current
             if (file != null && mediaItem != null) {
+                val title = file.title?.takeIf { it.isNotBlank() } ?: file.name
+                currentStationTitle = title
+                val touchIntent = buildContentIntent(file.uri.toString())
+                mediaSession?.setSessionActivity(touchIntent)
+                postPlaybackNotification(title, touchIntent)
                 backgroundSessionState.start(
                     WearBackgroundSession(
                         fileId = file.id,
@@ -176,11 +201,25 @@ class WearPlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        val defaultTouchIntent = buildContentIntent(uri = null)
+        val defaultProvider = DefaultMediaNotificationProvider.Builder(this)
+            .setNotificationId(WearNotificationIds.BACKGROUND_PLAYBACK)
+            .setChannelId(CHANNEL_ID)
+            .build()
+            .apply { setSmallIcon(NotificationIcons.STATUS_BAR) }
         setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this)
-                .setNotificationId(WearNotificationIds.BACKGROUND_PLAYBACK)
-                .setChannelId(CHANNEL_ID)
-                .build()
+            WearOngoingMediaNotificationProvider(
+                delegate = defaultProvider,
+                resolveTitle = { session ->
+                    session.player.mediaMetadata.title?.toString()?.takeIf { it.isNotBlank() }
+                        ?: currentStationTitle
+                        ?: getString(R.string.wear_background_playback)
+                },
+                resolveTouchIntent = { session -> session.sessionActivity ?: defaultTouchIntent },
+                attachOngoing = { builder, title, touchIntent ->
+                    attachOngoingActivity(builder, title, touchIntent)
+                }
+            )
         )
         val exoPlayer = buildPlayer()
         player = exoPlayer
@@ -197,10 +236,11 @@ class WearPlaybackService : MediaSessionService() {
         // The session sees the set-aware wrapper, the service keeps the raw player: only the wrapper
         // can answer NEXT and PREVIOUS on a one-item player, and only the raw one can be released.
         mediaSession = MediaSession.Builder(this, WearPlaybackSetPlayer(exoPlayer, playbackSetManager))
+            .setSessionActivity(defaultTouchIntent)
             .build()
         // Before any item loads: a foreground service that has not posted its notification within the
         // platform's window is killed, and loading the first item is exactly what can outlast it.
-        startInForeground()
+        startInForeground(defaultTouchIntent)
     }
 
     /**
@@ -245,10 +285,21 @@ class WearPlaybackService : MediaSessionService() {
                 isPlaying = true
             )
         )
-        val file = playbackSetManager.currentSet.value?.current
-        val title = file?.title?.takeIf { it.isNotBlank() }
+        // A handed title names an item outside the playback set - a cast broadcast - so the set's current file,
+        // whatever it is, must not lend it a title or artwork.
+        val handedTitle = intent.getStringExtra(EXTRA_TITLE)
+        val stationName = intent.getStringExtra(EXTRA_STATION_NAME)?.takeIf { it.isNotBlank() }
+        val file = if (handedTitle == null) playbackSetManager.currentSet.value?.current else null
+        val title = handedTitle
+            ?: file?.title?.takeIf { it.isNotBlank() }
             ?: file?.name
+            ?: stationName
             ?: getString(R.string.wear_background_playback)
+        currentStationTitle = title
+        val touchIntent = buildContentIntent(uri)
+        Timber.d("S0153: WearPlaybackService ongoing playback title=%s hasUri=%s", title, uri.isNotBlank())
+        mediaSession?.setSessionActivity(touchIntent)
+        postPlaybackNotification(title, touchIntent)
         val artist = file?.artist?.takeIf { it.isNotBlank() }
         val metadataBuilder = MediaMetadata.Builder()
             .setTitle(title)
@@ -360,19 +411,68 @@ class WearPlaybackService : MediaSessionService() {
             .also { it.addListener(playerListener) }
     }
 
-    private fun startInForeground() {
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.wear_background_playback))
-            .setSmallIcon(NotificationIcons.STATUS_BAR)
-            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
-            .setOngoing(true)
-            .setSilent(true)
-            .build()
+    private fun startInForeground(touchIntent: PendingIntent) {
+        val title = currentStationTitle ?: getString(R.string.wear_background_playback)
+        val notification = buildPlaybackNotification(title, touchIntent)
         ServiceCompat.startForeground(
             this,
             WearNotificationIds.BACKGROUND_PLAYBACK,
             notification,
             foregroundServiceType()
+        )
+    }
+
+    private fun postPlaybackNotification(title: String, touchIntent: PendingIntent) {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        try {
+            manager.notify(WearNotificationIds.BACKGROUND_PLAYBACK, buildPlaybackNotification(title, touchIntent))
+        } catch (e: SecurityException) {
+            Timber.w(e, "WearPlaybackService: cannot update notification without permission")
+        }
+    }
+
+    private fun buildPlaybackNotification(title: String, touchIntent: PendingIntent): Notification {
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(title)
+            .setSmallIcon(NotificationIcons.STATUS_BAR)
+            .setContentIntent(touchIntent)
+            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .setOngoing(true)
+            .setSilent(true)
+        attachOngoingActivity(builder, title, touchIntent)
+        return builder.build()
+    }
+
+    private fun attachOngoingActivity(
+        builder: NotificationCompat.Builder,
+        title: String,
+        touchIntent: PendingIntent
+    ) {
+        val status = Status.Builder()
+            .addTemplate(ONGOING_STATUS_TEMPLATE)
+            .addPart(ONGOING_STATUS_PART, Status.TextPart(title))
+            .build()
+        OngoingActivity.Builder(this, WearNotificationIds.BACKGROUND_PLAYBACK, builder)
+            .setStaticIcon(NotificationIcons.STATUS_BAR)
+            .setTouchIntent(touchIntent)
+            .setStatus(status)
+            .setTitle(title)
+            .build()
+            .apply(this)
+    }
+
+    private fun buildContentIntent(uri: String?): PendingIntent {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (!uri.isNullOrBlank()) {
+                WearLaunchTarget.Open(WearTileTargetRef.Stream(normalizeWearStreamUrl(uri))).writeTo(this)
+            }
+        }
+        return PendingIntent.getActivity(
+            this,
+            CONTENT_INTENT_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
@@ -423,6 +523,8 @@ class WearPlaybackService : MediaSessionService() {
         private const val EXTRA_POSITION_MS = "com.sza.streamsplayer.wear.extra.POSITION_MS"
         private const val EXTRA_STREAM_MEDIA_KIND = "com.sza.streamsplayer.wear.extra.STREAM_MEDIA_KIND"
         private const val EXTRA_FILE_ID = "com.sza.streamsplayer.wear.extra.FILE_ID"
+        private const val EXTRA_TITLE = "com.sza.streamsplayer.wear.extra.TITLE"
+        private const val EXTRA_STATION_NAME = "com.sza.streamsplayer.wear.extra.STATION_NAME"
 
         /** The id the audio screen uses for "no file", so a session with none matches no screen. */
         const val NO_FILE_ID = -1L
@@ -432,7 +534,9 @@ class WearPlaybackService : MediaSessionService() {
             fileId: Long,
             mediaUri: String,
             positionMs: Long,
-            streamMediaKind: String?
+            streamMediaKind: String?,
+            title: String? = null,
+            stationName: String? = null
         ): Intent =
             Intent(context, WearPlaybackService::class.java)
                 .setAction(ACTION_START)
@@ -440,8 +544,46 @@ class WearPlaybackService : MediaSessionService() {
                 .putExtra(EXTRA_MEDIA_URI, mediaUri)
                 .putExtra(EXTRA_POSITION_MS, positionMs)
                 .putExtra(EXTRA_STREAM_MEDIA_KIND, streamMediaKind)
+                .putExtra(EXTRA_TITLE, title)
+                .putExtra(EXTRA_STATION_NAME, stationName)
 
         fun stopIntent(context: Context): Intent =
             Intent(context, WearPlaybackService::class.java).setAction(ACTION_STOP)
+    }
+
+    /**
+     * Wraps Media3's [DefaultMediaNotificationProvider] so every refreshed media notification
+     * retains the Wear OS [OngoingActivity] bundle (WO-V4, S0153).
+     */
+    private inner class WearOngoingMediaNotificationProvider(
+        private val delegate: DefaultMediaNotificationProvider,
+        private val resolveTitle: (MediaSession) -> String,
+        private val resolveTouchIntent: (MediaSession) -> PendingIntent,
+        private val attachOngoing: (NotificationCompat.Builder, String, PendingIntent) -> Unit
+    ) : MediaNotification.Provider {
+
+        override fun createNotification(
+            mediaSession: MediaSession,
+            mediaButtonPreferences: ImmutableList<CommandButton>,
+            actionFactory: MediaNotification.ActionFactory,
+            onNotificationChangedCallback: MediaNotification.Provider.Callback
+        ): MediaNotification {
+            val created = delegate.createNotification(
+                mediaSession,
+                mediaButtonPreferences,
+                actionFactory,
+                onNotificationChangedCallback
+            )
+            val ongoingCarrier = NotificationCompat.Builder(this@WearPlaybackService, CHANNEL_ID)
+            attachOngoing(ongoingCarrier, resolveTitle(mediaSession), resolveTouchIntent(mediaSession))
+            created.notification.extras.putAll(ongoingCarrier.extras)
+            return created
+        }
+
+        override fun handleCustomCommand(session: MediaSession, action: String, extras: Bundle): Boolean =
+            delegate.handleCustomCommand(session, action, extras)
+
+        override fun getNotificationChannelInfo(): MediaNotification.Provider.NotificationChannelInfo =
+            delegate.notificationChannelInfo
     }
 }

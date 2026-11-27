@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wear_listen_refusal_not_asked">Годинник не зміг запитати: увімкніть на ньому сповіщення для StreamsPlayer.</string>
+    <string name="wear_listen_refusal_declined">Запит відхилено на годиннику.</string>
+    <string name="wear_listen_refusal_expired">На годиннику ніхто не відповів вчасно.</string>
+    <string name="wear_listen_refusal_capture_failed">Годинник не зміг відкрити мікрофон.</string>
+    <string name="wear_listen_refusal_no_network">Увімкніть Wi-Fi на годиннику - звук іде через Wi-Fi, а не через Bluetooth.</string>
+    <string name="wear_listen_refusal_stopped">Прослуховування зупинено на годиннику.</string>
+    <string name="wear_listen_refusal_busy">Годинник уже віддає звук іншому слухачеві.</string>
+    <string name="wear_listen_refusal_unknown">Годинник відмовив із причини, невідомої цьому телефону.</string>
+    <string name="wear_listen_no_answer">Годинник не відповів.</string>
+    <string name="wear_listen_send_failed">Не вдалося зв\'язатися з годинником.</string>
+    <string name="wear_listen_wifi_lost">Годинник вийшов із Wi-Fi, прослуховування зупинено.</string>
+    <string name="wear_listen_record_saved">Запис збережено в Music/StreamsPlayer</string>
+    <string name="wear_listen_record_saved_fallback">Запис збережено у власну папку Music застосунку</string>
+    <string name="wear_listen_record_failed">Не вдалося зберегти запис</string>
+    <string name="watch_listen_label">Слухати годинник</string>
+    <string name="watch_listen_record_label">Запис з годинника</string>
+    <string name="watch_listen_content_description">Слухати мікрофон спарованого годинника</string>
+    <string name="watch_listen_record_content_description">Слухати мікрофон спарованого годинника й записувати у файл</string>
+    <string name="watch_listen_widget_label">Слухати годинник</string>
+    <string name="watch_listen_widget_description">Слухати спарований годинник і записувати почуте. Потрібен спарований годинник у тій самій мережі Wi-Fi.</string>
+    <string name="watch_listen_state_idle">Не запущено</string>
+    <string name="watch_listen_state_waiting">Чекаємо на годинник</string>
+    <string name="watch_listen_state_listening">Слухаємо</string>
+    <string name="watch_listen_state_recording">Записуємо</string>
+    <string name="watch_listen_media_title">Мікрофон годинника</string>
+</resources>

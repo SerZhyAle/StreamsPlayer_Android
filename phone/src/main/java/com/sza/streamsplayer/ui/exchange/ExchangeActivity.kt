@@ -20,6 +20,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.exchange.ExchangeConnectionString
 import com.sza.streamsplayer.data.exchange.formatUserMessage
 import com.sza.streamsplayer.databinding.ActivityExchangeBinding
@@ -42,6 +43,8 @@ import com.sza.streamsplayer.ui.exchange.model.PendingSignIn
 import com.sza.streamsplayer.ui.player.FullscreenPlayerActivity
 import com.sza.streamsplayer.ui.scanner.ScanQrContract
 import com.sza.streamsplayer.ui.scanner.ScanResult
+import com.sza.streamsplayer.ui.settings.RemoteControlSettingsViewModel
+import com.sza.streamsplayer.ui.settings.helpers.RemoteControlSettingsPanelManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -62,6 +65,7 @@ class ExchangeActivity : AppCompatActivity() {
     private val viewModel: ExchangeViewModel by viewModels()
     private val watchViewModel: WatchExchangeViewModel by viewModels()
     private val driveViewModel: DriveViewModel by viewModels()
+    private val remoteControlViewModel: RemoteControlSettingsViewModel by viewModels()
     private var _binding: ActivityExchangeBinding? = null
     private val binding get() = _binding!!
 
@@ -100,7 +104,6 @@ class ExchangeActivity : AppCompatActivity() {
     private val scanQrLauncher = registerForActivityResult(ScanQrContract()) { result ->
         when (result) {
             is ScanResult.Text -> {
-                Timber.d("S0019: received text from QR scan")
                 applyConnectionString(result.text)
             }
             ScanResult.Denied -> {
@@ -109,20 +112,19 @@ class ExchangeActivity : AppCompatActivity() {
             ScanResult.NoCamera -> {
                 Toast.makeText(this, R.string.qr_scanner_no_camera_message, Toast.LENGTH_LONG).show()
             }
-            ScanResult.Cancelled -> {
-                Timber.d("S0019: QR scan cancelled")
-            }
+            ScanResult.Cancelled -> Unit
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.sza.streamsplayer.core.util.ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         _binding = ActivityExchangeBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        Timber.d("S0019: ExchangeActivity opened")
 
         setupToolbar()
         setupGroups()
+        setupExternalControl()
         setupDirectoryRecycler()
         setupDrive()
         setupSignInControls()
@@ -141,8 +143,12 @@ class ExchangeActivity : AppCompatActivity() {
     private fun handleIntent(intent: Intent?) {
         val connectionString = intent?.getStringExtra(EXTRA_CONNECTION_STRING)
         if (!connectionString.isNullOrBlank()) {
-            Timber.d("S0019: connection string delivered via intent extra")
             applyConnectionString(connectionString)
+        }
+        if (intent?.getBooleanExtra(EXTRA_SIGN_IN_AGAIN, false) == true) {
+            // Read once: the extra is dropped so a later resume of the same window does not ask again.
+            intent.removeExtra(EXTRA_SIGN_IN_AGAIN)
+            viewModel.onSignInAgain()
         }
     }
 
@@ -174,6 +180,12 @@ class ExchangeActivity : AppCompatActivity() {
         sections.register(binding.headerDrive, binding.cardDrive, "exchange__drive", defaultExpanded = true)
         sections.register(binding.headerAccount, binding.groupAccountBody, "exchange__account", defaultExpanded = true)
         sections.register(binding.headerDirectory, binding.layoutDirectory, "exchange__broadcasts", defaultExpanded = true)
+        sections.register(
+            binding.headerExternalControl,
+            binding.groupExternalControlBody,
+            "exchange__external_control",
+            defaultExpanded = true,
+        )
         listOf(
             binding.btnHelpDrive,
             binding.btnHelpAccounts,
@@ -182,6 +194,16 @@ class ExchangeActivity : AppCompatActivity() {
             binding.btnHelpBroadcastList,
             binding.btnHelpBroadcastStart,
         ).forEach { it.exposeAsLink() }
+    }
+
+    /** STRMOB-0196: the External control group - the switch and the way to the External control screen (WINDOW.md section 2). */
+    private fun setupExternalControl() {
+        RemoteControlSettingsPanelManager(
+            this,
+            binding.rowRemoteControlListening,
+            binding.btnOpenExternalControl,
+            remoteControlViewModel,
+        ).bind()
     }
 
     private fun setupDirectoryRecycler() {
@@ -446,7 +468,7 @@ class ExchangeActivity : AppCompatActivity() {
                 }
             } ?: showError(getString(R.string.exchange_error_open_file))
         } catch (e: Exception) {
-            Timber.d(e, "S0019: error reading exchange file")
+            Timber.d(e, "Exchange ui: error reading exchange file")
             showError(getString(R.string.exchange_error_read_file))
         }
     }
@@ -585,6 +607,9 @@ class ExchangeActivity : AppCompatActivity() {
         val container = binding.layoutLockedResources
         container.removeAllViews()
         container.isVisible = rows.isNotEmpty()
+        if (rows.isNotEmpty()) {
+            Timber.d("S0028: showing locked resource rows count=%d", rows.size)
+        }
         for (row in rows) {
             val item = ItemExchangeLockedResourceBinding.inflate(layoutInflater, container, false)
             item.tvLockedName.text = row.name
@@ -666,7 +691,7 @@ class ExchangeActivity : AppCompatActivity() {
         val outcome = broadcastParser.parseDetailed(item.descriptorJson)
         if (outcome is BroadcastDescriptorParser.ParseOutcome.Valid) {
             val url = outcome.dto.url
-            descriptorStore.saveDescriptor(url, outcome.dto.sourceId, outcome.dto)
+            descriptorStore.saveDescriptor(url, outcome.dto.sourceId, outcome.dto, BroadcastDescriptorOrigin.DIRECTORY)
             Timber.d("S0020: playing directory broadcast")
             val playerIntent = Intent(this, FullscreenPlayerActivity::class.java).apply {
                 putExtra(FullscreenPlayerActivity.EXTRA_CHANNEL_URL, url)
@@ -674,7 +699,13 @@ class ExchangeActivity : AppCompatActivity() {
             }
             startActivity(playerIntent)
         } else {
-            Toast.makeText(this, R.string.import_broadcast_unsupported_version, Toast.LENGTH_SHORT).show()
+            // LIVE-BROADCAST 1.1: a higher schema is the format-unsupported row, never "malformed", and the reverse.
+            val text = if (outcome == BroadcastDescriptorParser.ParseOutcome.UnsupportedVersion) {
+                com.sza.streamsplayer.ui.exchange.helpers.ExchangeMessageText.what(ExchangeMessage.FORMAT_UNSUPPORTED)
+            } else {
+                R.string.import_broadcast_invalid
+            }
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -710,5 +741,11 @@ class ExchangeActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_CONNECTION_STRING = "com.sza.streamsplayer.extra.CONNECTION_STRING"
+
+        private const val EXTRA_SIGN_IN_AGAIN = "com.sza.streamsplayer.extra.SIGN_IN_AGAIN"
+
+        /** The exchange screen opened on the sign-in form of the retained entry (the T1 action Sign in again). */
+        fun signInAgainIntent(context: Context): Intent =
+            Intent(context, ExchangeActivity::class.java).putExtra(EXTRA_SIGN_IN_AGAIN, true)
     }
 }

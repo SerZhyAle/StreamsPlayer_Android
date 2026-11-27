@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Довідка - Сервер обміну</title>
 <link rel="stylesheet" href="../help.css">
 </head>
@@ -15,10 +16,13 @@
 </nav>
 <header class="hero">
 <img class="mark-head" src="../img/exchange-mark-full.svg" width="128" height="128" alt="Media Exchange Server">
+<div class="hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
 <h1>Сервер обміну</h1>
+</div>
 </header>
 <h2>Для чого цей екран</h2>
-<p class="lead">Увійдіть до сервера обміну, до якого вам дав доступ його господар, і дивіться прямі трансляції ваших інших пристроїв. У цьому застосунку можна лише ввійти: акаунти створюються у Fast Media Sorter. Ви входите один раз і залишаєтеся в акаунті, доки господар сервера не змінить умови. «Через Google Drive», «Сервер обміну» і «Прямі трансляції» згортаються кожен під своїм заголовком і залишаються такими, якими ви їх залишили.</p>
+<p class="lead">Увійдіть до сервера обміну, до якого вам дав доступ його господар, і дивіться прямі трансляції ваших інших пристроїв. У цьому застосунку можна лише ввійти: акаунти створюються у Fast Media Sorter. Ви входите один раз і залишаєтеся в акаунті, доки господар сервера не змінить умови. «Через Google Drive», «Сервер обміну», «Прямі трансляції» і «Зовнішнє керування» згортаються кожен під своїм заголовком і залишаються такими, якими ви їх залишили.</p>
 <h2>Порядок дій</h2>
 <ol class="order">
 <li>Отримайте від господаря сервера рядок підключення або QR-код. Натисніть «Вставити рядок підключення» <a class="ref" href="#paste">6</a>, «Відкрити файл..» <a class="ref" href="#open-file">7</a> або «Сканувати QR» <a class="ref" href="#scan-qr">8</a>. Форма заповнить сервер і, якщо рядок його містить, ваш логін.</li>
@@ -31,7 +35,9 @@
 <div class="elements">
 <h3>Верхня панель</h3>
 <details class="el" id="help">
-<summary><span class="mk">1</span><span><span class="name">Довідка</span><span class="one">Відкриває цю сторінку.</span></span></summary>
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Довідка</span><span class="one">Відкриває цю сторінку.</span></span></summary>
 <div class="full">
 <p>«Назад» повертає на екран сервера обміну.</p>
 <dl class="facts">
@@ -195,7 +201,7 @@
 <details class="el" id="sign-out">
 <summary><span class="mk">24</span><span><span class="name">Вийти на цьому пристрої</span><span class="one">Виводить цей телефон з акаунта.</span></span></summary>
 <div class="full">
-<p>Телефон забуває свій вхід, а сервер забуває цей телефон. Збережені канали залишаються, а акаунт на сервері зберігається для ваших інших пристроїв. Годинник, підключений через цей телефон, теж виходить з акаунта. Застосунок спершу запитує.</p>
+<p>Телефон забуває свій вхід; коли сервер доступний, сервер забуває цей телефон, а коли ні, запис телефону лишається в списку акаунта, поки інший пристрій не прибере її. Збережені канали залишаються, а акаунт на сервері зберігається для ваших інших пристроїв. Годинник, підключений через цей телефон, теж виходить з акаунта. Застосунок спершу запитує.</p>
 <dl class="facts">
 <dt>Скасування</dt><dd>Знову увійдіть з рядком підключення та паролем.</dd>
 </dl>
@@ -250,6 +256,25 @@
 <p>Вебсторінка про те, як прийняти трансляцію з цього списку. Потрібна мережа.</p>
 </div>
 </details>
+<h3>Зовнішнє керування</h3>
+<details class="el" id="external-control">
+<summary><span class="mk">33</span><span><span class="name">Зовнішнє керування</span><span class="one">Група з перемикачем приймання команд та входом на екран зовнішнього керування.</span></span></summary>
+<div class="full">
+<p>Однакова в усіх програмах сімейства: тут залишаються лише перемикач і вхід на екран «Зовнішнє керування», де знаходяться дозволені пристрої, запити, що чекають на вашу відповідь, і журнал.</p>
+</div>
+</details>
+<details class="el" id="external-listening">
+<summary><span class="mk">34</span><span><span class="name">Приймати команди з моїх інших пристроїв</span><span class="one">Дозволяє дозволеним пристроям надсилати команди цьому телефону.</span></span></summary>
+<div class="full">
+<p>Вимкнено, доки ви не ввімкнете. Ввімкнення тут відкриває екран «Зовнішнє керування» на списку ваших пристроїв, де позначають ті, що можуть просити. Це той самий перемикач, що й на тому екрані.</p>
+</div>
+</details>
+<details class="el" id="external-open">
+<summary><span class="mk">35</span><span><span class="name">Відкрити зовнішнє керування</span><span class="one">Відкриває екран зовнішнього керування.</span></span></summary>
+<div class="full">
+<p>Кнопка працює і за вимкненого приймання команд, і без сервера обміну: екран тоді каже, чого бракує.</p>
+</div>
+</details>
 </div>
 <h2>Пов'язане</h2>
 <ul class="related">
@@ -257,10 +282,11 @@
 <li><a href="qr-scanner.html"><b>Сканувати QR-код</b><span class="pill">Екран</span></a></li>
 <li><a href="broadcast.html"><b>Управління мовленням</b><span class="pill">Екран</span></a></li>
 <li><a href="broadcast-settings.html"><b>Налаштування мовлення</b><span class="pill">Екран</span></a></li>
+<li><a href="external-control.html"><b>Зовнішнє керування</b><span class="pill">Екран</span></a></li>
 <li><a href="index.html"><b>Зміст довідки</b></a></li>
 </ul>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Зміст довідки</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Поставити запитання або повідомити про проблему</a>
 </footer>

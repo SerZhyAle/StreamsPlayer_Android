@@ -16,6 +16,8 @@ import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.UUID
 import java.net.URI
 import java.util.concurrent.TimeUnit
@@ -33,7 +35,7 @@ class ImportStreamPlaylistUseCase @Inject constructor(
         } catch (e: Exception) {
             e.rethrowIfCancellation()
             Timber.w(e, "Stream playlist import failed: download error for %s", listUrl)
-            return@withContext ImportResult.Failure(e.message ?: "download error")
+            return@withContext ImportResult.Failure(failureReasonOf(e))
         }
 
         // USER-PLAYLIST 0.10 section 6 item A: the JSON carrier is optional and not read here, and the
@@ -48,32 +50,36 @@ class ImportStreamPlaylistUseCase @Inject constructor(
             parser.parse(body)
         } catch (e: Exception) {
             Timber.w(e, "Stream playlist import failed: parse error for %s", listUrl)
-            return@withContext ImportResult.Failure(e.message ?: "parse error")
+            return@withContext ImportResult.Failure(FailureReason.UNREADABLE)
         }
 
         if (entries.isEmpty()) return@withContext ImportResult.Empty
 
         val now = System.currentTimeMillis()
-        val seenUrls = HashSet<String>()
+        val seenKeys = HashSet<String>()
         var skipped = 0
         val sources = entries.mapNotNull { entry ->
-            val url = StreamUrlNormalizer.normalize(entry.url)
-            val valid = classifier.isSupportedScheme(url) &&
-                runCatching { URI(url).host != null }.getOrDefault(false)
-            if (!valid || !seenUrls.add(url)) {
+            val suppliedUrl = entry.url.trim()
+            val key = StreamUrlNormalizer.playlistKey(suppliedUrl)
+            val valid = classifier.isSupportedScheme(suppliedUrl) &&
+                runCatching { URI(suppliedUrl).host != null }.getOrDefault(false)
+            if (!valid || !seenKeys.add(key)) {
                 skipped++
                 return@mapNotNull null
             }
             StreamSourceEntity(
                 id = UUID.randomUUID().toString(),
-                url = url,
+                url = suppliedUrl,
                 title = entry.title,
-                mediaKind = classifier.classify(entry.url),
+                mediaKind = classifier.classify(suppliedUrl),
                 sourceOrigin = "IMPORTED",
                 sortIndex = 0,
                 addedAt = now
             )
         }
+        // A text file that is not a playlist parses into lines that are all refused as URLs; reporting
+        // it as a success with 0 channels would hide that nothing usable was found.
+        if (sources.isEmpty()) return@withContext ImportResult.Empty
         val inserted = repository.addAllIgnoringDuplicates(sources)
         ImportResult.Success(inserted, duplicate = sources.size - inserted, skipped = skipped)
     }
@@ -84,16 +90,36 @@ class ImportStreamPlaylistUseCase @Inject constructor(
      * and cancellation is checked per chunk because the blocking read does not observe it on its own.
      */
     private suspend fun download(listUrl: String): String {
-        val request = Request.Builder().url(listUrl).build()
+        val request = try {
+            Request.Builder().url(listUrl).build()
+        } catch (e: IllegalArgumentException) {
+            throw PlaylistRefusal(FailureReason.INVALID_ADDRESS, "not a http(s) address", e)
+        }
         val client = okHttpClient.newBuilder()
             .callTimeout(PLAYLIST_CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) error("HTTP ${response.code}")
-            val body = response.body ?: error("empty response body")
-            describedMedia(response)?.let { error("the address serves media ($it), not a playlist") }
+            if (!response.isSuccessful) {
+                throw PlaylistRefusal(httpFailureReason(response.code), "HTTP ${response.code}")
+            }
+            val body = response.body ?: throw PlaylistRefusal(FailureReason.UNREADABLE, "empty response body")
+            describedMedia(response)?.let {
+                throw PlaylistRefusal(FailureReason.MEDIA_STREAM, "the address serves media ($it), not a playlist")
+            }
             return readCapped(body)
         }
+    }
+
+    private fun httpFailureReason(code: Int): FailureReason =
+        if (code == HTTP_NOT_FOUND || code == HTTP_GONE) FailureReason.NOT_FOUND else FailureReason.SERVER_ERROR
+
+    /** What the user is told is chosen here from the failure's kind; the exception's text stays in the log. */
+    private fun failureReasonOf(e: Exception): FailureReason = when (e) {
+        is PlaylistRefusal -> e.reason
+        // SocketTimeoutException and OkHttp's call deadline both surface as an InterruptedIOException.
+        is InterruptedIOException -> FailureReason.TIMED_OUT
+        is IOException -> FailureReason.UNREACHABLE
+        else -> FailureReason.UNREADABLE
     }
 
     private suspend fun readCapped(body: ResponseBody): String {
@@ -105,7 +131,10 @@ class ImportStreamPlaylistUseCase @Inject constructor(
             val read = stream.read(buffer)
             if (read == -1) break
             if (out.size() + read > MAX_PLAYLIST_BYTES) {
-                error("playlist exceeds the ${MAX_PLAYLIST_BYTES / BYTES_PER_MIB} MiB cap")
+                throw PlaylistRefusal(
+                    FailureReason.TOO_LARGE,
+                    "playlist exceeds the ${MAX_PLAYLIST_BYTES / BYTES_PER_MIB} MiB cap",
+                )
             }
             out.write(buffer, 0, read)
         }
@@ -143,14 +172,38 @@ class ImportStreamPlaylistUseCase @Inject constructor(
         data object Empty : ImportResult
         data object HlsManifest : ImportResult
         data object UnsupportedFormat : ImportResult
-        data class Failure(val reason: String) : ImportResult
+        data class Failure(val reason: FailureReason) : ImportResult
     }
+
+    /**
+     * Why an import did not run, as a kind the screen can word in the user's language. The use case never
+     * hands out exception text: it carries addresses, ports and English that the user cannot act on.
+     */
+    enum class FailureReason {
+        INVALID_ADDRESS,
+        UNREACHABLE,
+        TIMED_OUT,
+        NOT_FOUND,
+        SERVER_ERROR,
+        TOO_LARGE,
+        MEDIA_STREAM,
+        UNREADABLE,
+    }
+
+    /** A refusal the use case itself raised: [message] is for the log, [reason] is what the user is told. */
+    private class PlaylistRefusal(
+        val reason: FailureReason,
+        message: String,
+        cause: Throwable? = null,
+    ) : Exception(message, cause)
 
     internal companion object {
         private const val BYTES_PER_MIB = 1024 * 1024
         private const val READ_CHUNK_BYTES = 8 * 1024
         private const val JSON_EXTENSION = ".json"
         private const val ICY_HEADER_PREFIX = "icy-"
+        private const val HTTP_NOT_FOUND = 404
+        private const val HTTP_GONE = 410
 
         // mpegurl covers audio/x-mpegurl, audio/mpegurl and application/vnd.apple.mpegurl; scpls is PLS;
         // the x-ms-* trio are the Windows Media redirector lists a station link can also return.

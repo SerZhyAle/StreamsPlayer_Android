@@ -80,4 +80,31 @@ class StreamsViewModelTest {
         assertEquals(StreamsViewModel.StreamsFilter(), viewModel.state.value.filter)
         assertEquals(2, viewModel.state.value.sources.size)
     }
+
+    // S0133: nothing downloaded is told apart from an empty search, so the screen can name the connection.
+    @Test
+    fun emptyLibraryIsACatalogNotDownloadedYetAndAnEmptySearchIsNot() = runTest {
+        assertTrue(viewModel.state.value.isEmpty)
+        assertTrue(viewModel.state.value.catalogMissing)
+
+        sources.value = listOf(source("a"), source("b"))
+        assertFalse(viewModel.state.value.catalogMissing)
+
+        viewModel.onQueryChanged("missing")
+        assertTrue(viewModel.state.value.isEmpty)
+        assertFalse(viewModel.state.value.catalogMissing)
+
+        viewModel.onClearFilters()
+        sources.value = emptyList()
+        assertTrue(viewModel.state.value.catalogMissing)
+    }
+
+    @Test
+    fun catalogIsNotMissingBeforeTheFirstAnswerOfTheLibrary() {
+        val fresh = StreamsViewModel.StreamsUiState()
+        assertTrue(fresh.isLoading)
+        assertFalse(fresh.catalogMissing)
+        assertFalse(fresh.copy(isLoading = false).catalogMissing)
+        assertTrue(fresh.copy(isLoading = false, libraryEmpty = true).catalogMissing)
+    }
 }

@@ -21,6 +21,7 @@ class DeviceExchangeReasonsTest {
         DeviceExchangeReasons.REASON_CAPACITY,
         DeviceExchangeReasons.REASON_PORT_UNAVAILABLE,
         DeviceExchangeReasons.REASON_UNAVAILABLE,
+        DeviceExchangeReasons.REASON_ENDED,
         DeviceExchangeReasons.REASON_RATE_LIMITED,
         DeviceExchangeReasons.REASON_TOKEN_NOT_STORED,
         DeviceExchangeReasons.REASON_SIGNED_OUT,

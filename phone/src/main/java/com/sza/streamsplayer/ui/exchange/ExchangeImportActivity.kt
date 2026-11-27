@@ -24,13 +24,12 @@ class ExchangeImportActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Timber.d("S0019: ExchangeImportActivity handling action=${intent?.action}")
         setResult(Activity.RESULT_CANCELED)
 
         try {
             processIntent(intent)
         } catch (e: Exception) {
-            Timber.d(e, "S0019: error handling import intent")
+            Timber.d(e, "Exchange import: error handling import intent")
             showError(getString(R.string.exchange_connection_invalid))
         } finally {
             finish()
@@ -72,7 +71,6 @@ class ExchangeImportActivity : Activity() {
 
         when (outcome) {
             is ExchangeConnectionString.Outcome.Valid -> {
-                Timber.d("S0019: valid connection string extracted, forwarding to form")
                 val targetIntent = Intent(this, ExchangeActivity::class.java).apply {
                     putExtra(ExchangeActivity.EXTRA_CONNECTION_STRING, ExchangeConnectionString.encode(outcome.connectionString))
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -83,7 +81,7 @@ class ExchangeImportActivity : Activity() {
             is ExchangeConnectionString.Outcome.NotExchange,
             is ExchangeConnectionString.Outcome.Refused -> {
                 val message = outcome.formatUserMessage(this) ?: getString(R.string.exchange_connection_invalid)
-                Timber.d("S0019: import refused with message")
+                Timber.d("Exchange import: import refused")
                 showError(message)
             }
         }
@@ -95,7 +93,7 @@ class ExchangeImportActivity : Activity() {
                 ExchangeConnectionString.readConnectionStringFile(stream)
             } ?: ExchangeConnectionString.Outcome.Refused(ExchangeConnectionString.Rules.FILE_ENCODING)
         } catch (e: Exception) {
-            Timber.d(e, "S0019: exception reading uri stream")
+            Timber.d(e, "Exchange import: exception reading uri stream")
             ExchangeConnectionString.Outcome.Refused(ExchangeConnectionString.Rules.FILE_ENCODING)
         }
     }

@@ -8,7 +8,7 @@
     Reads tools/promotion/forbidden-terms.json and these sources of the repository:
 
       published sources  README.md, CHANGELOG.md, POSITIONING.md, the privacy policies, the portal sections, docs/play/PLAY_LISTING*.md,
-                         the help sources (docs/help/content/*.json), every string resource of phone, wear and watchface, site/*.html
+                         the help sources (docs/help/content/*.json), the landing copy deck (docs/site/*.json), every string resource of phone, wear and watchface, site/*.html
       discoverability    the Topics and Search terms lines of POSITIONING.md, and the Title and Short description of every
                          docs/play/PLAY_LISTING*.md (the Full description is a published source, not a keyword field)
 
@@ -19,6 +19,7 @@
       FORBIDDEN-TERM  a `published` entry matched in a published source, with file:line and the entry that forbids it
       FORBIDDEN-FIELD a `published` or `fields` entry matched in a discoverability field
       LIMIT           a Play title over 30 characters, a short description over 80, a full description over 4000, or an empty field
+                      (also in docs/play/PLAY_LISTING_WATCHFACE*.md once one of them exists; those carry no pillar check)
       TOPICS          more than 20 topics, or a topic that GitHub would refuse
       CONTACT         an e-mail address in a published source other than sza@ukr.net
       PILLAR-ORDER    the listing does not name the pillars of POSITIONING.md section 2 in their order (the full description names
@@ -51,7 +52,7 @@ function Get-Sources([string]$Root) {
     foreach ($f in 'README.md', 'CHANGELOG.md', 'POSITIONING.md', 'docs/PRIVACY_POLICY.md', 'docs/PRIVACY_POLICY-ru.md', 'docs/PRIVACY_POLICY-uk.md', 'docs/PORTAL_SECTIONS_STREAMSPLAYER.md') {
         if (Test-Path -LiteralPath (Join-Path $Root $f) -PathType Leaf) { $rel.Add($f) }
     }
-    foreach ($spec in @(@('docs/play', 'PLAY_LISTING*.md'), @('docs/help/content', '*.json'), @('site', '*.html'))) {
+    foreach ($spec in @(@('docs/play', 'PLAY_LISTING*.md'), @('docs/help/content', '*.json'), @('docs/site', '*.json'), @('site', '*.html'))) {
         $dir = Join-Path $Root $spec[0]
         if (Test-Path -LiteralPath $dir -PathType Container) {
             foreach ($file in Get-ChildItem -LiteralPath $dir -Filter $spec[1] -File) { $rel.Add("$($spec[0])/$($file.Name)") }
@@ -183,6 +184,24 @@ try {
                 if (-not $ordered -or -not $prefix -or $present.Count -lt $needed) {
                     Add-Finding 'PILLAR-ORDER' "${rel}: '$($pair[0])' names pillars [$($present | ForEach-Object { $terms[$_] } | Join-String -Separator ', ')] - expected $(if ($pair[1]) { 'all four' } else { 'a leading run' }) of [$($terms -join ', ')] in that order"
                 }
+            }
+        }
+    }
+    # The watch face's own listing (S0072 step 4): the same limits and the same discoverability fields, but not the pillars of
+    # POSITIONING.md section 2, which are the product's and not the face's. Judged only once the source exists; then all three
+    # languages must.
+    $faceListingFiles = @{ en = 'docs/play/PLAY_LISTING_WATCHFACE.md'; ru = 'docs/play/PLAY_LISTING_WATCHFACE-ru.md'; uk = 'docs/play/PLAY_LISTING_WATCHFACE-uk.md' }
+    if (@($faceListingFiles.Values | Where-Object { Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf }).Count -gt 0) {
+        foreach ($locale in $locales) {
+            $rel = $faceListingFiles[$locale]
+            $path = Join-Path $root $rel
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Add-Finding 'MISSING' $rel; continue }
+            $text = Read-Utf8 $path
+            foreach ($heading in $limits.Keys) {
+                $value = Get-ListingField $text $heading
+                if ([string]::IsNullOrWhiteSpace($value)) { Add-Finding 'LIMIT' "${rel}: the '$heading' field is missing or empty"; continue }
+                if ($value.Length -gt $limits[$heading]) { Add-Finding 'LIMIT' "${rel}: '$heading' is $($value.Length) characters, the limit is $($limits[$heading])" }
+                if ($heading -in 'Title', 'Short description') { $fieldTexts.Add(@{ Where = "$rel '$heading'"; Text = $value }) }
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.sza.streamsplayer.wear.domain.model
 
+import com.sza.streamsplayer.data.exchange.DeviceExchangeLegacyPeerException
+import com.sza.streamsplayer.data.exchange.DeviceExchangeVersionException
 import com.sza.streamsplayer.wear.R
 import com.sza.streamsplayer.wear.data.exchange.WearExchangeCertificateChangedException
 import com.sza.streamsplayer.wear.data.exchange.WearExchangeCertificateUntrustedException
@@ -29,6 +31,7 @@ class WearExchangeMessageTest {
             "capacity" to WearExchangeMessage.CAPACITY,
             "port-unavailable" to WearExchangeMessage.PORT_UNAVAILABLE,
             "unavailable" to WearExchangeMessage.UNAVAILABLE,
+            "ended" to WearExchangeMessage.ENDED,
             "rate-limited" to WearExchangeMessage.RATE_LIMITED,
             "protection-unsupported" to WearExchangeMessage.PROTECTION_UNSUPPORTED,
             "limit-reached" to WearExchangeMessage.LIMIT_REACHED,
@@ -86,6 +89,15 @@ class WearExchangeMessageTest {
         assertEquals(
             WearExchangeMessage.UNANSWERED,
             WearExchangeFailureClassifier.of(WearExchangeWireException("enroll was not answered")),
+        )
+        // STRMOB-0053, compatibility law: a server of another envelope schemaVersion is never silent.
+        assertEquals(
+            WearExchangeMessage.VERSION_UNSUPPORTED,
+            WearExchangeFailureClassifier.of(IOException("connect", DeviceExchangeVersionException(3))),
+        )
+        assertEquals(
+            WearExchangeMessage.VERSION_UNSUPPORTED,
+            WearExchangeFailureClassifier.of(DeviceExchangeLegacyPeerException()),
         )
         assertEquals(
             WearExchangeMessage.TLS_FAILED,

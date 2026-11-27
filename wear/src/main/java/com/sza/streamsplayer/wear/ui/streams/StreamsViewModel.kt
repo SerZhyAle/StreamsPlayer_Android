@@ -424,7 +424,6 @@ class StreamsViewModel @Inject constructor(
     private fun dropVanishedLanguageSelection(languages: List<StreamFacetValue>) {
         val selected = _uiState.value.selectedLanguage ?: return
         if (languages.isNotEmpty() && languages.none { it.id.equals(selected, ignoreCase = true) }) {
-            Timber.d("S4133: wear dropped vanished language selection")
             setSelectedLanguage(null)
         }
     }
@@ -647,12 +646,18 @@ class StreamsViewModel @Inject constructor(
      */
     suspend fun prepareStreamPlayback(channel: WearStreamChannel): StreamPlaybackTarget {
         val target = preparePlayback(channel, _uiState.value.displayChannels)
-        return StreamPlaybackTarget(fileId = target.fileId, isVideo = target.isVideo)
+        return StreamPlaybackTarget(
+            fileId = target.fileId,
+            isVideo = target.isVideo,
+            waitingForStart = target.waitingForStart,
+        )
     }
 
     data class StreamPlaybackTarget(
         val fileId: Long,
-        val isVideo: Boolean
+        val isVideo: Boolean,
+        /** S4692: the channel's handed-off link waits for its broadcast to start; the waiting screen opens instead. */
+        val waitingForStart: Boolean = false,
     )
 
     private companion object {

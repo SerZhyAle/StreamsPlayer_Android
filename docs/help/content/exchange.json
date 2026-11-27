@@ -3,7 +3,7 @@
   "surface": "ExchangeActivity",
   "mark": "head",
   "elements": [
-    { "id": "help", "descKeys": ["help"], "labelKey": "help" },
+    { "id": "help", "descKeys": ["help"], "labelKey": "help", "glyph": "app.help" },
     { "id": "drive", "viewId": "cardDrive" },
     { "id": "drive-sign-in", "viewId": "btnDriveSignIn", "labelKey": "drive_action_sign_in" },
     { "id": "drive-sign-out", "viewId": "btnDriveSignOut", "labelKey": "drive_action_sign_out" },
@@ -34,18 +34,22 @@
     { "id": "server-sees", "viewId": "tvServerHonest" },
     { "id": "broadcasts", "viewId": "rvDirectory" },
     { "id": "keep-all", "viewId": "btnKeepAll", "labelKey": "exchange_action_keep_all" },
-    { "id": "broadcast-guide", "viewId": "btnHelpBroadcastList", "labelKey": "portal_help_broadcast_list" }
+    { "id": "broadcast-guide", "viewId": "btnHelpBroadcastList", "labelKey": "portal_help_broadcast_list" },
+    { "id": "external-control", "viewId": "headerExternalControl" },
+    { "id": "external-listening", "viewId": "rowRemoteControlListening", "labelKey": "external_control_switch" },
+    { "id": "external-open", "viewId": "btnOpenExternalControl", "labelKey": "external_control_open" }
   ],
   "related": [
     { "help": "catalog" },
     { "help": "qr-scanner" },
     { "help": "broadcast" },
-    { "help": "broadcast-settings" }
+    { "help": "broadcast-settings" },
+    { "help": "external-control" }
   ],
   "locales": {
     "en": {
       "title": "Exchange server",
-      "purpose": "Sign in to the exchange server that the host of a server gave you access to, and see the live broadcasts of your other devices. This app only signs in: accounts are created in Fast Media Sorter. You sign in once and stay signed in until the host changes the conditions. Via Google Drive, Exchange server and Live broadcasts each fold under their own heading and stay the way you leave them.",
+      "purpose": "Sign in to the exchange server that the host of a server gave you access to, and see the live broadcasts of your other devices. This app only signs in: accounts are created in Fast Media Sorter. You sign in once and stay signed in until the host changes the conditions. Via Google Drive, Exchange server, Live broadcasts and External control each fold under their own heading and stay the way you leave them.",
       "steps": [
         "Get a connection string or a QR code from the host of the server. Press Paste connection string (6), Open file.. (7) or Scan QR (8). The form fills in the server and, when the string carries it, your login.",
         "Check the server name and the login. The address of the server (13) is shown in a small line below them, so you can see where the password goes.",
@@ -58,7 +62,8 @@
         { "title": "Via Google Drive", "elements": ["drive", "drive-sign-in", "drive-sign-out", "drive-guide"] },
         { "title": "Signing in", "elements": ["paste", "open-file", "scan-qr", "address", "port", "login", "pairing-code", "destination", "password", "sign-in", "accounts-guide", "diagnose"] },
         { "title": "Your account", "elements": ["play-immediately", "account", "connect-watch", "sign-in-again", "replace-pin", "change-server", "sign-out", "change-password", "deletion-guide", "broadcasts-here", "broadcast-start-guide", "server-sees"] },
-        { "title": "Live broadcasts", "elements": ["broadcasts", "keep-all", "broadcast-guide"] }
+        { "title": "Live broadcasts", "elements": ["broadcasts", "keep-all", "broadcast-guide"] },
+        { "title": "External control", "elements": ["external-control", "external-listening", "external-open"] }
       ],
       "elements": {
         "help": { "summary": "Opens this page.", "details": "Back returns to the exchange server screen.", "shortcut": "F1" },
@@ -84,7 +89,7 @@
         "sign-in-again": { "summary": "Signs in again with your password.", "details": "Use it when the card says you were signed out, for example after the password of the account was changed. It opens the sign-in form with the server and the login already filled in; type the password. The certificate the phone trusts is kept." },
         "replace-pin": { "summary": "Replaces the certificate fingerprint this phone trusts.", "details": "Use it only when the host tells you the server has a new certificate and gives you its fingerprint. A certificate renewed with the same key needs nothing from you.", "undo": "Replace it again with the old fingerprint." },
         "change-server": { "summary": "Moves this phone to another exchange server.", "details": "The phone works with one exchange server. Changing it removes the account on this phone and opens the sign-in form for the new server. The app asks first." },
-        "sign-out": { "summary": "Signs this phone out of the account.", "details": "The phone forgets its sign-in and the server forgets this phone. The channels you kept stay, and the account on the server is kept for your other devices. A watch connected through this phone is signed out too. The app asks first.", "undo": "Sign in again with a connection string and your password." },
+        "sign-out": { "summary": "Signs this phone out of the account.", "details": "The phone forgets its sign-in, and when the server can be reached, the server forgets this phone; while it cannot, the phone's entry stays in the account's list until another device removes it. The channels you kept stay, and the account on the server is kept for your other devices. A watch connected through this phone is signed out too. The app asks first.", "undo": "Sign in again with a connection string and your password." },
         "change-password": { "summary": "Changes the password of your account.", "details": "Type the current password, the new one and the new one again. This phone stays signed in; your other devices must sign in again with the new password. A forgotten password cannot be changed here: ask the host to reset it. The password fields are cleared when the window closes." },
         "deletion-guide": { "summary": "Explains how to delete an account.", "details": "Accounts are deleted on the server, in Fast Media Sorter, not in this app. The button opens the guide in your browser; it needs a network." },
         "broadcasts-here": { "name": "Broadcasts on this server", "summary": "Every broadcast of this phone is announced on this server.", "details": "From the moment a broadcast starts, your other devices see it in their list, with no switch to turn on, and Broadcast Control names this server. The line also says what the server's operator sees while the relay through the server runs. To keep broadcasts on your own network only, remove the server. A guest account does not have this line: a guest sees only what was shared with them and announces nothing." },
@@ -92,12 +97,15 @@
         "server-sees": { "name": "What the server sees", "summary": "What the exchange server knows and what it cannot open.", "details": "The exchange server connects your devices, so it knows the names of your account, devices, folders and broadcasts, sees which devices are online, and how much is sent and when. It cannot open what goes through it: folders and their files, broadcasts and the clipboard are encrypted on your device and opened only on your other devices or by the people you gave access to. To look inside, whoever runs the server would have to add a device of their own to your account, and it would appear in your list of devices." },
         "broadcasts": { "name": "Live broadcasts", "summary": "The broadcasts your devices are running now.", "details": "Grouped by device. Tap a broadcast to play it, or Keep as channel to add it to your list. When nobody is broadcasting, the list says so. Folders shared by other devices are not played here. A folder locked with a PIN is listed with its device and the line saying this program cannot open it. A broadcast whose protection cannot be opened on this phone says why and is not played." },
         "keep-all": { "summary": "Keeps every broadcast in the list as a channel.", "details": "Adds all the broadcasts listed now to your channel list in one go. A broadcast with a password asks for it." },
-        "broadcast-guide": { "summary": "Opens the guide about receiving a broadcast.", "details": "A web page that explains how to receive a broadcast from this list. It needs a network." }
+        "broadcast-guide": { "summary": "Opens the guide about receiving a broadcast.", "details": "A web page that explains how to receive a broadcast from this list. It needs a network." },
+        "external-control": { "name": "External control", "summary": "The group that holds the switch of remote control and the way to its screen.", "details": "It is the same in every program of the family: here stay only the switch and the way to the External control screen, which holds the devices you allow, the requests that wait for your answer and the log." },
+        "external-listening": { "summary": "Lets the devices you allow send commands to this phone.", "details": "Off until you turn it on. Turning it on here opens the External control screen at the list of your devices, where you tick the ones that may ask. It is the same switch as on that screen." },
+        "external-open": { "summary": "Opens the External control screen.", "details": "The button works also while listening is off and with no exchange server: the screen then says what is missing." }
       }
     },
     "ru": {
       "title": "Сервер обмена",
-      "purpose": "Войдите на сервер обмена, к которому вам дал доступ его хозяин, и смотрите прямые трансляции ваших других устройств. В этом приложении можно только войти: аккаунты создаются в Fast Media Sorter. Вы входите один раз и остаётесь в аккаунте, пока хозяин сервера не изменит условия. «Через Google Drive», «Сервер обмена» и «Прямые трансляции» сворачиваются каждый под своим заголовком и остаются такими, какими вы их оставили.",
+      "purpose": "Войдите на сервер обмена, к которому вам дал доступ его хозяин, и смотрите прямые трансляции ваших других устройств. В этом приложении можно только войти: аккаунты создаются в Fast Media Sorter. Вы входите один раз и остаётесь в аккаунте, пока хозяин сервера не изменит условия. «Через Google Drive», «Сервер обмена», «Прямые трансляции» и «Внешнее управление» сворачиваются каждый под своим заголовком и остаются такими, какими вы их оставили.",
       "steps": [
         "Получите у хозяина сервера строку подключения или QR-код. Нажмите «Вставить строку подключения» (6), «Открыть файл..» (7) или «Сканировать QR» (8). Форма заполнит сервер и, если строка его содержит, ваш логин.",
         "Проверьте имя сервера и логин. Адрес сервера (13) показан маленькой строкой под ними, чтобы было видно, куда уйдёт пароль.",
@@ -110,7 +118,8 @@
         { "title": "Через Google Drive", "elements": ["drive", "drive-sign-in", "drive-sign-out", "drive-guide"] },
         { "title": "Вход", "elements": ["paste", "open-file", "scan-qr", "address", "port", "login", "pairing-code", "destination", "password", "sign-in", "accounts-guide", "diagnose"] },
         { "title": "Ваш аккаунт", "elements": ["play-immediately", "account", "connect-watch", "sign-in-again", "replace-pin", "change-server", "sign-out", "change-password", "deletion-guide", "broadcasts-here", "broadcast-start-guide", "server-sees"] },
-        { "title": "Прямые трансляции", "elements": ["broadcasts", "keep-all", "broadcast-guide"] }
+        { "title": "Прямые трансляции", "elements": ["broadcasts", "keep-all", "broadcast-guide"] },
+        { "title": "Внешнее управление", "elements": ["external-control", "external-listening", "external-open"] }
       ],
       "elements": {
         "help": { "summary": "Открывает эту страницу.", "details": "«Назад» возвращает на экран сервера обмена.", "shortcut": "F1" },
@@ -136,7 +145,7 @@
         "sign-in-again": { "summary": "Снова выполняет вход с вашим паролем.", "details": "Нажмите, когда карточка сообщает, что вы вышли из аккаунта, например после смены пароля аккаунта. Открывается форма входа с уже заполненными сервером и логином; введите пароль. Сертификат, которому доверяет телефон, сохраняется." },
         "replace-pin": { "summary": "Заменяет отпечаток сертификата, которому доверяет телефон.", "details": "Нажимайте, только если хозяин сервера сообщил, что у сервера новый сертификат, и дал его отпечаток. Сертификат, обновлённый с тем же ключом, ничего от вас не требует.", "undo": "Замените снова на прежний отпечаток." },
         "change-server": { "summary": "Переводит телефон на другой сервер обмена.", "details": "Телефон работает с одним сервером обмена. Смена удаляет аккаунт на этом телефоне и открывает форму входа для нового сервера. Приложение сначала спрашивает." },
-        "sign-out": { "summary": "Выводит этот телефон из аккаунта.", "details": "Телефон забывает свой вход, а сервер забывает этот телефон. Сохранённые каналы остаются, а аккаунт на сервере сохраняется для ваших других устройств. Часы, подключённые через этот телефон, тоже выходят из аккаунта. Приложение сначала спрашивает.", "undo": "Снова войдите со строкой подключения и паролем." },
+        "sign-out": { "summary": "Выводит этот телефон из аккаунта.", "details": "Телефон забывает свой вход; когда сервер доступен, сервер забывает этот телефон, а когда нет, запись телефона остаётся в списке аккаунта, пока другое устройство не уберёт её. Сохранённые каналы остаются, а аккаунт на сервере сохраняется для ваших других устройств. Часы, подключённые через этот телефон, тоже выходят из аккаунта. Приложение сначала спрашивает.", "undo": "Снова войдите со строкой подключения и паролем." },
         "change-password": { "summary": "Меняет пароль вашего аккаунта.", "details": "Введите текущий пароль, новый и новый ещё раз. Этот телефон остаётся в аккаунте; на ваших других устройствах нужно войти снова с новым паролем. Забытый пароль здесь не сменить: попросите хозяина сервера сбросить его. Поля паролей очищаются, когда окно закрывается." },
         "deletion-guide": { "summary": "Объясняет, как удалить аккаунт.", "details": "Аккаунты удаляются на сервере, в Fast Media Sorter, а не в этом приложении. Кнопка открывает руководство в браузере; нужна сеть." },
         "broadcasts-here": { "name": "Вещания на этом сервере", "summary": "Каждое вещание этого телефона объявляется на этом сервере.", "details": "С момента начала вещания ваши другие устройства видят его в своём списке, и ничего включать для этого не нужно, а «Управление вещанием» называет этот сервер. Строка также говорит, что видит оператор сервера, пока идёт раздача потока через сервер. Чтобы вещания оставались только в вашей сети, удалите сервер. У гостевого аккаунта этой строки нет: гость видит только то, чем с ним поделились, и ничего не объявляет." },
@@ -144,12 +153,15 @@
         "server-sees": { "name": "Что видит сервер", "summary": "Что сервер обмена знает и чего он не может открыть.", "details": "Сервер обмена соединяет ваши устройства, поэтому знает имена вашего аккаунта, устройств, папок и трансляций, видит, какие устройства в сети, и сколько и когда передаётся. Открыть то, что идёт через него, он не может: папки и их файлы, трансляции и буфер шифруются на вашем устройстве и открываются только на других ваших устройствах или у тех, кому вы дали доступ. Чтобы заглянуть внутрь, тому, кто управляет сервером, пришлось бы добавить в ваш аккаунт своё устройство, и оно появилось бы в списке ваших устройств." },
         "broadcasts": { "name": "Прямые трансляции", "summary": "Трансляции, которые ваши устройства ведут сейчас.", "details": "Сгруппированы по устройствам. Коснитесь трансляции, чтобы её воспроизвести, или «Сохранить как канал», чтобы добавить в свой список. Когда никто не ведёт вещание, список сообщает об этом. Папки с других устройств здесь не воспроизводятся. Папка, закрытая PIN-кодом, показана со своим устройством и строкой о том, что эта программа не может её открыть. Трансляция, защиту которой не удаётся открыть на этом телефоне, говорит почему и не воспроизводится." },
         "keep-all": { "summary": "Сохраняет каждую трансляцию списка как канал.", "details": "Добавляет все трансляции, показанные сейчас, в ваш список каналов одним нажатием. Трансляция с паролем спрашивает его." },
-        "broadcast-guide": { "summary": "Открывает руководство о приёме трансляции.", "details": "Веб-страница о том, как принять трансляцию из этого списка. Нужна сеть." }
+        "broadcast-guide": { "summary": "Открывает руководство о приёме трансляции.", "details": "Веб-страница о том, как принять трансляцию из этого списка. Нужна сеть." },
+        "external-control": { "name": "Внешнее управление", "summary": "Группа с переключателем приёма команд и входом на экран внешнего управления.", "details": "Одинаковая во всех программах семейства: здесь остаются только переключатель и вход на экран «Внешнее управление», где находятся разрешённые устройства, запросы, ждущие вашего ответа, и журнал." },
+        "external-listening": { "summary": "Позволяет разрешённым устройствам отправлять команды этому телефону.", "details": "Выключено, пока вы не включите. Включение здесь открывает экран «Внешнее управление» на списке ваших устройств, где отмечают те, что могут просить. Это тот же переключатель, что и на том экране." },
+        "external-open": { "summary": "Открывает экран внешнего управления.", "details": "Кнопка работает и при выключенном приёме команд, и без сервера обмена: экран тогда говорит, чего не хватает." }
       }
     },
     "uk": {
       "title": "Сервер обміну",
-      "purpose": "Увійдіть до сервера обміну, до якого вам дав доступ його господар, і дивіться прямі трансляції ваших інших пристроїв. У цьому застосунку можна лише ввійти: акаунти створюються у Fast Media Sorter. Ви входите один раз і залишаєтеся в акаунті, доки господар сервера не змінить умови. «Через Google Drive», «Сервер обміну» і «Прямі трансляції» згортаються кожен під своїм заголовком і залишаються такими, якими ви їх залишили.",
+      "purpose": "Увійдіть до сервера обміну, до якого вам дав доступ його господар, і дивіться прямі трансляції ваших інших пристроїв. У цьому застосунку можна лише ввійти: акаунти створюються у Fast Media Sorter. Ви входите один раз і залишаєтеся в акаунті, доки господар сервера не змінить умови. «Через Google Drive», «Сервер обміну», «Прямі трансляції» і «Зовнішнє керування» згортаються кожен під своїм заголовком і залишаються такими, якими ви їх залишили.",
       "steps": [
         "Отримайте від господаря сервера рядок підключення або QR-код. Натисніть «Вставити рядок підключення» (6), «Відкрити файл..» (7) або «Сканувати QR» (8). Форма заповнить сервер і, якщо рядок його містить, ваш логін.",
         "Перевірте ім'я сервера та логін. Адресу сервера (13) показано маленьким рядком під ними, щоб було видно, куди піде пароль.",
@@ -162,7 +174,8 @@
         { "title": "Через Google Drive", "elements": ["drive", "drive-sign-in", "drive-sign-out", "drive-guide"] },
         { "title": "Вхід", "elements": ["paste", "open-file", "scan-qr", "address", "port", "login", "pairing-code", "destination", "password", "sign-in", "accounts-guide", "diagnose"] },
         { "title": "Ваш акаунт", "elements": ["play-immediately", "account", "connect-watch", "sign-in-again", "replace-pin", "change-server", "sign-out", "change-password", "deletion-guide", "broadcasts-here", "broadcast-start-guide", "server-sees"] },
-        { "title": "Прямі трансляції", "elements": ["broadcasts", "keep-all", "broadcast-guide"] }
+        { "title": "Прямі трансляції", "elements": ["broadcasts", "keep-all", "broadcast-guide"] },
+        { "title": "Зовнішнє керування", "elements": ["external-control", "external-listening", "external-open"] }
       ],
       "elements": {
         "help": { "summary": "Відкриває цю сторінку.", "details": "«Назад» повертає на екран сервера обміну.", "shortcut": "F1" },
@@ -188,7 +201,7 @@
         "sign-in-again": { "summary": "Знову виконує вхід з вашим паролем.", "details": "Натисніть, коли картка повідомляє, що ви вийшли з акаунта, наприклад після зміни пароля акаунта. Відкривається форма входу з уже заповненими сервером і логіном; введіть пароль. Сертифікат, якому довіряє телефон, зберігається." },
         "replace-pin": { "summary": "Замінює відбиток сертифіката, якому довіряє телефон.", "details": "Натискайте, лише якщо господар сервера повідомив, що сервер має новий сертифікат, і дав його відбиток. Сертифікат, оновлений з тим самим ключем, нічого від вас не вимагає.", "undo": "Замініть знову на попередній відбиток." },
         "change-server": { "summary": "Переводить телефон на інший сервер обміну.", "details": "Телефон працює з одним сервером обміну. Зміна видаляє акаунт на цьому телефоні й відкриває форму входу для нового сервера. Застосунок спершу запитує." },
-        "sign-out": { "summary": "Виводить цей телефон з акаунта.", "details": "Телефон забуває свій вхід, а сервер забуває цей телефон. Збережені канали залишаються, а акаунт на сервері зберігається для ваших інших пристроїв. Годинник, підключений через цей телефон, теж виходить з акаунта. Застосунок спершу запитує.", "undo": "Знову увійдіть з рядком підключення та паролем." },
+        "sign-out": { "summary": "Виводить цей телефон з акаунта.", "details": "Телефон забуває свій вхід; коли сервер доступний, сервер забуває цей телефон, а коли ні, запис телефону лишається в списку акаунта, поки інший пристрій не прибере її. Збережені канали залишаються, а акаунт на сервері зберігається для ваших інших пристроїв. Годинник, підключений через цей телефон, теж виходить з акаунта. Застосунок спершу запитує.", "undo": "Знову увійдіть з рядком підключення та паролем." },
         "change-password": { "summary": "Змінює пароль вашого акаунта.", "details": "Введіть поточний пароль, новий і новий ще раз. Цей телефон залишається в акаунті; на ваших інших пристроях треба ввійти знову з новим паролем. Забутий пароль тут не змінити: попросіть господаря сервера скинути його. Поля паролів очищуються, коли вікно закривається." },
         "deletion-guide": { "summary": "Пояснює, як видалити акаунт.", "details": "Акаунти видаляються на сервері, у Fast Media Sorter, а не в цьому застосунку. Кнопка відкриває посібник у браузері; потрібна мережа." },
         "broadcasts-here": { "name": "Мовлення на цьому сервері", "summary": "Кожне мовлення цього телефона оголошується на цьому сервері.", "details": "Від моменту початку мовлення ваші інші пристрої бачать його у своєму списку, і нічого вмикати для цього не треба, а «Управління мовленням» називає цей сервер. Рядок також каже, що бачить оператор сервера, поки триває роздача потоку через сервер. Щоб мовлення лишалися тільки у вашій мережі, видаліть сервер. Гостьовий акаунт не має цього рядка: гість бачить лише те, чим з ним поділилися, і нічого не оголошує." },
@@ -196,7 +209,10 @@
         "server-sees": { "name": "Що бачить сервер", "summary": "Що сервер обміну знає і чого він не може відкрити.", "details": "Сервер обміну з'єднує ваші пристрої, тому знає імена вашого акаунта, пристроїв, папок і трансляцій, бачить, які пристрої в мережі, і скільки й коли передається. Відкрити те, що йде через нього, він не може: папки та їхні файли, трансляції й буфер шифруються на вашому пристрої та відкриваються лише на інших ваших пристроях або в тих, кому ви дали доступ. Щоб зазирнути всередину, тому, хто керує сервером, довелося б додати до вашого акаунта свій пристрій, і він з'явився б у списку ваших пристроїв." },
         "broadcasts": { "name": "Прямі трансляції", "summary": "Трансляції, які ваші пристрої ведуть зараз.", "details": "Згруповані за пристроями. Торкніться трансляції, щоб її відтворити, або «Зберегти як канал», щоб додати до свого списку. Коли ніхто не веде мовлення, список повідомляє про це. Папки з інших пристроїв тут не відтворюються. Папку, закриту PIN-кодом, показано з її пристроєм і рядком про те, що ця програма не може її відкрити. Трансляція, захист якої не вдається відкрити на цьому телефоні, каже чому і не відтворюється." },
         "keep-all": { "summary": "Зберігає кожну трансляцію списку як канал.", "details": "Додає всі трансляції, показані зараз, до вашого списку каналів одним натисканням. Трансляція з паролем запитує його." },
-        "broadcast-guide": { "summary": "Відкриває посібник про приймання трансляції.", "details": "Вебсторінка про те, як прийняти трансляцію з цього списку. Потрібна мережа." }
+        "broadcast-guide": { "summary": "Відкриває посібник про приймання трансляції.", "details": "Вебсторінка про те, як прийняти трансляцію з цього списку. Потрібна мережа." },
+        "external-control": { "name": "Зовнішнє керування", "summary": "Група з перемикачем приймання команд та входом на екран зовнішнього керування.", "details": "Однакова в усіх програмах сімейства: тут залишаються лише перемикач і вхід на екран «Зовнішнє керування», де знаходяться дозволені пристрої, запити, що чекають на вашу відповідь, і журнал." },
+        "external-listening": { "summary": "Дозволяє дозволеним пристроям надсилати команди цьому телефону.", "details": "Вимкнено, доки ви не ввімкнете. Ввімкнення тут відкриває екран «Зовнішнє керування» на списку ваших пристроїв, де позначають ті, що можуть просити. Це той самий перемикач, що й на тому екрані." },
+        "external-open": { "summary": "Відкриває екран зовнішнього керування.", "details": "Кнопка працює і за вимкненого приймання команд, і без сервера обміну: екран тоді каже, чого бракує." }
       }
     }
   }

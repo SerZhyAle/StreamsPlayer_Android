@@ -156,4 +156,54 @@ class StreamsFilterTest {
         val result = StreamsViewModel.applyFilter(sources, StreamsFilter(mediaKind = MediaKindFilter.RECENT))
         assertEquals(listOf("newest", "middle", "older"), ordered(result).map { it.id })
     }
+
+    @Test
+    fun `query matches the localized rubric label beside the raw topic`() {
+        // S4614: the row shows the rubric label, so a reader types the word on screen. The raw catalog id
+        // must keep matching too - the label extends the query, it does not replace the topic.
+        val sources = listOf(
+            source("docRow", title = "zzz", topic = "Documentary"),
+            source("newsRow", title = "yyy", topic = "News"),
+        )
+        val labelOf: (String?) -> String? = { topic ->
+            when (topic) {
+                "Documentary" -> "Документальное"
+                "News" -> "Новости"
+                else -> topic
+            }
+        }
+        fun hits(query: String) = ids(StreamsViewModel.applyFilter(sources, StreamsFilter(query = query), labelOf))
+
+        assertEquals(setOf("docRow"), hits("документ"))
+        assertEquals(setOf("docRow"), hits("ДОКУМЕНТ"))
+        assertEquals(setOf("docRow"), hits("documentary"))
+        assertEquals(setOf("newsRow"), hits("новост"))
+        assertEquals(setOf("docRow", "newsRow"), ids(StreamsViewModel.applyFilter(sources, StreamsFilter(), labelOf)))
+    }
+
+    @Test
+    fun `recent orders newest play first over the chosen sort mode and the curator order`() {
+        // S4613: the Recent category is an ordering of its own, so neither the sort mode nor an applied
+        // collection order reorders it.
+        val sources = listOf(
+            source("a-older", lastPlayedAt = 1_000L),
+            source("b-newest", lastPlayedAt = 3_000L),
+            source("c-middle", lastPlayedAt = 2_000L),
+        )
+        val bySort = StreamsViewModel.applyFilter(
+            sources,
+            StreamsFilter(mediaKind = MediaKindFilter.RECENT, sort = SortMode.NAME),
+        )
+        val byCurator = StreamsViewModel.applyFilter(
+            sources,
+            StreamsFilter(
+                mediaKind = MediaKindFilter.RECENT,
+                collectionOrderApplied = true,
+                collectionMemberOrder = sources.mapIndexed { index, row -> row.url to index }.toMap(),
+            ),
+        )
+
+        assertEquals(listOf("b-newest", "c-middle", "a-older"), ordered(bySort).map { it.id })
+        assertEquals(listOf("b-newest", "c-middle", "a-older"), ordered(byCurator).map { it.id })
+    }
 }

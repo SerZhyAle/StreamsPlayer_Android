@@ -13,8 +13,12 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 class ImportStreamPlaylistUseCaseTest {
 
@@ -24,14 +28,17 @@ class ImportStreamPlaylistUseCaseTest {
         body: ByteArray,
         contentType: String = "audio/x-mpegurl",
         headers: Map<String, String> = emptyMap(),
+        code: Int = HTTP_OK,
+        failure: IOException? = null,
     ): ImportStreamPlaylistUseCase {
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
+                if (failure != null) throw failure
                 val response = Response.Builder()
                     .request(chain.request())
                     .protocol(Protocol.HTTP_1_1)
-                    .code(HTTP_OK)
-                    .message("OK")
+                    .code(code)
+                    .message("status $code")
                     .body(body.toResponseBody(contentType.toMediaType()))
                 headers.forEach { (name, value) -> response.header(name, value) }
                 response.build()
@@ -51,9 +58,71 @@ class ImportStreamPlaylistUseCaseTest {
 
         val result = useCaseServing(oversized)(PLAYLIST_URL)
 
-        assertTrue(result is ImportStreamPlaylistUseCase.ImportResult.Failure)
-        val reason = (result as ImportStreamPlaylistUseCase.ImportResult.Failure).reason
-        assertTrue(reason, reason.contains("MiB cap"))
+        assertFailure(result, ImportStreamPlaylistUseCase.FailureReason.TOO_LARGE)
+    }
+
+    @Test
+    fun `a not-found answer fails with the not-found reason and writes nothing`() = runTest {
+        listOf(404, 410).forEach { code ->
+            assertFailure(
+                useCaseServing("gone".toByteArray(), code = code)(PLAYLIST_URL),
+                ImportStreamPlaylistUseCase.FailureReason.NOT_FOUND,
+            )
+        }
+    }
+
+    @Test
+    fun `any other error answer fails with the server-error reason and writes nothing`() = runTest {
+        listOf(401, 403, 500, 503).forEach { code ->
+            assertFailure(
+                useCaseServing("nope".toByteArray(), code = code)(PLAYLIST_URL),
+                ImportStreamPlaylistUseCase.FailureReason.SERVER_ERROR,
+            )
+        }
+    }
+
+    @Test
+    fun `a connect timeout fails with the timed-out reason and carries no network text`() = runTest {
+        val timeout = SocketTimeoutException("failed to connect to /192.0.2.1 (port 80) from /10.0.2.15 (port 54724) after 15000ms")
+
+        val result = useCaseServing(ByteArray(0), failure = timeout)(PLAYLIST_URL)
+
+        assertFailure(result, ImportStreamPlaylistUseCase.FailureReason.TIMED_OUT)
+        assertEquals("the result names a kind, never the exception text", "Failure(reason=TIMED_OUT)", result.toString())
+    }
+
+    @Test
+    fun `the call deadline fails with the timed-out reason`() = runTest {
+        val result = useCaseServing(ByteArray(0), failure = InterruptedIOException("timeout"))(PLAYLIST_URL)
+
+        assertFailure(result, ImportStreamPlaylistUseCase.FailureReason.TIMED_OUT)
+    }
+
+    @Test
+    fun `an unreachable host fails with the unreachable reason`() = runTest {
+        listOf(UnknownHostException("lists.example"), ConnectException("Connection refused")).forEach { failure ->
+            assertFailure(
+                useCaseServing(ByteArray(0), failure = failure)(PLAYLIST_URL),
+                ImportStreamPlaylistUseCase.FailureReason.UNREACHABLE,
+            )
+        }
+    }
+
+    @Test
+    fun `text that is not a web address fails with the invalid-address reason`() = runTest {
+        assertFailure(
+            useCaseServing(ByteArray(0))("not a link"),
+            ImportStreamPlaylistUseCase.FailureReason.INVALID_ADDRESS,
+        )
+    }
+
+    @Test
+    fun `a file whose lines are all refused as URLs is empty, not a zero-channel success`() = runTest {
+        val notAPlaylist = "<html>\n<body>Not found</body>\nrelative/live.m3u8\nftp://radio.example/live\n".toByteArray()
+
+        val result = useCaseServing(notAPlaylist, contentType = "text/html")(PLAYLIST_URL)
+
+        assertEquals(ImportStreamPlaylistUseCase.ImportResult.Empty, result)
         coVerify(exactly = 0) { repository.addAllIgnoringDuplicates(any()) }
     }
 
@@ -91,8 +160,72 @@ class ImportStreamPlaylistUseCaseTest {
         val result = useCaseServing(playlist)(PLAYLIST_URL)
 
         assertEquals(ImportStreamPlaylistUseCase.ImportResult.Success(1, duplicate = 1, skipped = 6), result)
-        assertEquals(listOf("http://radio.example/live", "https://radio.example/Live"), imported.map { it.url })
+        assertEquals(listOf("HTTP://Radio.Example:80/live", "https://radio.example/Live"), imported.map { it.url })
         assertEquals("First title", imported.first().title)
+    }
+
+    @Test
+    fun `014 playlist import preserves supplied spelling and distinguishes scheme, trailing slash, case, query, fragment and userinfo`() = runTest {
+        var imported = emptyList<StreamSourceEntity>()
+        coEvery { repository.addAllIgnoringDuplicates(any()) } answers {
+            imported = firstArg()
+            imported.size
+        }
+        val expectedUrls = listOf(
+            "HTTP://EXAMPLE.test:80",
+            "https://example.test/",
+            "http://example.test/live",
+            "http://example.test/live/",
+            "http://example.test/Live",
+            "http://example.test/live?a=1&b=2",
+            "http://example.test/live?b=2&a=1",
+            "http://example.test/live?A=1&b=2",
+            "http://example.test/live#One",
+            "http://example.test/live#two",
+            "http://User@example.test/live",
+            "http://user@example.test/live",
+            "rtsp://example.test",
+            "rtsp://example.test/",
+        )
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            expectedUrls.forEach { appendLine(it) }
+            // Equivalent to HTTP://EXAMPLE.test:80 under USER-PLAYLIST 0.14 section 11 -> skipped.
+            appendLine("http://example.test/")
+        }.toByteArray()
+
+        val result = useCaseServing(playlist)(PLAYLIST_URL)
+
+        assertEquals(
+            ImportStreamPlaylistUseCase.ImportResult.Success(
+                inserted = expectedUrls.size,
+                duplicate = 0,
+                skipped = 1,
+            ),
+            result,
+        )
+        assertEquals(expectedUrls, imported.map { it.url })
+    }
+
+    @Test
+    fun `014 playlist import counts first equivalent occurrence as duplicate and later in-file spelling as skipped`() = runTest {
+        var passed = emptyList<StreamSourceEntity>()
+        coEvery { repository.addAllIgnoringDuplicates(any()) } answers {
+            passed = firstArg()
+            0
+        }
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1,New title
+            HTTP://EXAMPLE.test:80
+            #EXTINF:-1,Third title
+            http://example.test/
+        """.trimIndent().toByteArray()
+
+        val result = useCaseServing(playlist)(PLAYLIST_URL)
+
+        assertEquals(ImportStreamPlaylistUseCase.ImportResult.Success(inserted = 0, duplicate = 1, skipped = 1), result)
+        assertEquals(listOf("HTTP://EXAMPLE.test:80"), passed.map { it.url })
     }
 
     @Test
@@ -140,14 +273,14 @@ class ImportStreamPlaylistUseCaseTest {
 
         val result = useCaseServing(playlist, headers = mapOf("icy-name" to "Radio One"))(PLAYLIST_URL)
 
-        assertMediaRefusal(result, "a live stream")
+        assertFailure(result, ImportStreamPlaylistUseCase.FailureReason.MEDIA_STREAM)
     }
 
     @Test
     fun `an audio media type is refused before its body and writes nothing`() = runTest {
         val result = useCaseServing(ByteArray(MEDIA_BYTES), contentType = "audio/mpeg")(PLAYLIST_URL)
 
-        assertMediaRefusal(result, "audio/mpeg")
+        assertFailure(result, ImportStreamPlaylistUseCase.FailureReason.MEDIA_STREAM)
     }
 
     @Test
@@ -162,10 +295,11 @@ class ImportStreamPlaylistUseCaseTest {
             }
     }
 
-    private fun assertMediaRefusal(result: ImportStreamPlaylistUseCase.ImportResult, named: String) {
-        assertTrue(result is ImportStreamPlaylistUseCase.ImportResult.Failure)
-        val reason = (result as ImportStreamPlaylistUseCase.ImportResult.Failure).reason
-        assertTrue(reason, reason.contains("not a playlist") && reason.contains(named))
+    private fun assertFailure(
+        result: ImportStreamPlaylistUseCase.ImportResult,
+        expected: ImportStreamPlaylistUseCase.FailureReason,
+    ) {
+        assertEquals(ImportStreamPlaylistUseCase.ImportResult.Failure(expected), result)
         coVerify(exactly = 0) { repository.addAllIgnoringDuplicates(any()) }
     }
 

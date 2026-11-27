@@ -39,7 +39,7 @@ function global:gh {
         default { throw "Unexpected GitHub CLI call: $operation" }
     }
 }
-$launchArgs = @{ Command = $env:SP_TEST_COMMAND; Repo = 'example/repo' }
+$launchArgs = @{ Command = $env:SP_TEST_COMMAND; Repo = 'example/repo'; Remote = $true }
 if ($env:SP_TEST_CASE -eq 'no-wait') { $launchArgs.NoWait = $true }
 if ($env:SP_TEST_CASE -eq 'mixed-case') { $launchArgs.Flavor = 'STORE'; $launchArgs.Module = 'ALL' }
 & $env:SP_TEST_LAUNCHER @launchArgs

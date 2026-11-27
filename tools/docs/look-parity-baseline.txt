@@ -1,0 +1,15 @@
+# S0079 accepted look-parity debt. One line per accepted divergence:
+#   <concept>|<locale or *>|<yyyy-mm-dd accepted>
+# The baseline only falls: when a line covers no finding any more, the gate reports STALE-BASELINE
+# and the line is deleted in the same edit that fixed the labels.
+
+# The wear pin controls sit in the player screen, where no row names the object, so they keep the
+# qualifier ("Pin channel") the phone's sheet does not need ("Pin"). The family term is the same.
+pin|*|2026-11-14
+unpin|*|2026-11-14
+
+# Retry: the phone carries the donor's wording "Повторить попытку" (a carry in flight on 2026-11-14),
+# the wear verb "Повторить"/"Повторити" matches the Windows reference's FailureRetry. The family word
+# is settled by the S0082 shared-vocabulary answer; the line falls there.
+retry|ru|2026-11-14
+retry|uk|2026-11-14

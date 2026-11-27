@@ -117,7 +117,7 @@ foreach ($raw in Get-Content -LiteralPath $baselinePath -Encoding utf8) {
     $parts = $line -split '#', 2
     $id = $parts[0].Trim()
     $reason = if ($parts.Count -gt 1) { $parts[1].Trim() } else { '' }
-    if ($reason -notmatch '^S\d{4}\b.+') { Add-Finding 'NO-BASELINE-REASON' "'$id' is accepted debt without '# S0000: reason' (CHECK-BASELINE rule 6)" }
+    if ($reason -notmatch '^(STRMOB-\d{4}|S\d{4})\b.+') { Add-Finding 'NO-BASELINE-REASON' "'$id' is accepted debt without '# S0000: reason' (CHECK-BASELINE rule 6)" }
     $baseline[$id] = $reason
 }
 
@@ -266,8 +266,23 @@ foreach ($file in $pageFiles) {
         if ($html -notmatch 'class="related"') { $shape.Add('the related list') }
         if ($html -notmatch 'class="elements"') { $shape.Add('the elements') }
     }
+    $productName = [string](Get-Field $map 'product')
+    $headingText = ''
+    if ($html -match '(?is)<h1\b[^>]*>(.*?)</h1>') {
+        $headingText = [System.Net.WebUtility]::HtmlDecode(($matches[1] -replace '<[^>]+>', ''))
+    }
     foreach ($img in [regex]::Matches($html, '(?i)<img\b[^>]*>')) {
-        if ($img.Value -notmatch '(?i)\balt="[^"]+"') { $shape.Add('alt text on an image') }
+        # Every image is described; the one exception is the product's picture beside the title when the product's
+        # full name already stands as text in the heading (CONTEXT-HELP 0.7 section 12, PRODUCT-IDENTITY rule 11).
+        $isProductInline = $img.Value -match '(?i)\bclass="[^"]*\bproduct-inline\b'
+        $nameInHeading = [bool]($productName -and $headingText.Contains($productName))
+        if ($isProductInline -and $nameInHeading) {
+            if ($img.Value -notmatch '(?i)\balt=""') {
+                $shape.Add('empty alt on product-inline beside the product name')
+            }
+        } elseif ($img.Value -notmatch '(?i)\balt="[^"]+"') {
+            $shape.Add('alt text on an image')
+        }
     }
     foreach ($part in ($shape | Select-Object -Unique)) { Add-Finding 'PAGE-SHAPE' "${rel}: missing $part" }
 }

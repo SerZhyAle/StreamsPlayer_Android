@@ -23,6 +23,9 @@ data class DeviceExchangeEnrollment(
         const val PLATFORM_ANDROID = "android"
         const val ROLE_RECEIVER = "receiver"
         const val ROLE_BROADCASTER = "broadcaster"
+
+        /** A target of REMOTE-CONTROL rule 1; sent only beside `e2e-v1` (DEVICE-EXCHANGE item GC). */
+        const val CAPABILITY_COMMAND_V1 = "command-v1"
     }
 }
 

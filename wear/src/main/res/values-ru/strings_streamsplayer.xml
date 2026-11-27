@@ -4,7 +4,7 @@
     <string name="sp_background_playback">Переключить фоновое воспроизведение</string>
     <string name="sp_dim_screen">Затемнить экран</string>
     <string name="sp_channels">Каналы</string>
-    <string name="sp_broadcast">Трансляция</string>
+    <string name="sp_broadcast">Вещание</string>
     <string name="sp_assign_tile">Выбрать канал плитки</string>
     <string name="sp_help">Справка</string>
     <string name="sp_help_shown">Справка открыта на телефоне</string>

@@ -68,6 +68,7 @@ class ExchangeMessageTableConformanceTest {
             "capacity" to "exchange_failure_capacity",
             "port-unavailable" to "exchange_failure_port_unavailable",
             "unavailable" to "exchange_failure_unavailable",
+            "ended" to "exchange_failure_ended",
             "rate-limited" to "exchange_failure_rate_limited",
             "protection-unsupported" to "exchange_failure_protection_unsupported",
             "invitation-invalid" to "exchange_failure_invitation_invalid",

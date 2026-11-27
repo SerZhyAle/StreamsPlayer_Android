@@ -18,6 +18,7 @@ object DeviceExchangeReasons {
     const val REASON_CAPACITY = "capacity"
     const val REASON_PORT_UNAVAILABLE = "port-unavailable"
     const val REASON_UNAVAILABLE = "unavailable"
+    const val REASON_ENDED = "ended"
     const val REASON_RATE_LIMITED = "rate-limited"
     const val REASON_TOKEN_NOT_STORED = "token-not-stored"
     const val REASON_GENERIC = "generic"
@@ -37,6 +38,7 @@ object DeviceExchangeReasons {
         REASON_CAPACITY -> R.string.exchange_refused_capacity
         REASON_PORT_UNAVAILABLE -> R.string.exchange_refused_port_unavailable
         REASON_UNAVAILABLE -> R.string.exchange_refused_unavailable
+        REASON_ENDED -> R.string.exchange_refused_ended
         REASON_RATE_LIMITED -> R.string.exchange_refused_rate_limited
         REASON_TOKEN_NOT_STORED -> R.string.exchange_refused_token_not_stored
         REASON_SIGNED_OUT -> R.string.exchange_refused_signed_out
@@ -68,6 +70,7 @@ object DeviceExchangeReasons {
         REASON_CAPACITY -> "The server cannot take this: it has reached a limit of its own, or the item is too big to be listed."
         REASON_PORT_UNAVAILABLE -> "The server has no free port to open for this folder."
         REASON_UNAVAILABLE -> "The device or the server is not available right now."
+        REASON_ENDED -> "The broadcast has ended."
         REASON_RATE_LIMITED -> "Too many attempts in a row."
         REASON_TOKEN_NOT_STORED -> "The sign-in of this device could not be stored securely."
         REASON_SIGNED_OUT -> "The password of this account was changed, so this device was signed out."
@@ -87,6 +90,7 @@ object DeviceExchangeReasons {
         REASON_CAPACITY -> "Сервер не может это принять: он достиг своего предела или объект слишком большой, чтобы показать его в списке."
         REASON_PORT_UNAVAILABLE -> "У сервера нет свободного порта для этой папки."
         REASON_UNAVAILABLE -> "Сейчас устройство или сервер недоступны."
+        REASON_ENDED -> "Трансляция закончилась."
         REASON_RATE_LIMITED -> "Слишком много попыток подряд."
         REASON_TOKEN_NOT_STORED -> "Не удалось надёжно сохранить вход этого устройства."
         REASON_SIGNED_OUT -> "Пароль этого аккаунта изменили, поэтому это устройство вышло из аккаунта."
@@ -106,6 +110,7 @@ object DeviceExchangeReasons {
         REASON_CAPACITY -> "Сервер не може це прийняти: він досяг свого ліміту або об'єкт завеликий, щоб показати його в списку."
         REASON_PORT_UNAVAILABLE -> "У сервера немає вільного порту для цієї папки."
         REASON_UNAVAILABLE -> "Зараз пристрій або сервер недоступні."
+        REASON_ENDED -> "Трансляція закінчилася."
         REASON_RATE_LIMITED -> "Забагато спроб поспіль."
         REASON_TOKEN_NOT_STORED -> "Не вдалося надійно зберегти вхід цього пристрою."
         REASON_SIGNED_OUT -> "Пароль цього акаунта змінили, тому цей пристрій вийшов з акаунта."

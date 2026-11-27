@@ -1,7 +1,5 @@
 package com.sza.streamsplayer.wear.ui.common
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -212,6 +210,40 @@ private fun wearListDefaultContentPadding(): PaddingValues {
         end = insets.calculateEndPadding(layoutDirection),
         bottom = insets.calculateBottomPadding() + GridColumnFit.DEFAULT_MIN_TARGET_DP.dp
     )
+}
+
+/**
+ * Content padding for full-screen scrolling lists inside a `PaddingValues(0.dp)` [WearScreenScaffold]
+ * whose first item sits at [wearClockClearance] below the clock and battery bar, with [wearRingInset]
+ * horizontal clearance when [ringHorizontal] is true (S0153).
+ */
+@Composable
+fun wearClockClearedContentPadding(ringHorizontal: Boolean = false): PaddingValues {
+    val insets = wearScreenInsets()
+    val layoutDirection = LocalLayoutDirection.current
+    val side = if (ringHorizontal) wearRingInset() else insets.calculateStartPadding(layoutDirection)
+    val endSide = if (ringHorizontal) wearRingInset() else insets.calculateEndPadding(layoutDirection)
+    return PaddingValues(
+        start = side,
+        top = wearClockClearance(),
+        end = endSide,
+        bottom = insets.calculateBottomPadding() + GridColumnFit.DEFAULT_MIN_TARGET_DP.dp
+    )
+}
+
+/**
+ * The width a row of a [WearListColumn] really gets out of [available], which is the width of the box
+ * the list stands in (S4469).
+ *
+ * The list pays [wearListDefaultContentPadding] at both sides, so a grid that divides the box's width
+ * into cells overstates every cell by the two insets; a cell sized against this value is the cell that
+ * is drawn.
+ */
+@Composable
+fun wearListRowWidth(available: Dp): Dp {
+    val insets = wearScreenInsets()
+    val layoutDirection = LocalLayoutDirection.current
+    return available - insets.calculateStartPadding(layoutDirection) - insets.calculateEndPadding(layoutDirection)
 }
 
 /**

@@ -7,10 +7,15 @@
 
     <!-- No <service> element: Watch Face Format is rendered by the system, so unlike the legacy
          Jetpack watch face API this package declares no component of its own. -->
+    <!-- The icon is a capture of this face, not a drawing of it: Play rejects a watch face icon that
+         does not accurately represent the face (WO-G4, GOOGLE-PLAY rule 25). The launcher icons, the
+         picker preview and the store icon come from one emulator capture (S0099,
+         docs/play/face-capture-480.png, tools/store/derive-watchface-icons.ps1); re-capture them
+         together whenever the face's look changes. -->
     <application
         android:allowBackup="false"
         android:hasCode="false"
-        android:icon="@drawable/ic_watch_face_launcher"
+        android:icon="@mipmap/ic_watch_face_launcher"
         android:label="@string/watch_face_name">
 
         <meta-data

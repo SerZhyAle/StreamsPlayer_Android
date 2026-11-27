@@ -1,9 +1,14 @@
 # StreamsPlayer for Android
 
-StreamsPlayer is a calm player for internet radio, live video (HLS/DASH) and RTSP streams: a channel
+<p align="center"><img src="docs/brand/streamsplayer-icon-256.png" width="96" alt="StreamsPlayer"></p>
+
+StreamsPlayer plays internet radio, live video and camera streams on your phone and watch, and broadcasts your microphone
+or camera live.
+
+It is a calm player for internet radio, live video (HLS/DASH) and RTSP streams: a channel
 catalog with search and filters, your own channels, pins and collections, radio that plays straight from
-the list, and a fullscreen player for video. It also broadcasts live: the phone its microphone and
-camera, the watch its microphone, for another device to play. Three installable packages: the phone app,
+the list, and a fullscreen player for video. It also broadcasts live: the phone its microphone,
+camera, screen or a stored file, the watch its microphone, for another device to play. Three installable packages: the phone app,
 the Wear OS app and a StreamsPlayer watch face.
 
 It is the Android sibling of [StreamsPlayer for Windows](https://github.com/SerZhyAle/StreamsPlayer) and
@@ -12,17 +17,29 @@ published data contracts (the stream bank catalog, the user playlist format).
 
 ## Features
 
-The phone has a searchable channel catalog with list and grid views, filters, pins and collections,
-manual channels, and a persistent radio player with live track metadata. Channel pictures show a video channel's
-preview or the station's logo in the list and the grid: the phone offers them after a catalog update, and
-**Settings > General** removes them or fetches them again; the watch downloads them itself, and its **Channel pictures**
-screen does the same. When a newer channel
-catalog is published, the phone offers it in a bar above the list, a fresh install included; **Settings > General**
-chooses whether it suggests, stays silent until you ask, or updates by itself on Wi-Fi.
+The phone has a searchable channel catalog with list and 16:9 grid views, collapsible **Device broadcasts**, **Pinned**
+and **Channels** sections, quick Video, Radio, Own and Recent toggles (with automatic grid switching for Video),
+searchable Filter and Sort dialogs, pinned channel reordering, **About this channel** live format inspection, manual
+channels with per-channel audio and subtitle track preferences, floating scroll controls for long lists, and a persistent
+radio player bar with live track metadata, pause/live-edge resume and sleep timer. Channel pictures show a video
+channel's preview or the station's logo in the list and the grid, and grid view captures live video frames on top of
+the static artwork: the phone offers channel pictures after a catalog update, and **Settings > General** removes them or
+fetches them again; the watch downloads them itself, and its **Channel pictures** screen does the same. When a newer
+channel catalog is published, the phone offers it in a bar above the list, a fresh install included; **Settings >
+General** chooses whether it suggests, stays silent until you ask, or updates by itself on Wi-Fi, and also selects the
+app theme - System, Light, Dark, or six accent colour themes (Dark/Light Green, Blue, Red) applied live without restart.
+With **Show radio as a visualizer** on in **Settings > General**, a radio channel also opens a full screen where waves
+and particles move while the radio plays, with the track that is playing, play and pause, the sleep timer, sharing and
+the channel information; closing it leaves the radio playing. **Settings > General** also picks the default audio and
+subtitle track languages for streams (overridden per channel), toggles **Ultra-smart stream buffering** for a larger
+start-up buffer and quiet background reconnects on unstable links, and offers **Clear play marks** to reset all green
+and red channel status marks after confirmation without touching your channels or pins.
 
 Import a live broadcast by pasting its link or descriptor, opening its file, or scanning its QR code.
 Playback tries the descriptor's supported endpoints in order, including the paths through the exchange server and the TLS tunnels,
-and starts that order again when the network changes. Receiving a shared broadcast needs no account
+and starts that order again when the network changes or the connection drops. When a broadcast playing in the
+background stops and no StreamsPlayer window is open to say why, a notification says so; tapping it opens the app
+and shows the reason. Receiving a shared broadcast needs no account
 on its exchange server. A foreign server's accepted certificate is kept for that broadcast;
 a changed certificate is refused.
 
@@ -39,7 +56,9 @@ phone is signed in, every broadcast it starts is announced on that server from i
 switch, and Broadcast Control names the server and the state of the broadcast there; without a server
 it says the broadcast is reachable on this network only. A guest invitation signs the phone in as a
 guest: a guest sees only what was shared with it and cannot publish broadcasts or announce them via
-Google Drive.
+Google Drive. A member gives a live broadcast to such a guest with **Guests** on the share panel of Broadcast
+Control: the guest plays that one broadcast with a password made for them alone, **Withdraw** ends it for that guest
+only, and the guests of a source get its next broadcast again.
 
 **Settings**, in the catalog's menu, holds the theme and the language, both applied at once without a restart, the
 broadcast settings, and an About page with the version, the license and privacy pages, help, support, the source
@@ -67,6 +86,19 @@ of your Drive and removes it when the broadcast stops. The app asks Google for t
 the sound and the picture never go through Drive. **Sign out of Google Drive** does not touch your exchange
 account.
 
+Your other devices signed in to the same exchange account can send the phone commands once you allow it. The
+exchange server screen holds one group for it, **External control**: the switch **Listen to commands from my other
+devices**, off until you turn it on, and **Open External control**. The External control screen says whether the
+phone accepts commands now, shows a request that waits for your answer, lets you allow single devices of your account
+and choose for each kind of command **No access**, **Ask each time** or **Always allow**, names the commands this
+program accepts and shows the recent requests. A request that asks also shows a notification with **Allow** and
+**Decline**; without an answer the command is not run.
+
+The watch takes commands too, as a device of its own: **External control** on its start screen holds the same switch,
+devices, choices and recent requests. The watch lists its commands, tells its version and whether it runs, stops the
+audio it plays and closes the app; it receives commands while StreamsPlayer is open on it or plays audio in the
+background.
+
 ## Media exchange and broadcasting portal
 
 The shared [media exchange portal](https://serzhyale.github.io/FastMediaSorter_mob_v2/docs/media-exchange-portal/)
@@ -80,8 +112,8 @@ app language (English when the portal has no page in it).
 
 Press the **?** at the end of a screen's top bar, or **F1** with a hardware keyboard, to open the help page of that
 screen: a picture with numbered markers, the usual order of use, every element explained, and links to the
-neighbouring screens. A sheet or dialog opened from the catalog (channel actions, recently played, the sleep timer, the
-two imports) has the **?** in its title row and opens the catalog page at the entry about it. The pages are bundled in the package, work without a network and come in English, Russian and
+neighbouring screens. Dialogs and sheets opened from the catalog (Filter, Add/Edit stream, About this channel, recently
+played, the sleep timer, the two imports) carry the **?** in their title row and open the corresponding help page or entry. The pages are bundled in the package, work without a network and come in English, Russian and
 Ukrainian (the other interface languages show the English pages): the index is
 [English](phone/src/main/assets/help/en/index.html), [Russian](phone/src/main/assets/help/ru/index.html) and
 [Ukrainian](phone/src/main/assets/help/uk/index.html). They are generated from `docs/help/content/` by
@@ -112,25 +144,41 @@ JDK 17, 21 or 25 and the Android SDK. Put the SDK path in a `local.properties` o
 
 Release packages are built unsigned unless a release key is configured (`keystore.properties`).
 
-### GitHub builds
+### Package builds
 
-Use PowerShell 7 and an authenticated [GitHub CLI](https://cli.github.com/manual/gh_workflow_run):
+Use PowerShell 7. By default the launcher builds the local working tree, committed or not:
 
 ```powershell
-./a.ps1 r                         # signed store release APKs and AABs, all three modules
 ./a.ps1 d                         # store debug APKs, all three modules
+./a.ps1 r                         # signed store release APKs and AABs (needs keystore.properties)
 ./a.ps1 r -Flavor noLegal          # optional noLegal edition
 ./a.ps1 d -Module phone            # phone only
-./a.ps1 r -NoWait                  # dispatch and print the run URL
-./a.ps1 d -DryRun                  # preview without contacting GitHub
+./a.ps1 d -DryRun                  # print the Gradle command without building
+```
+
+It runs one Gradle invocation under the `Build.Main` lock and copies the packages to
+`DOWNLOADS/local-<version>/`. A release build refuses to start without a signing key, instead of
+producing unsigned packages.
+
+### GitHub builds
+
+Add `-Remote` to build on GitHub Actions instead; this needs an authenticated
+[GitHub CLI](https://cli.github.com/manual/gh_workflow_run):
+
+```powershell
+./a.ps1 r -Remote                  # signed store release APKs and AABs, all three modules
+./a.ps1 d -Remote                  # store debug APKs, all three modules
+./a.ps1 r -Remote -NoWait          # dispatch and print the run URL
+./a.ps1 d -Remote -DryRun          # preview without contacting GitHub
 ```
 
 The launcher builds the selected remote ref (`main` by default), waits for that exact run and
-downloads verified packages to `DOWNLOADS/<run-id>/`. Local edits reach the build only after they
-are committed and pushed. `-Repo owner/repo` and `-Ref branch-or-tag` override the defaults.
-The workflow can also be started in GitHub Actions under **Android packages**.
+downloads verified packages to `DOWNLOADS/<run-id>/`. Local edits reach this build only after they
+are committed and pushed. `-Repo owner/repo` and `-Ref branch-or-tag` override the defaults and are
+accepted only with `-Remote`. The workflow can also be started in GitHub Actions under
+**Android packages**.
 
-Before the first build, create/push the project to `SerZhyAle/StreamsPlayer_Android`, including
+Before the first remote build, create/push the project to `SerZhyAle/StreamsPlayer_Android`, including
 `.github/workflows/android-build.yml` on the default branch. Debug needs no signing secrets.
 Release requires these repository Actions secrets, using the existing product key:
 

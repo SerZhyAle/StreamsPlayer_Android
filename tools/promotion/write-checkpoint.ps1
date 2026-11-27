@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
     Writes one dated promotion checkpoint (S0014 P0 and P10, canon PROMOTION.md section 7): the counters of the S0014 baseline
-    table, read now, as a file in PLAN/S0014_free-promotion-campaign/metrics/.
+    table, read now, as a file in PLAN/STRMOB-0014_free-promotion-campaign/metrics/.
 
 .DESCRIPTION
     Reads, with no telemetry and no credentials, only what a stranger could read: the git remote, the commit and tag counts, the
@@ -43,7 +43,7 @@ function Read-Status([string]$Url) {
 try {
     $root = if ($RepoRoot) { (Resolve-Path -LiteralPath $RepoRoot).Path } else { (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path }
     $today = Get-Date -Format 'yyyy-MM-dd'
-    $dir = Join-Path $root 'PLAN/S0014_free-promotion-campaign/metrics'
+    $dir = Join-Path $root 'PLAN/STRMOB-0014_free-promotion-campaign/metrics'
     $name = if ($Baseline) { "$today-baseline.md" } else { "$today-checkpoint.md" }
     $path = Join-Path $dir $name
     if ((Test-Path -LiteralPath $path) -and -not $Force) { throw "$name exists; pass -Force to overwrite it" }
@@ -113,7 +113,7 @@ try {
 
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     [IO.File]::WriteAllText($path, (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
-    Write-Host "write-checkpoint: wrote PLAN/S0014_free-promotion-campaign/metrics/$name"
+    Write-Host "write-checkpoint: wrote PLAN/STRMOB-0014_free-promotion-campaign/metrics/$name"
     exit 0
 } catch {
     Write-Host "write-checkpoint: COULD NOT WRITE ($($_.Exception.Message))"

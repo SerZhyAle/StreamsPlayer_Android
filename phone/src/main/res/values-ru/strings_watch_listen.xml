@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wear_listen_refusal_not_asked">Часы не смогли спросить: включите на них уведомления для StreamsPlayer.</string>
+    <string name="wear_listen_refusal_declined">Запрос отклонён на часах.</string>
+    <string name="wear_listen_refusal_expired">На часах никто не ответил вовремя.</string>
+    <string name="wear_listen_refusal_capture_failed">Часы не смогли открыть микрофон.</string>
+    <string name="wear_listen_refusal_no_network">Включите Wi-Fi на часах - звук идёт по Wi-Fi, а не по Bluetooth.</string>
+    <string name="wear_listen_refusal_stopped">Прослушивание остановлено на часах.</string>
+    <string name="wear_listen_refusal_busy">Часы уже отдают звук другому слушателю.</string>
+    <string name="wear_listen_refusal_unknown">Часы отказали по причине, неизвестной этому телефону.</string>
+    <string name="wear_listen_no_answer">Часы не ответили.</string>
+    <string name="wear_listen_send_failed">Не удалось связаться с часами.</string>
+    <string name="wear_listen_wifi_lost">Часы вышли из Wi-Fi, прослушивание остановлено.</string>
+    <string name="wear_listen_record_saved">Запись сохранена в Music/StreamsPlayer</string>
+    <string name="wear_listen_record_saved_fallback">Запись сохранена в собственную папку Music приложения</string>
+    <string name="wear_listen_record_failed">Не удалось сохранить запись</string>
+    <string name="watch_listen_label">Слушать часы</string>
+    <string name="watch_listen_record_label">Запись с часов</string>
+    <string name="watch_listen_content_description">Слушать микрофон спаренных часов</string>
+    <string name="watch_listen_record_content_description">Слушать микрофон спаренных часов и записывать в файл</string>
+    <string name="watch_listen_widget_label">Слушать часы</string>
+    <string name="watch_listen_widget_description">Слушать спаренные часы и записывать услышанное. Нужны спаренные часы в той же сети Wi-Fi.</string>
+    <string name="watch_listen_state_idle">Не запущено</string>
+    <string name="watch_listen_state_waiting">Ждём часы</string>
+    <string name="watch_listen_state_listening">Слушаем</string>
+    <string name="watch_listen_state_recording">Пишем</string>
+    <string name="watch_listen_media_title">Микрофон часов</string>
+</resources>

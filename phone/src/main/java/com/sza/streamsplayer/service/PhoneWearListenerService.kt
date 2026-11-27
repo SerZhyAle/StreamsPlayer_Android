@@ -34,9 +34,25 @@ class PhoneWearListenerService : WearableListenerService() {
     @Inject lateinit var applyPins: ApplyWatchStreamPinsDeltaUseCase
     @Inject lateinit var pushPins: PushWearStreamPinsUseCase
     @Inject lateinit var notifier: OpenOnPhoneNotifier
+    // S0129: the camera-viewing half (S2551) is routed to its own collaborator, as in the donor listener.
+    @Inject lateinit var phoneCameraSessionCommandManager: PhoneCameraSessionCommandManager
+    // S0130 (S2550): the watch's answer to a listen command goes to the session owner through WearSyncEvents.
+    @Inject lateinit var listenPayloadCodec: com.sza.streamsplayer.domain.model.WearListenSessionPayloadCodec
     private val codec = WearEventEnvelopeCodec()
 
     override fun onMessageReceived(event: MessageEvent) {
+        if (event.path.startsWith(CAMERA_VIEW_PATH_PREFIX)) {
+            Timber.d("S0129: camera command path=%s", event.path)
+        }
+        when (event.path) {
+            WearDataLayerPaths.CAMERA_VIEW_START ->
+                return phoneCameraSessionCommandManager.handleStart(event.sourceNodeId, event.data)
+            WearDataLayerPaths.CAMERA_VIEW_STOP ->
+                return phoneCameraSessionCommandManager.handleStop(event.sourceNodeId, event.data)
+            WearDataLayerPaths.CAMERA_VIEW_SWITCH ->
+                return phoneCameraSessionCommandManager.handleSwitch(event.sourceNodeId, event.data)
+            WearDataLayerPaths.LISTEN_ACK -> return handleListenAck(event.data)
+        }
         applicationScope.launch {
             try {
                 when (event.path) {
@@ -60,6 +76,12 @@ class PhoneWearListenerService : WearableListenerService() {
                 Timber.w(e, "Wear stream request failed")
             }
         }
+    }
+
+    private fun handleListenAck(data: ByteArray) {
+        val ack = listenPayloadCodec.decodeAck(data) ?: return
+        Timber.d("S0130: listen ack refusal=%s", ack.refusal)
+        applicationScope.launch { WearSyncEvents.emitListenAck(ack) }
     }
 
     private suspend fun openStream(event: MessageEvent) {
@@ -147,6 +169,7 @@ class PhoneWearListenerService : WearableListenerService() {
     }
 
     companion object {
+        private const val CAMERA_VIEW_PATH_PREFIX = "/streamsplayer/watch/camera_view_"
         private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     }
 }

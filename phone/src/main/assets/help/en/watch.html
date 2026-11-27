@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
 <title>Help - StreamsPlayer on the watch</title>
 <link rel="stylesheet" href="../help.css">
 </head>
@@ -13,19 +14,21 @@
 <nav class="help-crumbs" aria-label="Help index">
 <a href="index.html">Help index</a><span class="sep" aria-hidden="true">/</span><span>StreamsPlayer on the watch</span>
 </nav>
-<header class="hero">
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="">
 <h1>StreamsPlayer on the watch</h1>
 </header>
 <h2>What this is for</h2>
-<p class="lead">Play your channels on the watch and broadcast its microphone. The watch takes its channels from your phone. This page opens on the phone, because the watch screen is too small to read it.</p>
+<p class="lead">Play your channels on the watch and broadcast its microphone. The watch loads the channel catalog itself and adds the channels your phone sends. This page opens on the phone, because the watch screen is too small to read it.</p>
 <h2>In this order</h2>
 <ol class="order">
 <li>Open Channels <a class="ref" href="#channels">2</a> and tap a channel. Audio opens the audio player and video opens the video player <a class="ref" href="#player">3</a>.</li>
 <li>To keep audio playing after you leave the app, switch on Keep playing in background in the audio player <a class="ref" href="#player">3</a>. The row Playing in background <a class="ref" href="#now-playing">1</a> then appears at the top of the start screen and brings you back to the player.</li>
 <li>To broadcast the watch microphone to listeners on the same Wi-Fi, open Broadcast <a class="ref" href="#broadcast">4</a> and press Start broadcast. Show QR code <a class="ref" href="#qr">5</a> displays the code that the listening device scans.</li>
-<li>Choose tile channel <a class="ref" href="#tile">6</a> sets the channel that the StreamsPlayer tile opens.</li>
-<li>Open Channel pictures <a class="ref" href="#pictures">7</a> to remove the downloaded pictures or to download them again.</li>
-<li>Press Help <a class="ref" href="#help">8</a> at any time to open this page on your phone.</li>
+<li>To watch your phone's camera on the watch, open Phone camera <a class="ref" href="#phone-camera">6</a> and press Start. The phone and the watch must be on the same Wi-Fi. The phone asks you to allow the request with one tap on its notification, or serves at once the camera broadcast you started on it.</li>
+<li>To listen to the watch from your phone, add the Listen to the watch widget to the phone's home screen. Listen to the watch plays the watch microphone on the phone, and Record watch audio also saves what you hear to Music/StreamsPlayer on the phone. The phone and the watch must be on the same Wi-Fi. Depending on the edition of the watch app, the watch either shows the request (Allow turns its microphone on and Decline refuses) or starts at once. While the phone listens, the watch screen and a notification say that the microphone is on; Stop listening ends it, and the watch also ends it when nobody takes the sound for 90 seconds.</li>
+<li>Choose tile channel <a class="ref" href="#tile">7</a> sets the channel that the StreamsPlayer tile opens, and Channel pictures <a class="ref" href="#pictures">8</a> removes the downloaded pictures or downloads them again.</li>
+<li>External control <a class="ref" href="#external-control">9</a> lets the devices you allow on your account send commands to the watch, such as stopping the audio or closing the app. Press Help <a class="ref" href="#help">10</a> at any time to open this page on your phone.</li>
 </ol>
 <h2>The elements</h2>
 <div class="elements">
@@ -38,26 +41,32 @@
 <details class="el" id="channels">
 <summary><span class="mk">2</span><span><span class="name">Channels</span><span class="one">The channels on your watch.</span></span></summary>
 <div class="full">
-<p>The list comes from the published catalog, plus the channels your phone sends. Search streams, Filter streams and Sort streams narrow it, and Refresh catalog downloads the catalog again. Tapping a channel starts it. Its picture is the preview for a video channel, otherwise the station's logo, otherwise its small icon. The watch downloads these channel pictures itself when the list first loads and after Refresh catalog, except the sets you removed under Channel pictures.</p>
-<p>The Own filter shows the live broadcasts of your other devices first, grouped by device, and then your saved streams. Under Own, Refresh loads the broadcasts again without downloading the catalog. The watch plays audio broadcasts; Save keeps one as a channel. Broadcasts appear here when the watch is connected to your exchange server.</p>
+<p>The list comes from the published catalog, plus the channels your phone sends. Search channels.., Filter channels and Sort channels narrow it, and Refresh catalog downloads the catalog again. Tapping a channel starts it. Its picture is the preview for a video channel, otherwise the station's logo, otherwise its small icon. The watch downloads these channel pictures itself when the list first loads and after Refresh catalog, except the sets you removed under Channel pictures.</p>
+<p>The Mine filter shows the live broadcasts of your other devices first, grouped by device, and then your saved channels. Under Mine, Refresh loads the broadcasts again without downloading the catalog. The watch plays audio broadcasts; Save keeps one as a channel. Broadcasts appear here when the watch is connected to your exchange server.</p>
+<p>A channel your phone sent from a link to a broadcast that has not started yet opens a screen that says so and until when the link works. While that screen is open the watch checks for the start, and Play appears once the broadcast has begun; after that time the screen says the link no longer works.</p>
 <p>If the watch is offline or the connection is too slow for the stream, the player says so.</p>
 </div>
 </details>
 <details class="el" id="player">
 <summary><span class="mk">3</span><span><span class="name">Player</span><span class="one">Plays the channel you chose.</span></span></summary>
 <div class="full">
-<p>Both players have Play or Pause, Jump to live, Pin stream or Unpin stream, Open on phone and Go back. The audio player also has Previous, Next, Keep playing in background, Volume down, Volume up and Dim screen.</p>
+<p>Both players have Play or Pause, Jump to live, Pin channel or Unpin channel, Open on phone and Go back. The audio player also has Previous, Next, Keep playing in background, Volume down, Volume up and Dim screen.</p>
+<p>When an audio channel stops, the audio player says whether it could not be loaded or is no longer on air, and offers Retry and Back.</p>
 <p>Open on phone shows the channel on your phone.</p>
 <dl class="facts">
-<dt>Undo</dt><dd>Unpin stream takes a pinned channel back off the list of pinned channels.</dd>
+<dt>Undo</dt><dd>Unpin channel takes a pinned channel back off the list of pinned channels.</dd>
 </dl>
 </div>
 </details>
 <details class="el" id="broadcast">
-<summary><span class="mk">4</span><span><span class="name">Broadcast</span><span class="one">Broadcasts the watch microphone.</span></span></summary>
+<summary><span class="mk">4</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12,10a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z" fill="currentColor"/>
+  <path d="M8.46,8.46a5,5 0,0 0,0 7.07M15.54,8.46a5,5 0,0 1,0 7.07M5.64,5.64a9,9 0,0 0,0 12.73M18.36,5.64a9,9 0,0 1,0 12.73" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg><span><span class="name">Broadcast</span><span class="one">Broadcasts the watch microphone.</span></span></summary>
 <div class="full">
 <p>Start broadcast opens the microphone and sends it to listeners on the same Wi-Fi. While it runs the screen says On air; Screen off darkens the screen without stopping it. Without the microphone permission the screen offers Allow microphone.</p>
 <p>When the watch is connected to your account, every broadcast is also announced on your exchange server from its start, and the screen says whether it is on the server; without an account the screen says the broadcast is reachable on this network only. To connect the watch, open Exchange server on the phone and choose Connect watch. Help on the phone opens the page about the watch on your account.</p>
+<p>When another device of your account offers its broadcast to the watch, a notification asks about it: Listen plays it on the watch in the background, Decline turns it down. An offer nobody answers lapses after a minute.</p>
 <dl class="facts">
 <dt>Undo</dt><dd>Stop ends the broadcast.</dd>
 </dl>
@@ -69,8 +78,18 @@
 <p>While the watch is broadcasting, Show QR code displays a QR code. Scan it on the listening device to listen. When no broadcast is running, the screen says there is nothing to scan.</p>
 </div>
 </details>
+<details class="el" id="phone-camera">
+<summary><span class="mk">6</span><span><span class="name">Phone camera</span><span class="one">Shows the live picture and sound of your phone's camera on the watch.</span></span></summary>
+<div class="full">
+<p>Press Start. The watch first checks that its Wi-Fi is fast enough for video, then asks the phone. Depending on the edition of the phone app, the phone either asks you to allow the request with one tap on its notification, or serves the camera broadcast that is already on air on the phone. The picture opens in the video player; go back to return to this screen.</p>
+<p>Under Cameras, tap another camera of the phone to switch to it: the session keeps running. Stop, or leaving the screen, ends the session; the phone closes its camera when the watch started it. When the session cannot start, the screen says why and what to do.</p>
+<dl class="facts">
+<dt>Undo</dt><dd>Press Start to begin a new session.</dd>
+</dl>
+</div>
+</details>
 <details class="el" id="tile">
-<summary><span class="mk">6</span><span><span class="name">Choose tile channel</span><span class="one">Chooses the channel that the tile opens.</span></span></summary>
+<summary><span class="mk">7</span><span><span class="name">Choose tile channel</span><span class="one">Chooses the channel that the tile opens.</span></span></summary>
 <div class="full">
 <p>Tap a channel in the list. The StreamsPlayer tile on the watch then opens that channel.</p>
 <dl class="facts">
@@ -79,7 +98,7 @@
 </div>
 </details>
 <details class="el" id="pictures">
-<summary><span class="mk">7</span><span><span class="name">Channel pictures</span><span class="one">Removes the downloaded channel pictures or downloads them again.</span></span></summary>
+<summary><span class="mk">8</span><span><span class="name">Channel pictures</span><span class="one">Removes the downloaded channel pictures or downloads them again.</span></span></summary>
 <div class="full">
 <p>The screen lists the two sets of pictures, Channel previews and Station logos. Each shows whether the watch holds it and, once the published size is known, how large it is. Download fetches a set. Remove asks first and then deletes the set from the watch; the watch does not fetch it again, not even after Refresh catalog, until you press Download here.</p>
 <p>What you remove on the watch does not change the phone, and the pictures on the phone do not change the watch.</p>
@@ -88,8 +107,19 @@
 </dl>
 </div>
 </details>
+<details class="el" id="external-control">
+<summary><span class="mk">9</span><span><span class="name">External control</span><span class="one">Lets the devices you allow send commands to the watch.</span></span></summary>
+<div class="full">
+<p>Listen to commands from my other devices turns it on; it is off until you turn it on. Under Who can control this device, Allow this device ticks a device of your account, which may then send Safe commands; for each kind you choose No access, Ask each time or Always allow. Under Ask each time the watch shows a notification with Allow and Decline, and a request nobody answers within 60 seconds is not run; the same request also waits under Waiting for your answer. Commands this program accepts lists what the watch does on request: list its commands, tell its version, tell whether it is running, stop the audio and close the app. Recent requests shows the last 20 requests, newest first, and Open the full log shows all of them. The watch receives commands while StreamsPlayer is open on it or plays audio in the background. When the screen asks you to sign in again, open Exchange server on the phone and choose Connect watch.</p>
+<dl class="facts">
+<dt>Undo</dt><dd>Turn off Listen to commands from my other devices, or clear Allow this device, to stop accepting commands.</dd>
+</dl>
+</div>
+</details>
 <details class="el" id="help">
-<summary><span class="mk">8</span><span><span class="name">Help</span><span class="one">Opens this page on your phone.</span></span></summary>
+<summary><span class="mk">10</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Help</span><span class="one">Opens this page on your phone.</span></span></summary>
 <div class="full">
 <p>The page opens in the language of the phone. When the phone is not in front, it shows a notification: tap it. The watch tells you if the phone did not answer or if notifications are off for StreamsPlayer on the phone.</p>
 </div>
@@ -103,7 +133,7 @@
 <li><a href="index.html"><b>Help index</b></a></li>
 </ul>
 <footer class="help-foot">
-<span>StreamsPlayer 2.61.0282.350, 2026-10-29</span>
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
 <a href="index.html">Help index</a>
 <a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Ask a question or report a problem</a>
 </footer>

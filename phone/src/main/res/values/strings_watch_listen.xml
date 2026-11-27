@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S0130 (the donor's S2550 / S2881): listening to the paired watch's microphone from the phone, and recording it. -->
+<resources>
+    <string name="wear_listen_refusal_not_asked">The watch could not ask you: turn its notifications on for StreamsPlayer.</string>
+    <string name="wear_listen_refusal_declined">You declined the request on the watch.</string>
+    <string name="wear_listen_refusal_expired">Nobody answered on the watch in time.</string>
+    <string name="wear_listen_refusal_capture_failed">The watch could not open its microphone.</string>
+    <string name="wear_listen_refusal_no_network">Turn Wi-Fi on for the watch - sound travels over Wi-Fi, not over Bluetooth.</string>
+    <string name="wear_listen_refusal_stopped">Listening was stopped on the watch.</string>
+    <string name="wear_listen_refusal_busy">The watch is already serving another listener.</string>
+    <string name="wear_listen_refusal_unknown">The watch refused for a reason this phone does not know.</string>
+    <string name="wear_listen_no_answer">The watch did not answer.</string>
+    <string name="wear_listen_send_failed">Could not reach the watch.</string>
+    <string name="wear_listen_wifi_lost">The watch left Wi-Fi, so listening has stopped.</string>
+    <string name="wear_listen_record_saved">Recording saved to Music/StreamsPlayer</string>
+    <string name="wear_listen_record_saved_fallback">Recording saved to the app\'s own Music folder</string>
+    <string name="wear_listen_record_failed">Could not save the recording</string>
+    <string name="watch_listen_label">Listen to the watch</string>
+    <string name="watch_listen_record_label">Record watch audio</string>
+    <string name="watch_listen_content_description">Listen to the paired watch\'s microphone</string>
+    <string name="watch_listen_record_content_description">Listen to the paired watch\'s microphone and record to a file</string>
+    <string name="watch_listen_widget_label">Listen to the watch</string>
+    <string name="watch_listen_widget_description">Listen to the paired watch and record what you hear. Needs a paired watch on the same Wi-Fi.</string>
+    <string name="watch_listen_state_idle">Not running</string>
+    <string name="watch_listen_state_waiting">Waiting for the watch</string>
+    <string name="watch_listen_state_listening">Listening</string>
+    <string name="watch_listen_state_recording">Recording</string>
+    <string name="watch_listen_media_title">Watch microphone</string>
+</resources>

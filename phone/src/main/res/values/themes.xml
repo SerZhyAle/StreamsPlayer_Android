@@ -1,17 +1,215 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- S0036: the theme routes every product-owned MaterialButton and every dialog answer through the shared
-         command styles below (BUTTONS 2.0 section 3), so an unstyled button cannot fall back to the pill shape. -->
+    <!-- S0036 + STRMOB-0204: FMS_A primary-blue palette + SP BUTTONS 2.0 command styles. -->
     <style name="Theme.StreamsPlayer" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/blue_500</item>
+        <item name="colorPrimaryVariant">@color/blue_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorSecondaryVariant">@color/teal_700</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="android:colorBackground">@color/white</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnBackground">@color/black</item>
+        <item name="colorOnSurface">@color/black</item>
+        <item name="colorSurfaceVariant">@color/m3_surface_variant</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+        <item name="colorOnSurfaceVariant">#FF655E6A</item>
+        <item name="android:textColorSecondary">#FF655E6A</item>
+        <item name="colorOutline">#FF6F6875</item>
+        <item name="colorOutlineVariant">#FF8A8391</item>
+        <item name="android:windowBackground">@color/white</item>
+
         <item name="materialButtonStyle">@style/Widget.StreamsPlayer.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.StreamsPlayer.Button.Outlined</item>
         <item name="borderlessButtonStyle">@style/Widget.StreamsPlayer.Button.Text</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.StreamsPlayer.MaterialAlertDialog</item>
+        <item name="actionOverflowButtonStyle">@style/Widget.FastMediaSorter.Toolbar.OverflowButton</item>
+        <!-- The window draws edge to edge under the status bar; without this flag its icons stay white on the light
+             surface (contrast about 1:1, measured on API 35). In the dark theme the flag resolves to false. -->
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    </style>
+
+    <!-- STRMOB-0204 (FMS_A S0569/S0611): 6 custom accent theme overlays layered onto Theme.StreamsPlayer
+         via ColorThemePrefs.applyThemeOverlay() before setContentView(). -->
+    <style name="ThemeOverlay.FastMediaSorter.DarkGreen" parent="">
+        <item name="colorPrimary">@color/theme_dark_green_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_dark_green_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_dark_green_on_primary</item>
+        <item name="android:colorBackground">@color/theme_dark_green_background</item>
+        <item name="colorSurface">@color/theme_dark_green_surface</item>
+        <item name="colorOnSurface">@color/theme_dark_green_on_surface</item>
+        <item name="android:windowBackground">@color/theme_dark_green_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_dark_green_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_dark_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_dark_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_dark_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_dark_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_dark_green_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_dark_green_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_dark_green_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_dark_green_outline</item>
+        <item name="colorOutlineVariant">@color/theme_dark_green_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_dark_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_dark_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_dark_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_dark_green_on_secondary_container</item>
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.DarkBlue" parent="">
+        <item name="colorPrimary">@color/theme_dark_blue_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_dark_blue_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_dark_blue_on_primary</item>
+        <item name="android:colorBackground">@color/theme_dark_blue_background</item>
+        <item name="colorSurface">@color/theme_dark_blue_surface</item>
+        <item name="colorOnSurface">@color/theme_dark_blue_on_surface</item>
+        <item name="android:windowBackground">@color/theme_dark_blue_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_dark_blue_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_dark_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_dark_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_dark_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_dark_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_dark_blue_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_dark_blue_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_dark_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_dark_blue_outline</item>
+        <item name="colorOutlineVariant">@color/theme_dark_blue_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_dark_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_dark_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_dark_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_dark_blue_on_secondary_container</item>
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.DarkRed" parent="">
+        <item name="colorPrimary">@color/theme_dark_red_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_dark_red_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_dark_red_on_primary</item>
+        <item name="android:colorBackground">@color/theme_dark_red_background</item>
+        <item name="colorSurface">@color/theme_dark_red_surface</item>
+        <item name="colorOnSurface">@color/theme_dark_red_on_surface</item>
+        <item name="android:windowBackground">@color/theme_dark_red_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_dark_red_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_dark_red_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_dark_red_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_dark_red_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_dark_red_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_dark_red_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_dark_red_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_dark_red_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_dark_red_outline</item>
+        <item name="colorOutlineVariant">@color/theme_dark_red_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_dark_red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_dark_red_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_dark_red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_dark_red_on_secondary_container</item>
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.LightGreen" parent="">
+        <item name="colorPrimary">@color/theme_light_green_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_light_green_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_light_green_on_primary</item>
+        <item name="android:colorBackground">@color/theme_light_green_background</item>
+        <item name="colorSurface">@color/theme_light_green_surface</item>
+        <item name="colorOnSurface">@color/theme_light_green_on_surface</item>
+        <item name="android:windowBackground">@color/theme_light_green_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_light_green_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_light_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_light_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_light_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_light_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_light_green_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_light_green_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_light_green_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_light_green_outline</item>
+        <item name="colorOutlineVariant">@color/theme_light_green_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_light_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_light_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_green_on_secondary_container</item>
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.LightBlue" parent="">
+        <item name="colorPrimary">@color/theme_light_blue_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_light_blue_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_light_blue_on_primary</item>
+        <item name="android:colorBackground">@color/theme_light_blue_background</item>
+        <item name="colorSurface">@color/theme_light_blue_surface</item>
+        <item name="colorOnSurface">@color/theme_light_blue_on_surface</item>
+        <item name="android:windowBackground">@color/theme_light_blue_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_light_blue_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_light_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_light_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_light_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_light_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_light_blue_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_light_blue_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_light_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_light_blue_outline</item>
+        <item name="colorOutlineVariant">@color/theme_light_blue_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_light_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_light_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_blue_on_secondary_container</item>
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.LightRed" parent="">
+        <item name="colorPrimary">@color/theme_light_red_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_light_red_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_light_red_on_primary</item>
+        <item name="android:colorBackground">@color/theme_light_red_background</item>
+        <item name="colorSurface">@color/theme_light_red_surface</item>
+        <item name="colorOnSurface">@color/theme_light_red_on_surface</item>
+        <item name="android:windowBackground">@color/theme_light_red_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_light_red_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_light_red_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_light_red_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_light_red_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_light_red_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_light_red_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_light_red_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_light_red_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_light_red_outline</item>
+        <item name="colorOutlineVariant">@color/theme_light_red_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_light_red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_red_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_light_red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_red_on_secondary_container</item>
+        <item name="colorSecondary">@color/teal_700</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorError">@color/m3_error</item>
+    </style>
+
+    <!-- S4835: Material widens the side background insets from 10dp to 24dp on screens at least 480dp
+         tall, so the same dialog card was 28dp narrower in portrait, which can push wide confirm and
+         cancel buttons past the bar width into a stacked order. One side inset keeps the card width
+         orientation-independent; the top and bottom insets stay Material's. -->
+    <style name="MaterialAlertDialog.StreamsPlayer" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundInsetStart">@dimen/dialog_background_inset_horizontal</item>
+        <item name="backgroundInsetEnd">@dimen/dialog_background_inset_horizontal</item>
     </style>
 
     <!-- S0036: dialog answers keep their captions and the shared rectangular command shape (BUTTONS 2.0 sections
          2.4 and 3.2). Cancel, No and Close stay neutral: no answer is tinted green or red (section 3.5). -->
     <style name="ThemeOverlay.StreamsPlayer.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.StreamsPlayer</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.StreamsPlayer.Button.Text.Dialog</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.StreamsPlayer.Button.Text.Dialog</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.StreamsPlayer.Button.Text.Dialog</item>
@@ -89,7 +287,90 @@
 
     <style name="Widget.FastMediaSorter.Button.Outlined" parent="Widget.StreamsPlayer.Button.Outlined" />
 
+    <style name="Widget.FastMediaSorter.Button.Text" parent="Widget.StreamsPlayer.Button.Text" />
+
     <style name="Widget.FastMediaSorter.Button.Destructive" parent="Widget.StreamsPlayer.Button.Destructive" />
+
+    <!-- BUTTONS 2.0 section 3.5: dialog confirm/cancel inherit SP rectangular family with neutral cancel. -->
+    <style name="Widget.FastMediaSorter.Button.DialogConfirm" parent="Widget.StreamsPlayer.Button.Filled" />
+
+    <style name="Widget.FastMediaSorter.Button.DialogCancel" parent="Widget.StreamsPlayer.Button.Text" />
+
+    <style name="Widget.FastMediaSorter.SettingsButton.Outlined" parent="Widget.StreamsPlayer.Button.Outlined" />
+
+    <style name="Widget.FastMediaSorter.Button.Icon" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">@dimen/touch_target_min_height</item>
+        <item name="android:minHeight">@dimen/touch_target_min_height</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- FMS_A StandardToolbar & Item Row styles (STRMOB-0204) -->
+    <style name="TextAppearance.FastMediaSorter.Bar.Title" parent="TextAppearance.Material3.TitleLarge" />
+    <style name="TextAppearance.FastMediaSorter.Item.Title" parent="TextAppearance.Material3.BodyLarge" />
+    <style name="TextAppearance.FastMediaSorter.Item.Subtitle" parent="TextAppearance.Material3.BodyMedium" />
+    <style name="TextAppearance.FastMediaSorter.Item.Detail" parent="TextAppearance.Material3.BodySmall" />
+    <style name="TextAppearance.FastMediaSorter.Item.Badge" parent="TextAppearance.Material3.LabelSmall" />
+    <style name="TextAppearance.FastMediaSorter.Dialog.Title" parent="TextAppearance.Material3.HeadlineSmall" />
+    <style name="TextAppearance.FastMediaSorter.Dialog.Body" parent="TextAppearance.Material3.BodyMedium" />
+
+    <style name="Widget.FastMediaSorter.Toolbar.ActionButton" parent="Widget.AppCompat.ActionButton">
+        <item name="android:background">@drawable/toolbar_action_item_focus_selector</item>
+    </style>
+
+    <style name="Widget.FastMediaSorter.Toolbar.OverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:id">@id/toolbarOverflowButton</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.Toolbar.Primary" parent="ThemeOverlay.Material3.ActionBar">
+        <item name="actionMenuTextColor">?attr/colorOnPrimary</item>
+        <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
+        <item name="actionBarItemBackground">@drawable/toolbar_action_item_focus_selector</item>
+        <item name="android:actionBarItemBackground">@drawable/toolbar_action_item_focus_selector</item>
+        <item name="actionButtonStyle">@style/Widget.FastMediaSorter.Toolbar.ActionButton</item>
+        <item name="android:actionButtonStyle">@style/Widget.FastMediaSorter.Toolbar.ActionButton</item>
+        <item name="selectableItemBackground">@drawable/toolbar_action_item_focus_selector</item>
+        <item name="android:selectableItemBackground">@drawable/toolbar_action_item_focus_selector</item>
+        <item name="selectableItemBackgroundBorderless">@drawable/toolbar_action_item_focus_selector</item>
+        <item name="android:selectableItemBackgroundBorderless">@drawable/toolbar_action_item_focus_selector</item>
+        <item name="toolbarNavigationButtonStyle">@style/Widget.FastMediaSorter.Toolbar.ActionButton</item>
+    </style>
+
+    <style name="ThemeOverlay.FastMediaSorter.Toolbar.Popup" parent="">
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="actionMenuTextColor">?attr/colorOnSurface</item>
+        <item name="colorControlNormal">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.FastMediaSorter.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="popupTheme">@style/ThemeOverlay.FastMediaSorter.Toolbar.Popup</item>
+        <item name="android:elevation">@dimen/dimension_zero</item>
+        <item name="titleTextAppearance">@style/TextAppearance.FastMediaSorter.Bar.Title</item>
+    </style>
+
+    <style name="Widget.FastMediaSorter.Toolbar.Primary">
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="navigationIconTint">?attr/colorOnPrimary</item>
+        <item name="titleTextColor">?attr/colorOnPrimary</item>
+        <item name="stbTitleIconTint">?attr/colorOnPrimary</item>
+    </style>
+
+    <style name="Widget.FastMediaSorter.Toolbar.Flat">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="navigationIconTint">?attr/colorControlNormal</item>
+        <item name="stbTitleIconTint">?attr/colorControlNormal</item>
+    </style>
+
+    <style name="Widget.FastMediaSorter.Item.Row" parent="">
+        <item name="android:background">@drawable/item_focus_selector</item>
+        <item name="android:foreground">@drawable/item_interaction_overlay</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">false</item>
+        <item name="android:paddingStart">@dimen/item_row_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/item_row_padding_horizontal</item>
+        <item name="android:paddingTop">@dimen/item_row_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/item_row_padding_vertical</item>
+    </style>
 
     <style name="Theme.FastMediaSorter.Transparent" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>

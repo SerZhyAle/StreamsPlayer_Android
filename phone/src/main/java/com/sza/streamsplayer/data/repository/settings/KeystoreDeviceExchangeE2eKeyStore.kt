@@ -8,9 +8,12 @@ import com.sza.streamsplayer.data.exchange.security.KeyCipher
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeE2eKeyStore
 import com.sza.streamsplayer.data.security.e2e.E2eBytes
 import com.sza.streamsplayer.data.security.e2e.E2eDeviceKey
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.Base64
 import javax.inject.Inject
@@ -26,6 +29,7 @@ class KeystoreDeviceExchangeE2eKeyStore internal constructor(
     private val dataStore: DataStore<Preferences>,
     private val encrypt: (String) -> String?,
     private val decrypt: (String?) -> String?,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : DeviceExchangeE2eKeyStore {
 
     @Inject
@@ -61,11 +65,14 @@ class KeystoreDeviceExchangeE2eKeyStore internal constructor(
         existing(deviceId) ?: create(deviceId)
     }
 
-    override suspend fun existing(deviceId: String): E2eDeviceKey? =
+    // The Keystore decrypt blocks, so it runs off the caller's thread (carried from FastMediaSorter, S0077; the donor
+    // injects its IoDispatcher qualifier, this tree has none and defaults the dispatcher on the internal constructor).
+    override suspend fun existing(deviceId: String): E2eDeviceKey? = withContext(ioDispatcher) {
         dataStore.data.first()[key(deviceId)]
             ?.let(decrypt)
             ?.takeUnless(String::isEmpty)
             ?.let { hex -> runCatching { E2eDeviceKey.fromPrivate(E2eBytes.fromHex(hex)) }.getOrNull() }
+    }
 
     override suspend fun forget(deviceId: String) {
         dataStore.edit { it.remove(key(deviceId)) }

@@ -80,6 +80,9 @@ class SettingsInputRow @JvmOverloads constructor(
     // Only an inline row has a label column to share - a stacked one draws its caption on its own line.
     private var inlineLayout: Boolean = false
 
+    // The column width SettingsValueRowGroup last applied; zero while the row hugs its own content.
+    private var labelColumnWidthPx: Int = 0
+
     /**
      * Current input text.
      */
@@ -118,6 +121,9 @@ class SettingsInputRow @JvmOverloads constructor(
      * Sets the input field hint.
      */
     fun setHint(hint: CharSequence?) {
+        // A layout with its floating label off drops the hint silently, so a hint set after an inline
+        // row turned the label off must turn it back on.
+        if (!hint.isNullOrEmpty()) inputLayout.isHintEnabled = true
         inputLayout.hint = hint
     }
 
@@ -183,6 +189,38 @@ class SettingsInputRow @JvmOverloads constructor(
         editText.isEnabled = enabled
         alpha = if (enabled) 1f else 0.5f
         if (!enabled) dismissOptions()
+    }
+
+    /**
+     * S4711: the weighted tail spacer makes `LinearLayout` measure the hugging title line against the
+     * whole row, so a long caption plus a fixed-width field used to lay the field out past the row's
+     * end. The title line is capped to what the field leaves, so the caption wraps instead. A label
+     * column width from [applyLabelColumnWidth] is left alone. The cap goes into the `LayoutParams.width`
+     * field, never through `setLayoutParams`, which would request another pass from inside this one.
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (inlineLayout && labelColumnWidthPx <= 0) capInlineTitleLine(widthMeasureSpec)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun capInlineTitleLine(widthMeasureSpec: Int) {
+        val params = titleLine.layoutParams as LayoutParams
+        params.width = LayoutParams.WRAP_CONTENT
+        if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
+        val unbounded = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        val fieldParams = inputLayout.layoutParams as LayoutParams
+        val field = if (fieldWidthPx > 0) {
+            fieldWidthPx
+        } else {
+            inputLayout.measure(unbounded, unbounded)
+            inputLayout.measuredWidth
+        }
+        val available = MeasureSpec.getSize(widthMeasureSpec) - paddingStart - paddingEnd -
+            params.marginStart - params.marginEnd - field - fieldParams.marginStart - fieldParams.marginEnd
+        titleLine.measure(unbounded, unbounded)
+        if (titleLine.measuredWidth > available) {
+            params.width = available.coerceAtLeast(0)
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -313,6 +351,7 @@ class SettingsInputRow @JvmOverloads constructor(
             width = if (fieldWidthPx > 0) fieldWidthPx else LayoutParams.WRAP_CONTENT
             weight = 0f
         }
+        compactField()
         inlineTailSpacer.visibility = View.VISIBLE
         inlineTailSpacer.updateLayoutParams<LayoutParams> {
             width = 0
@@ -321,6 +360,18 @@ class SettingsInputRow @JvmOverloads constructor(
             // the row to the full height of the card it sits in and pushed the screen's actions out.
             height = 0
         }
+    }
+
+    /**
+     * Shrinks the outlined box of an inline field to the height of the rows around it (S4486). The
+     * box reserves a line for a floating label and pads the text 16dp above and below, which makes a
+     * short numeric value sit in a box several times taller than its caption. A field with a hint keeps
+     * its label, because the hint is the only thing naming it.
+     */
+    private fun compactField() {
+        if (inputLayout.hint.isNullOrEmpty()) inputLayout.isHintEnabled = false
+        val vertical = resources.getDimensionPixelSize(R.dimen.settings_inline_input_vertical_padding)
+        editText.setPaddingRelative(editText.paddingStart, vertical, editText.paddingEnd, vertical)
     }
 
     /**
@@ -365,6 +416,7 @@ class SettingsInputRow @JvmOverloads constructor(
     override fun applyLabelColumnWidth(widthPx: Int) {
         if (!inlineLayout) return
         val column = widthPx > 0
+        labelColumnWidthPx = widthPx
         titleView.maxLines = if (column) 1 else Int.MAX_VALUE
         titleView.ellipsize = if (column) TextUtils.TruncateAt.END else null
         titleLine.updateLayoutParams<LayoutParams> {

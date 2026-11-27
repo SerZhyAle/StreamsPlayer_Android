@@ -58,6 +58,100 @@
             app:sdr_title="@string/settings_streams_catalog_refresh"
             app:sdr_valueAsText="true" />
 
+        <!-- S0141: the order and the media kind the channel list opens with until the person chooses another, the two
+             rows of FastMediaSorter's Streams group, kept beside the refresh row. -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsDropdownRow
+            android:id="@+id/rowDefaultSort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_tiny"
+            android:layout_marginBottom="@dimen/margin_tiny"
+            android:clickable="true"
+            android:focusable="true"
+            app:sdr_title="@string/settings_streams_default_sort"
+            app:sdr_valueAsText="true" />
+
+        <com.sza.streamsplayer.ui.common.widget.SettingsDropdownRow
+            android:id="@+id/rowDefaultMediaFilter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_tiny"
+            android:layout_marginBottom="@dimen/margin_tiny"
+            android:clickable="true"
+            android:focusable="true"
+            app:sdr_title="@string/settings_streams_default_filter"
+            app:sdr_valueAsText="true" />
+
+        <!-- STRMOB-0206: global default audio/subtitle track languages for stream playback; per-channel overrides win. -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsDropdownRow
+            android:id="@+id/rowDefaultAudioLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_tiny"
+            android:layout_marginBottom="@dimen/margin_tiny"
+            android:clickable="true"
+            android:focusable="true"
+            app:sdr_title="@string/settings_streams_default_audio_language"
+            app:sdr_valueAsText="true" />
+
+        <com.sza.streamsplayer.ui.common.widget.SettingsDropdownRow
+            android:id="@+id/rowDefaultSubtitleLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_tiny"
+            android:layout_marginBottom="@dimen/margin_tiny"
+            android:clickable="true"
+            android:focusable="true"
+            app:sdr_title="@string/settings_streams_default_subtitle_language"
+            app:sdr_valueAsText="true" />
+
+        <!-- STRMOB-0206: opt-in resilient buffering profile (5 s start-up cushion + silent loader reconnects). -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsToggleRow
+            android:id="@+id/rowSmartBuffering"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:str_title="@string/settings_streams_smart_buffering"
+            app:str_subtitle="@string/settings_streams_smart_buffering_summary" />
+
+        <!-- S0106: a radio channel also opens the audio visualizer screen (owner decision of 2026-11-14: opt-in,
+             off by default, as in FastMediaSorter). -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsToggleRow
+            android:id="@+id/rowVisualizeAudio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:str_title="@string/settings_visualize_audio_title"
+            app:str_subtitle="@string/settings_visualize_audio_subtitle" />
+
+        <!-- S0132: Picture-in-Picture in the player, the switch of FastMediaSorter's Streams group. Hidden in code where the
+             platform has no Picture-in-Picture (SettingsActivity). -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsToggleRow
+            android:id="@+id/rowPictureInPicture"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:str_title="@string/settings_pip_title"
+            app:str_subtitle="@string/settings_pip_subtitle" />
+
+        <!-- S0135: arms the watch's camera in advance. Shown in code only in the edition that answers the watch from a
+             standing arrangement (Distribution.offersWatchCameraStandby); the other edition confirms each request. -->
+        <com.sza.streamsplayer.ui.common.widget.SettingsToggleRow
+            android:id="@+id/rowWatchCameraStandby"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:str_title="@string/settings_watch_camera_standby"
+            app:str_subtitle="@string/settings_watch_camera_standby_summary" />
+
+        <!-- STRMOB-0206: clears OK/FAIL play-status marks on all channels behind a confirmation dialog; channels and pins stay. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClearPlayStatuses"
+            style="@style/Widget.StreamsPlayer.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_small"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="@string/settings_streams_clear_statuses" />
+
         <!-- S0064: the channel pictures group (owner decision of 2026-11-10: the end of General, rail unchanged). A plain
              heading, not a collapsible group: two rows that are always shown. -->
         <TextView

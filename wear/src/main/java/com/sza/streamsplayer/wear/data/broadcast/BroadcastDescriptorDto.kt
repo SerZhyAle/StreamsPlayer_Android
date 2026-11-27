@@ -1,6 +1,7 @@
 package com.sza.streamsplayer.wear.data.broadcast
 
 import com.google.gson.annotations.SerializedName
+import com.sza.streamsplayer.data.broadcast.BroadcastPendingDto
 
 /**
  * S2509 ADR-3: the watch's copy of the S2508 subscription contract, write side only.
@@ -32,7 +33,9 @@ data class BroadcastDescriptorDto(
     /** S3051: explicit marker indicating this stream is live */
     @SerializedName("isLive") val isLive: Boolean? = null,
     /** S3051: recommended consumer target latency in milliseconds */
-    @SerializedName("targetLatencyMs") val targetLatencyMs: Long? = null
+    @SerializedName("targetLatencyMs") val targetLatencyMs: Long? = null,
+    /** LIVE-BROADCAST item S: optional at schema version 1. */
+    @SerializedName("pending") val pending: BroadcastPendingDto? = null,
 ) {
     /**
      * Returns explicit [endpoints] if present and non-empty, or synthesizes a single legacy endpoint

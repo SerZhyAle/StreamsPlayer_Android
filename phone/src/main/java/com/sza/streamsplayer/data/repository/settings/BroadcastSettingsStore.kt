@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.sza.streamsplayer.R
 import com.sza.streamsplayer.domain.model.AppSettings
+import com.sza.streamsplayer.domain.model.BroadcastLinkPasswordMode
 import com.sza.streamsplayer.domain.model.BroadcastSettings
 import com.sza.streamsplayer.domain.model.DEFAULT_BROADCAST_STREAM_TITLE
 import com.sza.streamsplayer.domain.model.LEGACY_BROADCAST_STREAM_TITLE
@@ -63,6 +64,9 @@ object BroadcastSettingsStore {
     // camera modes share theirs. Off by default.
     private val keyPublishAudioToDrive = booleanPreferencesKey("broadcast_publish_audio_to_drive")
     private val keyPublishVideoToDrive = booleanPreferencesKey("broadcast_publish_video_to_drive")
+
+    // S0028: link protection mode for outward broadcast links.
+    private val keyLinkPasswordMode = stringPreferencesKey("broadcast_link_password_mode")
 
     // S0021: the retired exchange publish switches and their first-switch-on notice. A broadcast is announced on
     // the outgoing entry from its start (DEVICE-EXCHANGE item DT), so a write drops what an older build stored.
@@ -128,6 +132,7 @@ object BroadcastSettingsStore {
             watchCameraStandby = preferences[keyWatchCameraStandby] ?: false,
             publishAudioToDrive = preferences[keyPublishAudioToDrive] ?: false,
             publishVideoToDrive = preferences[keyPublishVideoToDrive] ?: false,
+            linkPasswordMode = BroadcastLinkPasswordMode.fromStored(preferences[keyLinkPasswordMode]),
         ),
     )
 
@@ -152,6 +157,7 @@ object BroadcastSettingsStore {
         preferences[keyWatchCameraStandby] = broadcast.watchCameraStandby
         preferences[keyPublishAudioToDrive] = broadcast.publishAudioToDrive
         preferences[keyPublishVideoToDrive] = broadcast.publishVideoToDrive
+        preferences[keyLinkPasswordMode] = broadcast.linkPasswordMode.name
         retiredKeys.forEach(preferences::remove)
         // S3237: unlike the device id above, a null here is a real value - the user cleared the choice
         // or the stored lens no longer exists - so it removes the key instead of leaving a stale id.

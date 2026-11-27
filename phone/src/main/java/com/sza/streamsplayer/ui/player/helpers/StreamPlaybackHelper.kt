@@ -31,15 +31,21 @@ import com.sza.streamsplayer.core.playback.RadioStreamBufferConfig
 import com.sza.streamsplayer.core.playback.resilience.StreamFailureClass
 import com.sza.streamsplayer.core.playback.resilience.StreamStallObservation
 import com.sza.streamsplayer.core.playback.resilience.StreamStallOutcome
+import com.sza.streamsplayer.core.playback.resilience.StreamStallReason
 import com.sza.streamsplayer.core.playback.resilience.StreamStallRule
 import com.sza.streamsplayer.core.playback.resilience.StreamVideoFailure
 import com.sza.streamsplayer.core.playback.resilience.StreamVideoRetryDecision
 import com.sza.streamsplayer.core.playback.resilience.StreamVideoRetryPolicy
+import com.sza.streamsplayer.core.util.LocaleHelper
+import com.sza.streamsplayer.domain.model.StreamTrackLanguage
+import com.sza.streamsplayer.domain.repository.SettingsRepository
 import com.sza.streamsplayer.domain.usecase.streams.GetStreamQualityMemoryUseCase
 import com.sza.streamsplayer.domain.usecase.streams.RecordStreamQualityMemoryUseCase
 import com.sza.streamsplayer.domain.usecase.streams.StreamTrackPreferenceUseCase
+import com.sza.streamsplayer.player.streaming.SdpSessionNameSocketFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -73,6 +79,8 @@ interface StreamPlaybackCallback {
  * S0688: bandwidth-adaptive buffering (BandwidthAdaptiveLoadControl).
  * S0634/S1513: live-edge recovery (BehindLiveWindow) and transient retry ladder (StreamVideoRetryPolicy).
  * S0936/S0937/S1513: silent-freeze watchdog (StreamStallRule + StreamStallRecoveryWindow).
+ * S0085: first-connection bound (STREAM-BANK 06 section 6.1) - a stream never READY shows its dialog at the
+ * first 15 s buffering timeout and spends no recovery.
  * S1128/S1511: quality step-down on repeated stalls (StreamQualityStepDownController + quality memory).
  * S1144: track preferences (StreamTrackPreferenceUseCase).
  */
@@ -84,12 +92,15 @@ class StreamPlaybackHelper(
     private val trackPreferenceUseCase: StreamTrackPreferenceUseCase? = null,
     private val getQualityMemoryUseCase: GetStreamQualityMemoryUseCase? = null,
     private val recordQualityMemoryUseCase: RecordStreamQualityMemoryUseCase? = null,
+    private val settingsRepository: SettingsRepository? = null,
 ) {
     var exoPlayer: ExoPlayer? = null
         private set
 
     var currentPath: String? = null
         private set
+
+    private var trackPreferencePath: String? = null
 
     private var activeProxy: java.io.Closeable? = null
 
@@ -106,21 +117,27 @@ class StreamPlaybackHelper(
     private val stallRule = StreamStallRule()
     private var stallRunnable: Runnable? = null
     private var watchdogReconnecting = false
+
+    // STREAM-BANK 06 section 6.1: true once the stream has reached READY since playStreamVideo prepared it.
+    // Watchdog and error-ladder re-prepares keep it; only a new playStreamVideo (the dialog's Retry) clears it.
+    private var streamReachedReady = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     suspend fun playStreamVideo(
         path: String,
         playWhenReady: Boolean = true,
         targetLatencyMs: Long? = null,
-        forceUseRtpTcp: Boolean = false,
         closeableProxy: java.io.Closeable? = null,
+        trackPreferenceUrl: String? = null,
     ) {
         releasePlayer()
 
         currentPath = path
+        trackPreferencePath = trackPreferenceUrl ?: path
         activeProxy = closeableProxy
         stallRecoveryWindow.clear()
         watchdogReconnecting = false
+        streamReachedReady = false
 
         val isRtsp = path.startsWith("rtsp://")
         val uri: Uri = Uri.parse(path)
@@ -167,11 +184,13 @@ class StreamPlaybackHelper(
         statsSampler = startStreamStatsSampler(player, currentAnalyticsListener, bandwidthMeter, path)
 
         if (isRtsp) {
-            val rtspFactory = RtspMediaSource.Factory().apply {
-                if (forceUseRtpTcp) {
-                    setForceUseRtpTcp(true)
-                }
-            }
+            // STREAM-BANK 06 section 9: every rtsp:// source interleaves RTP on the RTSP TCP connection, as
+            // FastMediaSorter and Wear do; the engine default asks UDP first and a TCP-only server answers 461.
+            // FastMediaSorter's RTSP source also keeps the RFC 8866 fallback session line `s= ` intact, which Media3
+            // would trim to the invalid `s=`; the socket factory keeps the byte count, so the RTSP framing is unchanged.
+            val rtspFactory = RtspMediaSource.Factory()
+                .setForceUseRtpTcp(true)
+                .setSocketFactory(SdpSessionNameSocketFactory())
             val rtspUri = com.sza.streamsplayer.domain.player.BroadcastPlaybackPairs
                 .withRtspUserInfo(java.net.URI(uri.toString())).toASCIIString()
             val rtspItem = MediaItem.Builder().setUri(rtspUri).apply {
@@ -195,21 +214,30 @@ class StreamPlaybackHelper(
             player.setMediaItem(mediaItem)
         }
 
-        // Apply channel track preferences if available
-        trackPreferenceUseCase?.let { useCase ->
-            scope.launch {
-                val pref = useCase.read(path)
-                if (pref != null && currentTrackSelector != null) {
-                    var paramsBuilder = player.trackSelectionParameters.buildUpon()
-                    pref.audioLang?.let { paramsBuilder = paramsBuilder.setPreferredAudioLanguage(it) }
-                    if (pref.subtitlesEnabled == true && pref.subtitleLang != null) {
-                        paramsBuilder = paramsBuilder.setPreferredTextLanguage(pref.subtitleLang)
-                    } else if (pref.subtitlesEnabled == false) {
-                        paramsBuilder = paramsBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                    }
-                    player.trackSelectionParameters = paramsBuilder.build()
-                }
+        // STRMOB-0206: seat per-channel track overrides, global stream defaults (Settings > General),
+        // and app-language fallback before prepare so initial track selection honours them without a race.
+        if (currentTrackSelector != null) {
+            val pref = trackPreferenceUseCase?.read(trackPreferencePath ?: path)
+            val streamSettings = settingsRepository?.getSettings()?.first()
+            val resolved = StreamTrackSelectionResolver.resolve(
+                channelPreference = pref,
+                defaultAudioLanguage = streamSettings?.streamsDefaultAudioLanguage ?: StreamTrackLanguage.DEFAULT,
+                defaultSubtitleLanguage = streamSettings?.streamsDefaultSubtitleLanguage ?: StreamTrackLanguage.DEFAULT,
+                appLanguage = LocaleHelper.getLanguage(context),
+            )
+            var paramsBuilder = player.trackSelectionParameters.buildUpon()
+                .setPreferredAudioLanguage(resolved.preferredAudioLanguage)
+            if (resolved.subtitlesDisabled) {
+                paramsBuilder = paramsBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            } else if (resolved.explicitSubtitlesRequested && resolved.preferredSubtitleLanguage != null) {
+                paramsBuilder = paramsBuilder
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                    .setPreferredTextLanguage(resolved.preferredSubtitleLanguage)
+                    .setIgnoredTextSelectionFlags(0)
+            } else if (resolved.preferredSubtitleLanguage != null) {
+                paramsBuilder = paramsBuilder.setPreferredTextLanguage(resolved.preferredSubtitleLanguage)
             }
+            player.trackSelectionParameters = paramsBuilder.build()
         }
 
         // Quality memory restore
@@ -244,6 +272,7 @@ class StreamPlaybackHelper(
         qualityMemory = null
         qualityMemoryPath = null
         currentPath = null
+        trackPreferencePath = null
         try {
             activeProxy?.close()
         } catch (e: Exception) {
@@ -300,6 +329,7 @@ class StreamPlaybackHelper(
                         retryPolicy.onReady()
                         reconnecting = false
                         watchdogReconnecting = false
+                        streamReachedReady = true
                         startStreamStallWatchdog()
                         callback.onBuffering(false)
                         callback.onStreamWaitPhase(null)
@@ -416,7 +446,7 @@ class StreamPlaybackHelper(
 
         val outcome = stallRule.onPoll(createStallObservation(), SystemClock.elapsedRealtime())
         when (outcome) {
-            is StreamStallOutcome.Stalled -> recoverFromStreamStall(outcome.reason.diagnostic)
+            is StreamStallOutcome.Stalled -> recoverFromStreamStall(outcome.reason)
             StreamStallOutcome.Suspended,
             is StreamStallOutcome.NoEvidence,
             StreamStallOutcome.Progressing -> rescheduleStreamStallPoll()
@@ -443,25 +473,27 @@ class StreamPlaybackHelper(
 
         val outcome = stallRule.onBufferingDeadline(createStallObservation(), SystemClock.elapsedRealtime())
         when (outcome) {
-            is StreamStallOutcome.Stalled -> recoverFromStreamStall(outcome.reason.diagnostic)
+            is StreamStallOutcome.Stalled -> recoverFromStreamStall(outcome.reason)
             StreamStallOutcome.Suspended,
             StreamStallOutcome.Progressing -> armStreamBufferingTimeout()
             is StreamStallOutcome.NoEvidence -> Timber.i("Stream stall: buffering deadline fired unarmed path=%s", currentPath)
         }
     }
 
-    private fun recoverFromStreamStall(reason: String) {
+    private fun recoverFromStreamStall(stall: StreamStallReason) {
         val stalledPlayer = exoPlayer ?: return
+        val reason = stall.diagnostic
+        if (stall == StreamStallReason.FIRST_CONNECTION_TIMEOUT) {
+            // STREAM-BANK 06 section 6.1: a stream that never reached READY gets the dialog at the first 15 s
+            // buffering timeout and spends no recovery; the budget below is for a stall after the first READY.
+            Timber.w("Stream stall: first connection bound (%s) path=%s", reason, currentPath)
+            surfaceStreamStall("Stream never became ready ($reason)")
+            return
+        }
         val attempt = stallRecoveryWindow.tryAcquire(SystemClock.elapsedRealtime())
         if (attempt == null) {
             Timber.w("Stream stall: watchdog budget exhausted (%d attempts, %s) path=%s", STREAM_MAX_WATCHDOG_RECOVERIES, reason, currentPath)
-            cancelStreamStallWatchdog()
-            watchdogReconnecting = false
-            callback.onBuffering(false)
-            callback.onStreamWaitPhase(null)
-            callback.onPlaybackError(
-                PlaybackException("Stream stalled ($reason) and watchdog recovery budget is exhausted", null, PlaybackException.ERROR_CODE_TIMEOUT),
-            )
+            surfaceStreamStall("Stream stalled ($reason) and watchdog recovery budget is exhausted")
             return
         }
         watchdogReconnecting = true
@@ -472,6 +504,14 @@ class StreamPlaybackHelper(
         stalledPlayer.stop()
         stalledPlayer.prepare()
         if (!wasLive && resumePosition > 0L) stalledPlayer.seekTo(resumePosition)
+    }
+
+    private fun surfaceStreamStall(message: String) {
+        cancelStreamStallWatchdog()
+        watchdogReconnecting = false
+        callback.onBuffering(false)
+        callback.onStreamWaitPhase(null)
+        callback.onPlaybackError(PlaybackException(message, null, PlaybackException.ERROR_CODE_TIMEOUT))
     }
 
     private fun rescheduleStreamStallPoll() {
@@ -490,6 +530,7 @@ class StreamPlaybackHelper(
             bufferedDurationMs = player?.totalBufferedDuration ?: 0L,
             isLoading = player?.isLoading == true,
             isLive = player?.isCurrentMediaItemLive == true,
+            hasReachedReady = streamReachedReady,
         )
     }
 
@@ -632,7 +673,7 @@ class StreamPlaybackHelper(
             .buildUpon()
             .setOverrideForType(override)
             .build()
-        currentPath?.let { url ->
+        (trackPreferencePath ?: currentPath)?.let { url ->
             scope.launch { trackPreferenceUseCase?.writeAudio(url, trackInfo.language) }
         }
     }
@@ -649,7 +690,7 @@ class StreamPlaybackHelper(
                 .setOverrideForType(override)
         }
         player.trackSelectionParameters = builder.build()
-        currentPath?.let { url ->
+        (trackPreferencePath ?: currentPath)?.let { url ->
             scope.launch {
                 trackPreferenceUseCase?.writeSubtitle(url, trackInfo?.language, trackInfo != null)
             }

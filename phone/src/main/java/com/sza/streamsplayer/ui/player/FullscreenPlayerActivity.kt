@@ -16,19 +16,23 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import com.sza.streamsplayer.R
+import com.sza.streamsplayer.data.exchange.BroadcastRouteRefusal
 import com.sza.streamsplayer.ui.common.help.HelpKeys
 import com.sza.streamsplayer.ui.common.help.HelpOpenManager
 import com.sza.streamsplayer.ui.common.help.HelpSurfaceIds
 import com.sza.streamsplayer.ui.common.help.HelpTooltipManager
 import com.sza.streamsplayer.data.local.db.StreamSourceEntity
 import com.sza.streamsplayer.databinding.ActivityFullscreenPlayerBinding
+import com.sza.streamsplayer.domain.repository.SettingsRepository
 import com.sza.streamsplayer.domain.usecase.streams.GetStreamQualityMemoryUseCase
 import com.sza.streamsplayer.domain.usecase.streams.ObserveStreamSourcesUseCase
 import com.sza.streamsplayer.domain.usecase.streams.RecordStreamPlayOutcomeUseCase
 import com.sza.streamsplayer.domain.usecase.streams.RecordStreamQualityMemoryUseCase
 import com.sza.streamsplayer.domain.usecase.streams.RemoveStreamSourceUseCase
 import com.sza.streamsplayer.domain.usecase.streams.StreamTrackPreferenceUseCase
+import com.sza.streamsplayer.ui.exchange.helpers.ExchangeMessageText
 import com.sza.streamsplayer.ui.player.helpers.PictureInPictureManager
+import com.sza.streamsplayer.ui.streams.StreamTitleFormatter
 import com.sza.streamsplayer.ui.player.helpers.StreamPlaybackCallback
 import com.sza.streamsplayer.ui.player.helpers.StreamPlaybackHelper
 import com.sza.streamsplayer.ui.player.helpers.StreamWaitPhase
@@ -71,6 +75,7 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
 
     @Inject lateinit var broadcastPasswords: com.sza.streamsplayer.domain.repository.BroadcastPasswordStore
     @Inject lateinit var streamRepository: com.sza.streamsplayer.data.repository.StreamSourceRepository
+    @Inject lateinit var settingsRepository: SettingsRepository
     private var broadcastPassword: String? = null
     private var passwordUrl: String? = null
     private val broadcastPasswordPrompt by lazy {
@@ -86,7 +91,12 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
     private val binding get() = _binding!!
 
     private lateinit var playbackHelper: StreamPlaybackHelper
+    private lateinit var broadcastEnd: com.sza.streamsplayer.ui.player.helpers.PlayerBroadcastEndManager
+    private var notRespondingDialog: AlertDialog? = null
     private var pipManager: PictureInPictureManager? = null
+
+    /** S0132: the Settings switch; on until the stored value is read, as the player always was. */
+    private var pictureInPictureEnabled = true
 
     private var currentChannelId: String = ""
     private var currentUrl: String = ""
@@ -96,6 +106,7 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
     private var videoChannels: List<StreamSourceEntity> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.sza.streamsplayer.core.util.ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         _binding = ActivityFullscreenPlayerBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -109,6 +120,12 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             trackPreferenceUseCase = trackPreferenceUseCase,
             getQualityMemoryUseCase = getQualityMemoryUseCase,
             recordQualityMemoryUseCase = recordQualityMemoryUseCase,
+            settingsRepository = settingsRepository,
+        )
+        broadcastEnd = com.sza.streamsplayer.ui.player.helpers.PlayerBroadcastEndManager(
+            activity = this,
+            afterEnd = playbackResolver::afterEnd,
+            host = broadcastEndHost,
         )
 
         setupControls()
@@ -139,6 +156,7 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
         super.onNewIntent(intent)
         setIntent(intent)
         extractIntentData(intent)
+        broadcastEnd.reset()
         startPlayback(currentUrl)
     }
 
@@ -201,7 +219,17 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             isVideoPlaying = { playbackHelper.exoPlayer?.isPlaying == true },
         )
         pipManager = manager
-        manager.setupPipButton(enablePip = true, isAudio = false)
+        manager.setupPipButton(enablePip = pictureInPictureEnabled, isAudio = false)
+        // S0132: the Settings switch decides the button and the automatic entry; a change applies while the player runs.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                settingsRepository.getSettings().collectLatest { settings ->
+                    pictureInPictureEnabled = settings.enablePictureInPicture
+                    Timber.d("S0132: picture-in-picture setting read by the player: %s", pictureInPictureEnabled)
+                    manager.setupPipButton(enablePip = pictureInPictureEnabled, isAudio = false)
+                }
+            }
+        }
     }
 
     private fun observeVideoChannels() {
@@ -245,11 +273,13 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             controls?.findViewById<TextView>(R.id.tvPlayerTitle)?.text = currentTitle
 
             updateNavButtonsState()
+            broadcastEnd.reset()
             startPlayback(currentUrl)
         }
     }
 
-    private fun startPlayback(url: String, startIndex: Int = 0) {
+    /** [onNoRoute], when given, replaces the no-route dialog: a reconnect of LIVE-BROADCAST item T decides itself. */
+    private fun startPlayback(url: String, startIndex: Int = 0, onNoRoute: (() -> Unit)? = null) {
         if (url.isBlank()) return
         if (passwordUrl != url) { broadcastPassword = null; passwordUrl = url }
         resolutionJob?.cancel()
@@ -283,13 +313,16 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
                         path = resolved.playUrl,
                         playWhenReady = true,
                         targetLatencyMs = resolved.targetLatencyMs,
-                        forceUseRtpTcp = resolved.isRtspTcp,
                         closeableProxy = resolved.closeableProxy,
+                        trackPreferenceUrl = currentUrl,
                     )
                     binding.playerView.player = playbackHelper.exoPlayer
                     return@launch
+                } else if (onNoRoute != null) {
+                    onNoRoute()
+                    return@launch
                 } else {
-                    showStreamNotAvailableDialog()
+                    showStreamNotAvailableDialog(playbackResolver.refusalOf(descriptor))
                     return@launch
                 }
             }
@@ -341,10 +374,10 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             .show()
     }
 
-    private fun showStreamNotAvailableDialog() {
+    private fun showStreamNotAvailableDialog(refusal: BroadcastRouteRefusal) {
         AlertDialog.Builder(this)
             .setTitle(R.string.streams_unavailable_title)
-            .setMessage(R.string.stream_not_available)
+            .setMessage(ExchangeMessageText.noRoute(this, refusal))
             .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
             .show()
     }
@@ -409,6 +442,7 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
 
     override fun onPlaybackReady() {
         binding.bufferingContainer.isVisible = false
+        currentDescriptor?.let(broadcastEnd::onReady)
         if (currentChannelId.isNotBlank()) {
             lifecycleScope.launch {
                 recordStreamPlayOutcomeUseCase.recordPlaySuccess(currentChannelId)
@@ -422,6 +456,11 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
 
     override fun onPlaybackEnded() {
         Timber.i("FullscreenPlayerActivity: stream ended")
+        // LIVE-BROADCAST item T: a live broadcast has no natural end; its stream ending is a stop to classify.
+        val descriptor = currentDescriptor
+        if (descriptor != null && broadcastEnd.hasPlayed) {
+            broadcastEnd.onStopped(descriptor, com.sza.streamsplayer.domain.player.BroadcastStopSignal.StreamEnded)
+        }
     }
 
     override fun onPlaybackError(error: PlaybackException) {
@@ -434,8 +473,16 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             return
         }
 
-        // If this is a broadcast with multiple endpoints, try the next one
         val descriptor = currentDescriptor
+        // LIVE-BROADCAST item T: a broadcast that played here and stops is judged by the one reconnect, not walked past
+        // or offered for deletion; the status, where one survived, is the stop's signal.
+        if (descriptor != null && broadcastEnd.hasPlayed) {
+            val status = com.sza.streamsplayer.core.playback.StreamPlaybackFailureReader.read(error).httpStatus
+            broadcastEnd.onStopped(descriptor, com.sza.streamsplayer.domain.player.BroadcastStopSignal.HttpStatus(status))
+            return
+        }
+
+        // If this is a broadcast with multiple endpoints, try the next one
         if (descriptor != null) {
             val supported = playbackResolver.filterSupportedEndpoints(descriptor.getEffectiveEndpoints())
             if (currentEndpointIndex + 1 < supported.size) {
@@ -445,10 +492,19 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             }
         }
 
-        AlertDialog.Builder(this)
+        showNotRespondingDialog()
+    }
+
+    private fun showNotRespondingDialog() {
+        if (isFinishing || isDestroyed) return
+        notRespondingDialog?.dismiss()
+        notRespondingDialog = AlertDialog.Builder(this)
             .setTitle(R.string.streams_unavailable_title)
-            .setMessage(getString(R.string.streams_unavailable_message, currentTitle))
+            // STRMOB-0178: the same quoted-name defect as the catalog's refusal dialog - a long channel
+            // name filled the dialog; the shortened name is quoted here too.
+            .setMessage(getString(R.string.streams_unavailable_message, StreamTitleFormatter.short(currentTitle)))
             .setPositiveButton(R.string.action_retry) { _, _ ->
+                broadcastEnd.onUserRetry()
                 startPlayback(currentUrl, startIndex = 0)
             }
             .setNegativeButton(R.string.action_delete) { _, _ ->
@@ -466,6 +522,27 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
             .show()
     }
 
+    // LIVE-BROADCAST item T: what the end manager asks of this screen.
+    private val broadcastEndHost = object : com.sza.streamsplayer.ui.player.helpers.PlayerBroadcastEndManager.Host {
+        override fun reconnectBroadcast(onNoRoute: () -> Unit) = startPlayback(currentUrl, 0, onNoRoute)
+
+        override fun holdPlayback() {
+            resolutionJob?.cancel()
+            // A stop judged later replaces the lost-connection question instead of stacking a dialog over it.
+            notRespondingDialog?.dismiss()
+            notRespondingDialog = null
+            binding.bufferingContainer.isVisible = false
+            playbackHelper.exoPlayer?.pause()
+        }
+
+        override fun showLostConnection() = showNotRespondingDialog()
+
+        override fun channelTitle(): String = StreamTitleFormatter.short(currentTitle)
+
+        override fun isInPictureInPicture(): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
+    }
+
     override fun onStreamProgramName(name: String) {
         val controls = binding.playerView.findViewById<android.view.View>(R.id.player_controls_root)
         controls?.findViewById<TextView>(R.id.tvPlayerTitle)?.text = "$currentTitle - $name"
@@ -475,7 +552,7 @@ class FullscreenPlayerActivity : AppCompatActivity(), StreamPlaybackCallback {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        pipManager?.onUserLeaveHint(enablePip = true)
+        pipManager?.onUserLeaveHint(enablePip = pictureInPictureEnabled)
     }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")

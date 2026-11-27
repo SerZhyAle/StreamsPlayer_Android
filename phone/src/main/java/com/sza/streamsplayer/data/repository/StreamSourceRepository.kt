@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import timber.log.Timber
 import javax.inject.Inject
@@ -71,17 +70,23 @@ class StreamSourceRepository @Inject constructor(
 
     suspend fun add(source: StreamSourceEntity) = dao.upsert(source.withIdentity())
 
-    /** Inserts new sources, ignoring duplicates by url; returns how many were actually inserted. */
+    /**
+     * Inserts new sources, ignoring duplicates; returns how many were actually inserted.
+     *
+     * USER-PLAYLIST 0.14 rule 4 / section 11: a duplicate is judged on the playlist comparison key
+     * against every stored row, not on the exact text the unique index sees, so a re-import cannot add
+     * `HTTP://Host:80/` beside a stored `http://host/` while preserving supplied URLs verbatim. The
+     * exact-url unique index stays as the second guard.
+     */
     suspend fun addAllIgnoringDuplicates(sources: List<StreamSourceEntity>): Int =
         // One transaction like the sibling mergeCatalog (S0732): a kill mid-import must not leave a
         // half-inserted playlist that observeSources re-emits as an intermediate state.
         db.withTransaction {
-            val existingUrls = dao.observeAll().first()
-                .mapTo(HashSet()) { StreamUrlNormalizer.normalize(it.url) }
+            val existingKeys = dao.allUrls().mapTo(HashSet()) { StreamUrlNormalizer.playlistKey(it) }
             var inserted = 0
             for (source in sources) {
-                val key = StreamUrlNormalizer.normalize(source.url)
-                if (existingUrls.add(key) && dao.insertIgnore(source.withIdentity()) != -1L) inserted++
+                val key = StreamUrlNormalizer.playlistKey(source.url)
+                if (existingKeys.add(key) && dao.insertIgnore(source.withIdentity()) != -1L) inserted++
             }
             inserted
         }

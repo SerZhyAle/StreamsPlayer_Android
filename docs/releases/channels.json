@@ -1,0 +1,67 @@
+{
+  "schema": "1",
+  "packages": [
+    {
+      "id": "phone",
+      "title": "StreamsPlayer (Phone)"
+    },
+    {
+      "id": "wear",
+      "title": "StreamsPlayer (Wear OS)"
+    },
+    {
+      "id": "watchface",
+      "title": "StreamsPlayer Watch Face"
+    }
+  ],
+  "channels": [
+    {
+      "key": "play-phone-internal",
+      "channel": "play",
+      "package": "phone",
+      "title": "Google Play internal",
+      "id": "com.sza.streamsplayer",
+      "track": "internal"
+    },
+    {
+      "key": "play-phone-production",
+      "channel": "play",
+      "package": "phone",
+      "title": "Google Play production",
+      "id": "com.sza.streamsplayer",
+      "track": "production"
+    },
+    {
+      "key": "play-wear-internal",
+      "channel": "play",
+      "package": "wear",
+      "title": "Google Play Wear OS internal",
+      "id": "com.sza.streamsplayer",
+      "track": "wear:internal"
+    },
+    {
+      "key": "play-wear-production",
+      "channel": "play",
+      "package": "wear",
+      "title": "Google Play Wear OS production",
+      "id": "com.sza.streamsplayer",
+      "track": "wear:production"
+    },
+    {
+      "key": "play-watchface-internal",
+      "channel": "play",
+      "package": "watchface",
+      "title": "Google Play Wear OS internal",
+      "id": "com.sza.streamsplayer.watchface",
+      "track": "wear:internal"
+    },
+    {
+      "key": "play-watchface-production",
+      "channel": "play",
+      "package": "watchface",
+      "title": "Google Play Wear OS production",
+      "id": "com.sza.streamsplayer.watchface",
+      "track": "wear:production"
+    }
+  ]
+}

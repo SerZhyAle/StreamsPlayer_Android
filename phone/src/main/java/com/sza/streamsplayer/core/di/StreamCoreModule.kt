@@ -8,11 +8,14 @@ import com.sza.streamsplayer.data.local.db.StreamQualityMemoryDao
 import com.sza.streamsplayer.data.local.db.StreamSourceDao
 import com.sza.streamsplayer.data.local.db.StreamUserStateDao
 import com.sza.streamsplayer.data.local.db.StreamsDatabase
+import com.sza.streamsplayer.data.repository.streams.RealStreamFrameIngestor
+import com.sza.streamsplayer.domain.streams.StreamFrameIngestor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,6 +66,14 @@ object StreamCoreModule {
     @ApplicationScope
     fun provideApplicationScope(): CoroutineScope =
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Provides
+    @MainDispatcher
+    fun provideMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
+
+    @Provides
+    @Singleton
+    fun provideStreamFrameIngestor(impl: RealStreamFrameIngestor): StreamFrameIngestor = impl
 
     @Provides
     @Singleton

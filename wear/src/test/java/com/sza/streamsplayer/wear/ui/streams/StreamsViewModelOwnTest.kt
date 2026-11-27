@@ -2,6 +2,7 @@ package com.sza.streamsplayer.wear.ui.streams
 
 import androidx.lifecycle.viewModelScope
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
+import com.sza.streamsplayer.data.exchange.BroadcastDescriptorOrigin
 import com.sza.streamsplayer.data.exchange.DeviceExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.ExchangeAccountState
@@ -112,7 +113,7 @@ class StreamsViewModelOwnTest {
             clock = { 1_000L },
             answerTimeoutMs = 60_000L,
         )
-        coEvery { descriptors.save(any(), any()) } returns true
+        coEvery { descriptors.save(any(), any(), any(), any()) } returns true
         every { playEphemeral(any(), any(), any()) } returns WearStreamPlaybackTarget(fileId = 7L, isVideo = false)
         presence.resumed(true)
         presence.interactive(true)
@@ -384,7 +385,7 @@ class StreamsViewModelOwnTest {
         val target = viewModel.selectLive(liveRows(viewModel).single())
         assertNotNull(target)
         assertFalse(target!!.isVideo)
-        coVerify { descriptors.save("http://phone/live", any()) }
+        coVerify { descriptors.save("http://phone/live", any(), any(), BroadcastDescriptorOrigin.DIRECTORY) }
         verify { playEphemeral("http://phone/live", "b1", false) }
     }
 

@@ -85,6 +85,7 @@ class QrScannerActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.sza.streamsplayer.core.util.ThemeModeStore.applyThemeOverlay(this)
         super.onCreate(savedInstanceState)
         Timber.d("S0023: scanner started")
         binding = ActivityQrScannerBinding.inflate(layoutInflater)

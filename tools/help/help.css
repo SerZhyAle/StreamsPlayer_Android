@@ -76,6 +76,12 @@ kbd { font-family: var(--font-mono); font-size: .8em; padding: .12em .45em; bord
 .hero .mark-head { width: 128px; height: 128px; margin-block-end: .8rem; }
 .hero-inline { display: flex; align-items: center; }
 .hero-inline .mark-inline { flex: none; width: 28px; height: 28px; margin-inline-end: .7rem; }
+/* the product's picture beside the title (CONTEXT-HELP 0.6 item Q): the help.head rendition, the same box as the
+   inline exchange mark */
+.hero-inline .product-inline { flex: none; width: 28px; height: 28px; margin-inline-end: .7rem; }
+/* an element's vocabulary glyph (CONTEXT-HELP 0.6 item R): the ICON-SET drawing inline, so it is coloured by the
+   text role and sized to the text */
+details.el .el-glyph { flex: none; width: 1.15rem; height: 1.15rem; color: inherit; }
 .help h2 { font-size: 1.15rem; font-weight: 700; margin-block: 2rem .8rem; }
 .help h3 { font-size: 1rem; font-weight: 700; margin-block: 1.4rem .6rem; color: var(--text-2); }
 .lead { color: var(--text-2); font-size: 1.02rem; }
@@ -182,6 +188,7 @@ details.el .full > * + * { margin-block-start: .7rem; }
   .hero { padding-top: .6rem; padding-bottom: 1rem; }
   .hero .mark-head { margin-bottom: .8rem; }
   .hero-inline .mark-inline { margin-right: .7rem; }
+  .hero-inline .product-inline { margin-right: .7rem; }
   .help h2 { margin-top: 2rem; margin-bottom: .8rem; }
   .help h3 { margin-top: 1.4rem; margin-bottom: .6rem; }
   .lead + .lead { margin-top: .6rem; }

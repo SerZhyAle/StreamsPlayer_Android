@@ -6,6 +6,8 @@
 | relay | relay through the server | раздача потока через сервер | роздача потоку через сервер |
 | broadcast | broadcast | трансляция | трансляція |
 | broadcasting | broadcasting | вещание | мовлення |
+| listener of a broadcast | listener | слушатель | слухач |
+| descriptor | descriptor | дескриптор | дескриптор |
 | ready file as a broadcast | broadcast of a ready file | вещание готового файла | мовлення готового файлу |
 | ready film given out | giving out a ready film | раздача готового фильма | роздача готового фільму |
 | cast to your own device | cast to your own device | cast на своё устройство | cast на свій пристрій |

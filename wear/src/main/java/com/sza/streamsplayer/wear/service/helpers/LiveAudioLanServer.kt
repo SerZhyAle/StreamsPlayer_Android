@@ -1,5 +1,8 @@
 package com.sza.streamsplayer.wear.service.helpers
 
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialPair
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialRegistry
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastDigest
 import com.sza.streamsplayer.wear.domain.model.LiveAudioEndpoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +108,15 @@ interface LiveAudioSource {
  * The invariant it inherits from [LiveAudioPipeSink]: this class closes client sockets and its own
  * listening socket, never the pipe. A listener that walks away must not reach the recorder.
  */
-class LiveAudioLanServer @Inject constructor() {
+class LiveAudioLanServer(
+    /** The pairs a protected broadcast accepts; null while it is not protected, as on the phone's server. */
+    private val credentials: () -> List<BroadcastCredentialPair>? = { null },
+) {
+
+    @Inject
+    constructor(registry: BroadcastCredentialRegistry) : this(registry::pairs)
+
+    private val nonce = BroadcastDigest.newNonce()
 
     private val lock = Any()
     private val clients = mutableListOf<Socket>()
@@ -229,7 +240,12 @@ class LiveAudioLanServer @Inject constructor() {
         }
         var attached: OutputStream? = null
         try {
-            discardRequestHead(socket)
+            val head = readRequestHead(socket)
+            val allowed = credentials()
+            if (allowed != null && BroadcastDigest.verify(head.authorization, head.method, allowed) { it == nonce } == null) {
+                writeUnauthorized(socket)
+                return
+            }
             val output = socket.getOutputStream()
             attached = output
             // The header goes out and is flushed BEFORE the sink is attached: ADR-7's second reason
@@ -287,28 +303,55 @@ class LiveAudioLanServer @Inject constructor() {
         }
     }
 
+    private data class RequestHead(val method: String, val authorization: String?)
+
     /**
-     * Reads the request head to its blank line and throws it away without parsing it. There is one
-     * endpoint and one method, and no path, header or range changes the answer - but the bytes still
-     * have to leave the socket before the response goes out.
+     * Reads the request head to its blank line, extracting the HTTP method and any `Authorization` header
+     * so Digest-protected broadcasts can challenge and verify listeners before streaming.
      */
-    private fun discardRequestHead(socket: Socket) {
+    private fun readRequestHead(socket: Socket): RequestHead {
         val input = socket.getInputStream()
+        val lines = mutableListOf<String>()
+        val current = StringBuilder()
         var consumed = 0
-        var lineLength = 0
         var reading = true
         while (reading && consumed < MAX_REQUEST_HEAD_BYTES) {
             val byte = input.read()
             consumed++
             when {
-                byte < 0 -> reading = false
-                byte == LINE_FEED -> {
-                    reading = lineLength > 0
-                    lineLength = 0
+                byte < 0 -> {
+                    if (current.isNotEmpty()) lines.add(current.toString())
+                    reading = false
                 }
-                byte != CARRIAGE_RETURN -> lineLength++
+                byte == LINE_FEED -> {
+                    val line = current.toString().trimEnd('\r')
+                    current.clear()
+                    if (line.isEmpty()) {
+                        reading = false
+                    } else {
+                        lines.add(line)
+                    }
+                }
+                byte != CARRIAGE_RETURN -> current.append(byte.toChar())
             }
         }
+        val method = lines.firstOrNull()?.substringBefore(' ')?.takeIf { it.isNotBlank() } ?: "GET"
+        val auth = lines.drop(1).firstOrNull { line ->
+            line.startsWith("${BroadcastDigest.HEADER_AUTHORIZATION}:", ignoreCase = true)
+        }?.substringAfter(':')?.trim()
+        return RequestHead(method = method, authorization = auth)
+    }
+
+    private fun writeUnauthorized(socket: Socket) {
+        val challenges = BroadcastDigest.httpChallenges(nonce)
+            .joinToString("\r\n") { "${BroadcastDigest.HEADER_CHALLENGE}: $it" }
+        val response = "HTTP/1.1 401 Unauthorized\r\n" +
+            "$challenges\r\n" +
+            "Content-Length: 0\r\n" +
+            "Connection: close\r\n\r\n"
+        val output = socket.getOutputStream()
+        output.write(response.toByteArray(Charsets.US_ASCII))
+        output.flush()
     }
 
     /**

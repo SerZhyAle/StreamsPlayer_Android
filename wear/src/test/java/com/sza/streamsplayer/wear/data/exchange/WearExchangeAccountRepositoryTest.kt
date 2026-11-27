@@ -24,6 +24,8 @@ class WearExchangeAccountRepositoryTest {
         assertEquals("streamsplayer-wear", declaration.product)
         assertEquals("wearos", declaration.platform)
         assertEquals(listOf("broadcaster", "receiver"), declaration.roles)
+        // STRMOB-0200: a listed REMOTE-CONTROL target; the shared client drops it from a keyless enroll (item GC).
+        assertEquals(listOf("command-v1"), declaration.capabilities)
         val receiver = checkNotNull(declaration.receiver)
         assertEquals(listOf("AUDIO_ONLY"), receiver.getAsJsonArray("modes").map { it.asString })
         assertEquals(3, receiver.getAsJsonArray("plays").size())

@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.wear.data.exchange
 
+import com.sza.streamsplayer.data.exchange.DeviceExchangeVersionException
 import com.sza.streamsplayer.data.exchange.DeviceExchangeWireException
 import com.sza.streamsplayer.data.exchange.ExchangeCertificateChangedException
 import com.sza.streamsplayer.data.exchange.ExchangeCertificateUntrustedException
@@ -32,6 +33,8 @@ object WearExchangeFailureClassifier {
             chain.any {
                 it is ExchangeCertificateChangedException || it is ExchangeCertificateUntrustedException
             } -> WearExchangeMessage.CERTIFICATE_CHANGED
+            // A server of another wire version is told apart from one that answered badly (compatibility law).
+            chain.any { it is DeviceExchangeVersionException } -> WearExchangeMessage.VERSION_UNSUPPORTED
             chain.any { it is DeviceExchangeWireException } -> WearExchangeMessage.UNANSWERED
             chain.any { it is SSLException } -> WearExchangeMessage.TLS_FAILED
             else -> WearExchangeMessage.UNREACHABLE_SERVER

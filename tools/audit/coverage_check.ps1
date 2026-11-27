@@ -23,7 +23,7 @@
 .PARAMETER ClaudeMd
     CLAUDE.md to read. Default: the repository's.
 .PARAMETER Matrix
-    The spec file holding the scene catalog and the matrix. Default: PLAN/S0025_*.md, else PLAN/DONE/S0025_*.md.
+    The spec file holding the scene catalog and the matrix. Default: PLAN/STRMOB-0025_*.md, else PLAN/DONE/STRMOB-0025_*.md (the pre-migration S0025_ names are tried after them).
 .PARAMETER Keywords
     The keyword table. Default: coverage_keywords.json beside this script.
 .PARAMETER PrintSection1Hash
@@ -104,7 +104,7 @@ try {
     if (-not $ClaudeMd) { $ClaudeMd = Join-Path $repoRoot 'CLAUDE.md' }
     if (-not $Keywords) { $Keywords = Join-Path $PSScriptRoot 'coverage_keywords.json' }
     if (-not $Matrix) {
-        $found = @(Get-ChildItem -Path (Join-Path $repoRoot 'PLAN/S0025_*.md'), (Join-Path $repoRoot 'PLAN/DONE/S0025_*.md') -File -ErrorAction SilentlyContinue)
+        $found = @(Get-ChildItem -Path (Join-Path $repoRoot 'PLAN/STRMOB-0025_*.md'), (Join-Path $repoRoot 'PLAN/DONE/STRMOB-0025_*.md'), (Join-Path $repoRoot 'PLAN/S0025_*.md'), (Join-Path $repoRoot 'PLAN/DONE/S0025_*.md') -File -ErrorAction SilentlyContinue)
         if ($found.Count -ge 1) { $Matrix = $found[0].FullName }
     }
 

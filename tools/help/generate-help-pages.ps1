@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     Generates the offline in-app help pages (CONTEXT-HELP 0.1) from one source per surface.
@@ -134,6 +134,18 @@ $script:ImageExtension = 'jpg'
 # contract's artwork/svg (Find-ExchangeMark.ps1 finds them by hash) and sit in the image root.
 $script:ExchangeMarkName = 'Media Exchange Server'
 $script:ExchangeMarkFiles = @{ head = 'exchange-mark-full.svg'; inline = 'exchange-mark-small.svg' }
+
+# PRODUCT-IDENTITY rule 8 and CONTEXT-HELP 0.6 item Q (STRMOB-0167): every page's hero carries the product's
+# help.head rendition before the title (28 px, the same box as the inline exchange mark) and every page's head
+# links the product's web.favicon-ico rendition. Both files are written by tools/identity/build-identity.ps1.
+$script:ProductHeadFile = 'product-48.png'
+$script:FaviconFile = 'favicon.ico'
+
+# CONTEXT-HELP 0.6 item R (STRMOB-0167): a source element may carry "glyph": "<vocabulary id>" and the entry shows
+# that meaning's ICON-SET glyph before its name - the vendored catalog SVG (assets/identity/glyphs, copied into the
+# image root by the identity generator), inlined so it is coloured by the page's text role (ICON-RENDER section 3
+# rule 2) and sized to the text. An element with no glyph, or with product-private artwork, shows none.
+$script:GlyphCache = @{}
 
 # Section headings and small labels. A locale without a row falls back to English (rule 13).
 $script:Ui = @{
@@ -487,11 +499,11 @@ function Resolve-ElementName {
 }
 
 function New-ElementHtml {
-    param([string]$Id, [int]$Number, [string]$Name, $Entry, $Ui)
+    param([string]$Id, [int]$Number, [string]$Name, $Entry, $Ui, [string]$GlyphHtml)
     $lines = [System.Collections.Generic.List[string]]::new()
     $summary = ConvertTo-HtmlText (ConvertTo-OneLine ([string](Get-Prop $Entry 'summary')))
     $lines.Add("<details class=`"el`" id=`"$Id`">")
-    $lines.Add("<summary><span class=`"mk`">$Number</span><span><span class=`"name`">$(ConvertTo-HtmlText $Name)</span><span class=`"one`">$summary</span></span></summary>")
+    $lines.Add("<summary><span class=`"mk`">$Number</span>$GlyphHtml<span><span class=`"name`">$(ConvertTo-HtmlText $Name)</span><span class=`"one`">$summary</span></span></summary>")
     $lines.Add('<div class="full">')
     foreach ($paragraph in @(ConvertTo-ParagraphsHtml ([string](Get-Prop $Entry 'details')))) { $lines.Add($paragraph) }
     $undo = [string](Get-Prop $Entry 'undo')
@@ -574,15 +586,59 @@ function New-ScreenshotHtml {
     return $lines + @('</figure>')
 }
 
+function New-ProductInlineImg {
+    # CONTEXT-HELP 0.7 section 12 / PRODUCT-IDENTITY rule 11: empty alt when the product's full name is already
+    # visible in the heading text beside the mark; otherwise the product's full name as alternative text.
+    param([string]$Title, [string]$ProductName)
+    $alt = if ($Title -and $ProductName -and $Title.Contains($ProductName)) { '' } else { ConvertTo-HtmlText $ProductName }
+    return "<img class=`"product-inline`" src=`"../img/$($script:ProductHeadFile)`" width=`"28`" height=`"28`" alt=`"$alt`">"
+}
+
+function ConvertTo-GlyphHtml {
+    # CONTEXT-HELP 0.6 item R: the vocabulary glyph of a control, inlined from the vendored catalog SVG so
+    # currentColor follows the page's text role. Empty when the element names no glyph.
+    param([string]$GlyphId, [string]$HelpId, [string]$ElementId)
+    if (-not $GlyphId) { return '' }
+    if ($GlyphId -notmatch '^[A-Za-z][A-Za-z0-9_.-]*$') {
+        Add-Problem "help '$HelpId': element '$ElementId': glyph '$GlyphId' is not a vocabulary id"
+        return ''
+    }
+    $file = "$GlyphId.svg"
+    if (-not $script:GlyphCache.ContainsKey($file)) {
+        $path = Join-Path $script:Cfg.ImageRoot $file
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            Add-Problem "help '$HelpId': element '$ElementId': glyph '$GlyphId' needs img/$file (vendored from the ICON-SET catalog)"
+            $script:GlyphCache[$file] = ''
+        } else {
+            $text = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+            $inner = [regex]::Match($text, '(?s)<svg[^>]*>(.*?)</svg>').Groups[1].Value
+            if (-not $inner) {
+                Add-Problem "help '$HelpId': glyph file img/$file holds no inline SVG drawing"
+                $script:GlyphCache[$file] = ''
+            } else {
+                $viewBox = [regex]::Match($text, 'viewBox="([^"]+)"').Groups[1].Value
+                if (-not $viewBox) { $viewBox = '0 0 24 24' }
+                $script:GlyphCache[$file] = $viewBox + '|' + $inner
+            }
+        }
+    }
+    $cached = $script:GlyphCache[$file]
+    if (-not $cached) { return '' }
+    $parts = $cached.Split('|', 2)
+    return "<svg class=`"el-glyph`" viewBox=`"$($parts[0])`" aria-hidden=`"true`" focusable=`"false`">$($parts[1])</svg>"
+}
+
 function New-HeroHtml {
-    # The page head: the title, with the exchange server's mark when the source asks for one (EXCHANGE-MARK rules 10, 11).
-    param($Source, [string]$HelpId, [string]$Title)
+    # The page head: the product's picture before the title (CONTEXT-HELP 0.6 item Q / 0.7 section 12), and the
+    # exchange server's mark when the source asks for one (EXCHANGE-MARK rules 10, 11).
+    param($Source, [string]$HelpId, [string]$Title, [string]$ProductName)
     $heading = "<h1>$(ConvertTo-HtmlText $Title)</h1>"
+    $productImg = New-ProductInlineImg -Title $Title -ProductName $ProductName
     $mark = [string](Get-Prop $Source 'mark')
-    if (-not $mark) { return @('<header class="hero">', $heading, '</header>') }
+    if (-not $mark) { return @('<header class="hero hero-inline">', $productImg, $heading, '</header>') }
     if (-not $script:ExchangeMarkFiles.ContainsKey($mark)) {
         Add-Problem "help '$HelpId': mark '$mark' is neither 'head' nor 'inline'"
-        return @('<header class="hero">', $heading, '</header>')
+        return @('<header class="hero hero-inline">', $productImg, $heading, '</header>')
     }
     $file = $script:ExchangeMarkFiles[$mark]
     if (-not (Test-Path -LiteralPath (Join-Path $script:Cfg.ImageRoot $file) -PathType Leaf)) {
@@ -590,9 +646,9 @@ function New-HeroHtml {
     }
     $alt = ConvertTo-HtmlText $script:ExchangeMarkName
     if ($mark -eq 'head') {
-        return @('<header class="hero">', "<img class=`"mark-head`" src=`"../img/$file`" width=`"128`" height=`"128`" alt=`"$alt`">", $heading, '</header>')
+        return @('<header class="hero">', "<img class=`"mark-head`" src=`"../img/$file`" width=`"128`" height=`"128`" alt=`"$alt`">", '<div class="hero-inline">', $productImg, $heading, '</div>', '</header>')
     }
-    return @('<header class="hero hero-inline">', "<img class=`"mark-inline`" src=`"../img/$file`" width=`"28`" height=`"28`" alt=`"$alt`">", $heading, '</header>')
+    return @('<header class="hero hero-inline">', $productImg, "<img class=`"mark-inline`" src=`"../img/$file`" width=`"28`" height=`"28`" alt=`"$alt`">", $heading, '</header>')
 }
 
 function New-HelpPageBody {
@@ -608,7 +664,7 @@ function New-HelpPageBody {
     $body.Add("<nav class=`"help-crumbs`" aria-label=`"$(ConvertTo-HtmlText $ui.Index)`">")
     $body.Add("<a href=`"index.html`">$(ConvertTo-HtmlText $ui.Index)</a><span class=`"sep`" aria-hidden=`"true`">/</span><span>$(ConvertTo-HtmlText $title)</span>")
     $body.Add('</nav>')
-    foreach ($line in (New-HeroHtml -Source $Source -HelpId $HelpId -Title $title)) { $body.Add($line) }
+    foreach ($line in (New-HeroHtml -Source $Source -HelpId $HelpId -Title $title -ProductName $ProductName)) { $body.Add($line) }
 
     $body.Add("<h2>$($ui.Purpose)</h2>")
     foreach ($paragraph in @(ConvertTo-ParagraphsHtml ([string](Get-Prop $block 'purpose')) 'lead')) { $body.Add($paragraph) }
@@ -635,7 +691,8 @@ function New-HelpPageBody {
             if ($null -eq $entry) { continue }
             $number = [array]::IndexOf($markerIds, $id) + 1
             $name = Resolve-ElementName -Element $root -HelpId $HelpId -Locale $Locale -Entry $entry
-            $rendered[$id] = New-ElementHtml -Id $id -Number $number -Name $name -Entry $entry -Ui $ui
+            $glyphHtml = ConvertTo-GlyphHtml -GlyphId ([string](Get-Prop $root 'glyph')) -HelpId $HelpId -ElementId $id
+            $rendered[$id] = New-ElementHtml -Id $id -Number $number -Name $name -Entry $entry -Ui $ui -GlyphHtml $glyphHtml
         }
         $groups = @(Get-Prop $block 'groups')
         if ($groups.Count -gt 0) {
@@ -776,7 +833,8 @@ function New-IndexPageBody {
     $block = Get-Prop (Get-Prop $Source 'locales') $Locale
     $title = ConvertTo-OneLine ([string](Get-Prop $block 'title'))
     $body = [System.Collections.Generic.List[string]]::new()
-    $body.Add('<header class="hero">')
+    $body.Add('<header class="hero hero-inline">')
+    $body.Add((New-ProductInlineImg -Title $title -ProductName $ProductName))
     $body.Add("<h1>$(ConvertTo-HtmlText $title)</h1>")
     $body.Add('</header>')
     foreach ($paragraph in @(ConvertTo-ParagraphsHtml ([string](Get-Prop $block 'purpose')) 'lead')) { $body.Add($paragraph) }
@@ -804,6 +862,8 @@ function New-PageHtml {
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="referrer" content="no-referrer">',
         '<meta name="color-scheme" content="light dark">',
+        # The product's favicon rendition (CONTEXT-HELP 0.6 item Q); a local file, the page makes no request outside it.
+        "<link rel=`"icon`" href=`"../$($script:FaviconFile)`">",
         "<title>$(ConvertTo-HtmlText $DocTitle)</title>",
         '<link rel="stylesheet" href="../help.css">',
         '</head>',
@@ -862,6 +922,14 @@ function Invoke-Main {
     $productName = [string](Get-Prop $map 'product')
     if (-not $productName) { $productName = 'StreamsPlayer' }
     $capture = Get-CaptureRecord
+    # The product picture and the favicon are renditions written by tools/identity/build-identity.ps1 (CONTEXT-HELP
+    # 0.6 item Q); a page that links a missing file would render broken, so they are validated like any input.
+    if (-not (Test-Path -LiteralPath (Join-Path $script:Cfg.ImageRoot $script:ProductHeadFile) -PathType Leaf)) {
+        Add-Problem "the product's help.head rendition img/$($script:ProductHeadFile) is missing - run tools/identity/build-identity.ps1"
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $script:Cfg.OutAssets $script:FaviconFile) -PathType Leaf)) {
+        Add-Problem "the product's favicon $($script:FaviconFile) is missing in the help assets - run tools/identity/build-identity.ps1"
+    }
     if ($Check) {
         # The date is a fact of the last generation, not of this run.
         $indexOnDisk = Get-OutputPath 'index' $script:Cfg.Locales[0]

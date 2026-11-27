@@ -112,7 +112,8 @@ class ExchangeViewModelTest {
     }
 
     private fun createViewModel(
-        customConnector: ExchangeConnector? = null
+        customConnector: ExchangeConnector? = null,
+        store: com.sza.streamsplayer.data.exchange.EntryStore = entryStore,
     ): ExchangeViewModel {
         val client = com.sza.streamsplayer.data.exchange.session.DeviceExchangeAccountClient(
             customConnector ?: fakeConnector,
@@ -120,7 +121,7 @@ class ExchangeViewModelTest {
         )
         val control = com.sza.streamsplayer.data.exchange.session.DeviceExchangeControlStream(client).also { controls.add(it) }
         return ExchangeViewModel(
-            entryStore = entryStore,
+            entryStore = store,
             accountClient = client,
             accountManager = accountManager,
             importBroadcastUseCase = importBroadcastUseCase,
@@ -226,6 +227,31 @@ class ExchangeViewModelTest {
         assertEquals("Label hint must match", "Home Server", form.labelHint)
         assertEquals("Fingerprint must match", "SHA256:4a8b112233445566778899aabbccddeeff001122334", form.fingerprint)
         assertNull("Error text must be null", form.errorText)
+    }
+
+    @Test
+    fun `a string delivered while the account read is running keeps its fingerprint and label hint`() = runBlocking {
+        val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val slowStore = object : com.sza.streamsplayer.data.exchange.EntryStore by entryStore {
+            override suspend fun getAccountEntry(): ExchangeAccountEntry? {
+                release.await()
+                return entryStore.getAccountEntry()
+            }
+        }
+        val vm = createViewModel(store = slowStore)
+        val connectionString = "FMSEXCH1:x=192.168.1.50%3A8443&fp=SHA256%3A4a8b112233445566778899aabbccddeeff001122334&n=Home%20Server&u=alice"
+
+        // Cold start from the Share sheet: the string is applied before the init-time loadAccount finishes.
+        vm.onApplyConnectionStringText(connectionString)
+        release.complete(Unit)
+
+        val state = vm.uiState.value
+        assertTrue("State must stay NoAccount, got: $state", state is ExchangeUiState.NoAccount)
+        val form = (state as ExchangeUiState.NoAccount).form
+        assertEquals("192.168.1.50", form.host)
+        assertEquals("Home Server", form.labelHint)
+        assertEquals("The pinned fingerprint must survive the account read",
+            "SHA256:4a8b112233445566778899aabbccddeeff001122334", form.fingerprint)
     }
 
     @Test

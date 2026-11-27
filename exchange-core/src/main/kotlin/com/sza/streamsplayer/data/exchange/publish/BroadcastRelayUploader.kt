@@ -1,16 +1,20 @@
 package com.sza.streamsplayer.data.exchange.publish
 
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastCredentialPair
+import com.sza.streamsplayer.data.broadcast.auth.BroadcastDigest
 import com.sza.streamsplayer.data.exchange.DeviceExchangeAccountEntry
 import com.sza.streamsplayer.data.exchange.DeviceExchangeEnvelope
 import com.sza.streamsplayer.data.exchange.session.DeviceExchangeAccountClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import com.sza.streamsplayer.data.exchange.ExchangeLog as Timber
 import java.io.Closeable
 import java.io.IOException
@@ -49,6 +53,7 @@ class BroadcastRelayUploader(
      * whose epoch cannot be drawn sends nothing.
      */
     private val sealers: (() -> ExchangeRelaySealer?)? = null,
+    private val internalPair: BroadcastCredentialPair? = null,
     private val onDropped: (cause: String) -> Unit,
 ) : Closeable {
 
@@ -88,8 +93,12 @@ class BroadcastRelayUploader(
         }
     }
 
+    /** The upload loop of [start]; [finish] waits for it to write its zero-length chunk. */
+    @Volatile
+    private var loop: Job? = null
+
     fun start() {
-        scope.launch { uploadLoop() }
+        loop = scope.launch { uploadLoop() }
     }
 
     private suspend fun uploadLoop() {
@@ -169,10 +178,7 @@ class BroadcastRelayUploader(
 
     /** Donor watch path: the upload is one listener of the same bounded LAN audio source. */
     private fun forwardSource(url: String, writer: RelayChunkWriter, sealer: ExchangeRelaySealer?) {
-        val connection = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
-            connectTimeout = 5_000
-            readTimeout = 5_000
-        }
+        val connection = openSource(url)
         source.set(connection)
         try {
             if (closed.get()) return
@@ -194,6 +200,31 @@ class BroadcastRelayUploader(
             connection.disconnect()
         }
     }
+
+    // S0028: a protected broadcast's own server challenges this read like any listener's, loopback included,
+    // so the upload answers with the internal pair; the answer is sent and never logged.
+    private fun openSource(url: String): java.net.HttpURLConnection {
+        val first = sourceConnection(url, authorization = null)
+        val pair = internalPair ?: return first
+        val challenge = first.takeIf { it.responseCode == java.net.HttpURLConnection.HTTP_UNAUTHORIZED }
+            ?.headerFields?.entries
+            ?.filter { it.key.equals(BroadcastDigest.HEADER_CHALLENGE, ignoreCase = true) }
+            ?.flatMap { it.value }
+            ?.takeIf { it.isNotEmpty() }
+            ?.joinToString(", ")
+            ?: return first
+        first.disconnect()
+        val path = java.net.URL(url).path
+        val answer = BroadcastDigest.answer(challenge, "GET", path, pair)
+        return sourceConnection(url, answer)
+    }
+
+    private fun sourceConnection(url: String, authorization: String?): java.net.HttpURLConnection =
+        (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+            connectTimeout = 5_000
+            readTimeout = 5_000
+            authorization?.let { setRequestProperty(BroadcastDigest.HEADER_AUTHORIZATION, it) }
+        }
 
     /**
      * Lets go of this upload without ending the broadcast: a newer upload for the same broadcast
@@ -217,6 +248,24 @@ class BroadcastRelayUploader(
         // Closing the channel ends the chunk loop only after it drains, so the zero-length end
         // chunk follows every chunk the encoder already handed over; then the stream closes.
         items.close()
+    }
+
+    /**
+     * The clean end of a deliberate stop (`DEVICE-EXCHANGE` item DX), called after `broadcast-end`: the upload sends
+     * what it holds - a loopback source stops at its next read - then the zero-length chunk of 7.6, and the stream
+     * closes. Waits at most [timeoutMs]; a relay that stopped reading, or an upload still opening, is closed with the
+     * rest when the time is up.
+     */
+    suspend fun finish(timeoutMs: Long) {
+        if (!closed.compareAndSet(false, true)) return
+        items.close()
+        val running = loop
+        val ended = running == null || withTimeoutOrNull(timeoutMs) { running.join() } != null
+        if (!ended) {
+            source.getAndSet(null)?.disconnect()
+            runCatching { session.getAndSet(null)?.close() }
+            scope.cancel()
+        }
     }
 
     companion object {

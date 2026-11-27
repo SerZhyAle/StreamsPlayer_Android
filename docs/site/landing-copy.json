@@ -1,0 +1,151 @@
+{
+  "$comment": "S0045 T4: the copy deck of the product landing, the one source tools/site/build-site.ps1 renders site/index.html, site/ru/index.html and site/uk/index.html from. Written from POSITIONING.md (the sentence of section 1 is `sentence`, the pillars of section 2 lead the scenarios in their order, the components of section 4 are `packages`) and the Play listing source docs/play/PLAY_LISTING*.md. Change POSITIONING.md first, then this file, then run the generator. Plain text only: the generator escapes every value. Held by tools/promotion/assert-promotion.ps1 like every published source.",
+  "shape": 1,
+  "name": "StreamsPlayer",
+  "playUrl": "https://play.google.com/store/apps/details?id=com.sza.streamsplayer",
+  "sourceUrl": "https://github.com/SerZhyAle/StreamsPlayer_Android",
+  "portalUrl": "https://serzhyale.github.io/FastMediaSorter_mob_v2/docs/media-exchange-portal/",
+  "locales": {
+    "en": {
+      "title": "StreamsPlayer - internet radio and live streams for Android and Wear OS",
+      "description": "StreamsPlayer plays internet radio, live video and camera streams on your phone and watch, and broadcasts your microphone or camera live.",
+      "type": "Android and Wear OS stream player",
+      "h1": "Internet radio and live streams on your phone and watch",
+      "sentence": "StreamsPlayer plays internet radio, live video and camera streams on your phone and watch, and broadcasts your microphone or camera live.",
+      "whatfor": "For anyone who listens to internet radio or watches a live stream on a phone or a watch: pick a channel from one list, and it plays.",
+      "imageAlt": "The StreamsPlayer play mark and name on a blue background",
+      "nav": { "help": "Help", "get": "Install" },
+      "scenariosTitle": "What it does",
+      "scenarios": [
+        { "title": "Internet radio", "text": "Pick a station in the catalog and hear it straight from the list. Radio keeps playing in the background, shows the live track title and stops by itself with the sleep timer." },
+        { "title": "Live video", "text": "Video channels open in a fullscreen player. HLS and DASH streams are supported, and the catalog tells radio from video on its own." },
+        { "title": "RTSP", "text": "Open a network camera by its RTSP address in the same player." },
+        { "title": "Live broadcast", "text": "Broadcast the phone's microphone or camera, or the watch's microphone, and play it on another device from a link, a QR code or a file. On your own network no account is needed to listen." }
+      ],
+      "getTitle": "Get started",
+      "getWhat": "StreamsPlayer is free on Google Play. The Wear OS app and the watch face install on the watch from Google Play as well.",
+      "playLabel": "Google Play",
+      "sourceLabel": "Source code",
+      "steps": [
+        "Install StreamsPlayer from Google Play on your phone.",
+        "Open it: the channel catalog is the first screen.",
+        "Tap a station - it plays straight from the list. A video channel opens in the fullscreen player."
+      ],
+      "featuresTitle": "Features",
+      "features": [
+        { "title": "Your own channels", "text": "Add a stream by its address or import a playlist by its address, pin your favourites and browse the ready-made collections. Search and filters find a channel in a long list. When a newer channel catalog is published, the app offers it." },
+        { "title": "On your watch", "text": "The Wear OS app brings your channels, its own players and a broadcast screen to your wrist. The StreamsPlayer watch face is a separate package for the watch." },
+        { "title": "Home screen and quick settings", "text": "A channel widget starts a stream from the home screen, and a quick settings tile switches the radio on and off." },
+        { "title": "Broadcasts between your devices", "text": "Sign in once to an exchange server of your own to announce broadcasts and play the ones sent from your other devices." }
+      ],
+      "guidesTitle": "Help and documentation",
+      "guides": [
+        { "key": "help", "label": "Help", "text": "Every screen of the app explained, with its picture - the same pages the app opens from the ? button." },
+        { "key": "portal", "label": "Media exchange and broadcasts", "text": "How the family's apps connect devices, share media and play live broadcasts." },
+        { "key": "privacy", "label": "Privacy policy", "text": "What the app stores, what it sends and every permission it asks for." },
+        { "key": "source", "label": "Documentation", "text": "The source code, the build steps and the issue tracker on GitHub." }
+      ],
+      "detailsTitle": "Details",
+      "details": [
+        { "title": "Packages", "text": "Three packages: the phone app, the Wear OS app and the StreamsPlayer watch face. The phone app works on its own; the watch app and the watch face are optional." },
+        { "title": "Requirements", "text": "The phone app runs on Android 8.0 or newer, the Wear OS app on a watch with Android 9 or newer, and the watch face on Wear OS 6 or newer." },
+        { "title": "Privacy and permissions", "text": "The developer receives none of your data: no analytics, no advertising, no tracking. The microphone and the camera are used only for a broadcast you start." },
+        { "title": "Languages and licence", "text": "English, Russian and Ukrainian. The source code is published under the MIT licence." }
+      ]
+    },
+    "ru": {
+      "title": "StreamsPlayer - интернет-радио и прямые трансляции для Android и Wear OS",
+      "description": "StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.",
+      "type": "Плеер потоков для Android и Wear OS",
+      "h1": "Интернет-радио и прямые трансляции на телефоне и часах",
+      "sentence": "StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.",
+      "whatfor": "Для тех, кто слушает интернет-радио или смотрит прямую трансляцию на телефоне или часах: выберите канал в одном списке - и он играет.",
+      "imageAlt": "Знак воспроизведения и название StreamsPlayer на синем фоне",
+      "nav": { "help": "Справка", "get": "Установить" },
+      "scenariosTitle": "Что он делает",
+      "scenarios": [
+        { "title": "Интернет-радио", "text": "Выберите станцию в каталоге - и она играет прямо из списка. Радио продолжает играть в фоне, показывает название текущего трека и выключается само по таймеру сна." },
+        { "title": "Live-видео", "text": "Видеоканалы открываются в полноэкранном плеере. Поддерживаются потоки HLS и DASH, а каталог сам отличает радио от видео." },
+        { "title": "RTSP", "text": "Откройте сетевую камеру по её RTSP-адресу в том же плеере." },
+        { "title": "Прямая трансляция", "text": "Транслируйте микрофон или камеру телефона либо микрофон часов и слушайте на другом устройстве по ссылке, QR-коду или файлу. В вашей сети для прослушивания не нужна учётная запись." }
+      ],
+      "getTitle": "С чего начать",
+      "getWhat": "StreamsPlayer бесплатен в Google Play. Приложение для Wear OS и циферблат устанавливаются на часы тоже из Google Play.",
+      "playLabel": "Google Play",
+      "sourceLabel": "Исходный код",
+      "steps": [
+        "Установите StreamsPlayer из Google Play на телефон.",
+        "Откройте его: каталог каналов - первый экран.",
+        "Нажмите на станцию - она играет прямо из списка. Видеоканал открывается в полноэкранном плеере."
+      ],
+      "featuresTitle": "Возможности",
+      "features": [
+        { "title": "Ваши каналы", "text": "Добавьте поток по адресу или импортируйте плейлист по его адресу, закрепляйте любимые каналы и выбирайте из готовых коллекций. Поиск и фильтры помогают найти канал в длинном списке. Когда публикуется новый каталог каналов, приложение предлагает его." },
+        { "title": "На часах", "text": "Приложение для Wear OS приносит на запястье ваши каналы, собственные плееры и экран трансляции. Циферблат StreamsPlayer - отдельный пакет для часов." },
+        { "title": "Главный экран и быстрые настройки", "text": "Виджет канала запускает поток с главного экрана, а плитка быстрых настроек включает и выключает радио." },
+        { "title": "Трансляции между вашими устройствами", "text": "Войдите один раз на свой сервер обмена, чтобы объявлять трансляции и слушать те, что отправлены с ваших других устройств." }
+      ],
+      "guidesTitle": "Справка и документация",
+      "guides": [
+        { "key": "help", "label": "Справка", "text": "Каждый экран приложения с его картинкой - те же страницы, что приложение открывает кнопкой ?." },
+        { "key": "portal", "label": "Обмен медиа и трансляции", "text": "Как приложения семейства соединяют устройства, обмениваются медиа и воспроизводят прямые трансляции." },
+        { "key": "privacy", "label": "Политика конфиденциальности", "text": "Что приложение хранит, что отправляет и какие разрешения просит." },
+        { "key": "source", "label": "Документация", "text": "Исходный код, шаги сборки и трекер задач на GitHub." }
+      ],
+      "detailsTitle": "Подробности",
+      "details": [
+        { "title": "Пакеты", "text": "Три пакета: приложение для телефона, приложение для Wear OS и циферблат StreamsPlayer. Приложение для телефона работает само по себе; приложение для часов и циферблат необязательны." },
+        { "title": "Требования", "text": "Приложение для телефона работает на Android 8.0 и новее, приложение для Wear OS - на часах с Android 9 и новее, циферблат - на Wear OS 6 и новее." },
+        { "title": "Конфиденциальность и разрешения", "text": "Разработчик не получает никаких ваших данных: ни аналитики, ни рекламы, ни слежения. Микрофон и камера используются только для трансляции, которую вы запускаете." },
+        { "title": "Языки и лицензия", "text": "Английский, русский и украинский. Исходный код опубликован под лицензией MIT." }
+      ]
+    },
+    "uk": {
+      "title": "StreamsPlayer - інтернет-радіо та прямі трансляції для Android і Wear OS",
+      "description": "StreamsPlayer відтворює інтернет-радіо, live-відео та потоки з камер на телефоні й годиннику та веде пряму трансляцію з вашого мікрофона чи камери.",
+      "type": "Програвач потоків для Android і Wear OS",
+      "h1": "Інтернет-радіо та прямі трансляції на телефоні й годиннику",
+      "sentence": "StreamsPlayer відтворює інтернет-радіо, live-відео та потоки з камер на телефоні й годиннику та веде пряму трансляцію з вашого мікрофона чи камери.",
+      "whatfor": "Для тих, хто слухає інтернет-радіо або дивиться пряму трансляцію на телефоні чи годиннику: оберіть канал в одному списку - і він грає.",
+      "imageAlt": "Знак відтворення та назва StreamsPlayer на синьому тлі",
+      "nav": { "help": "Довідка", "get": "Встановити" },
+      "scenariosTitle": "Що він робить",
+      "scenarios": [
+        { "title": "Інтернет-радіо", "text": "Оберіть станцію в каталозі - і вона грає просто зі списку. Радіо триває у фоні, показує назву поточного треку й вимикається саме за таймером сну." },
+        { "title": "Live-відео", "text": "Відеоканали відкриваються в повноекранному плеєрі. Підтримуються потоки HLS і DASH, а каталог сам відрізняє радіо від відео." },
+        { "title": "RTSP", "text": "Відкрийте мережеву камеру за її RTSP-адресою в тому самому плеєрі." },
+        { "title": "Пряма трансляція", "text": "Транслюйте мікрофон чи камеру телефона або мікрофон годинника й слухайте на іншому пристрої за посиланням, QR-кодом або файлом. У вашій мережі для прослуховування не потрібен обліковий запис." }
+      ],
+      "getTitle": "З чого почати",
+      "getWhat": "StreamsPlayer безплатний у Google Play. Застосунок для Wear OS і циферблат встановлюються на годинник теж із Google Play.",
+      "playLabel": "Google Play",
+      "sourceLabel": "Вихідний код",
+      "steps": [
+        "Встановіть StreamsPlayer із Google Play на телефон.",
+        "Відкрийте його: каталог каналів - перший екран.",
+        "Натисніть на станцію - вона грає просто зі списку. Відеоканал відкривається в повноекранному плеєрі."
+      ],
+      "featuresTitle": "Можливості",
+      "features": [
+        { "title": "Ваші канали", "text": "Додайте потік за адресою або імпортуйте список відтворення за його адресою, закріплюйте улюблені канали та обирайте з готових колекцій. Пошук і фільтри допомагають знайти канал у довгому списку. Коли публікується новий каталог каналів, застосунок пропонує його." },
+        { "title": "На годиннику", "text": "Застосунок для Wear OS приносить на зап'ястя ваші канали, власні плеєри й екран трансляції. Циферблат StreamsPlayer - окремий пакет для годинника." },
+        { "title": "Головний екран і швидкі налаштування", "text": "Віджет каналу запускає потік з головного екрана, а плитка швидких налаштувань вмикає й вимикає радіо." },
+        { "title": "Трансляції між вашими пристроями", "text": "Увійдіть один раз на власний сервер обміну, щоб оголошувати трансляції та слухати ті, що надіслані з ваших інших пристроїв." }
+      ],
+      "guidesTitle": "Довідка й документація",
+      "guides": [
+        { "key": "help", "label": "Довідка", "text": "Кожен екран застосунку з його зображенням - ті самі сторінки, що застосунок відкриває кнопкою ?." },
+        { "key": "portal", "label": "Обмін медіа та трансляції", "text": "Як застосунки родини з'єднують пристрої, обмінюються медіа й відтворюють прямі трансляції." },
+        { "key": "privacy", "label": "Політика конфіденційності", "text": "Що застосунок зберігає, що надсилає і які дозволи просить." },
+        { "key": "source", "label": "Документація", "text": "Вихідний код, кроки збирання та трекер завдань на GitHub." }
+      ],
+      "detailsTitle": "Подробиці",
+      "details": [
+        { "title": "Пакети", "text": "Три пакети: застосунок для телефона, застосунок для Wear OS і циферблат StreamsPlayer. Застосунок для телефона працює сам по собі; застосунок для годинника й циферблат необов'язкові." },
+        { "title": "Вимоги", "text": "Застосунок для телефона працює на Android 8.0 і новіших, застосунок для Wear OS - на годиннику з Android 9 і новіших, циферблат - на Wear OS 6 і новіших." },
+        { "title": "Конфіденційність і дозволи", "text": "Розробник не отримує жодних ваших даних: ні аналітики, ні реклами, ні стеження. Мікрофон і камера використовуються лише для трансляції, яку ви запускаєте." },
+        { "title": "Мови й ліцензія", "text": "Англійська, російська та українська. Вихідний код опубліковано під ліцензією MIT." }
+      ]
+    }
+  }
+}

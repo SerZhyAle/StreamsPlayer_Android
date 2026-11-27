@@ -181,7 +181,7 @@ object WearOwnStreamsProjector {
     fun limitOf(mode: String, dto: BroadcastDescriptorDto?): WearLiveLimit? = when {
         kindOf(mode) == WearLiveKind.VIDEO -> WearLiveLimit.VIDEO
         dto == null || mode != AUDIO_ONLY || dto.mode != AUDIO_ONLY || dto.schemaVersion != 1 -> WearLiveLimit.FORMAT
-        dto.auth != null -> WearLiveLimit.PROTECTED
+        dto.auth != null && (dto.auth?.isPasswordV1 != true || dto.credentials == null) -> WearLiveLimit.PROTECTED
         dto.getEffectiveEndpoints().none { it.transport in PLAYABLE_TRANSPORTS } -> WearLiveLimit.FORMAT
         else -> null
     }

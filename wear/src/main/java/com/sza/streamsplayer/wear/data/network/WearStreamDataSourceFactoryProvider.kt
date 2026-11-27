@@ -118,6 +118,9 @@ private class WearRadioHttpDataSource(
             val authority = if (uri.port != -1) "$host:${uri.port}" else host
             dataSpec.withUri(uri.buildUpon().encodedAuthority(authority).build())
         } else {
+            // S0098: a handed-off protected broadcast's pass, bound to its relay proxy's loopback address only.
+            com.sza.streamsplayer.wear.data.exchange.WearBroadcastPlaybackPairs.basicFor(uri.toString())
+                ?.let { delegate.setRequestProperty(HEADER_AUTHORIZATION, it) }
             dataSpec
         }
         val effectiveSpec = authSpec.withAdditionalHeaders(mapOf(HEADER_ICY_METADATA to ICY_DISABLED))

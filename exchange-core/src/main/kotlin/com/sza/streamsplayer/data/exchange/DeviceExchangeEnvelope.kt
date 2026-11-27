@@ -81,6 +81,13 @@ data class DeviceExchangeEnvelope(
         const val TYPE_CAST_ANSWER = "cast-answer"
         const val TYPE_CAST_RESULT = "cast-result"
         const val TYPE_CAST_STOP = "cast-stop"
+        const val TYPE_GRANT = "grant"
+        const val TYPE_GRANTED = "granted"
+        const val TYPE_UNGRANT = "ungrant"
+
+        /** DEVICE-EXCHANGE 1.18 item GC: a sealed command for this device, and the sealed answer to it. */
+        const val TYPE_COMMAND_REQUEST = "command-request"
+        const val TYPE_COMMAND_RESULT = "command-result"
 
         const val REASON_BAD_CREDENTIALS = "bad-credentials"
         const val REASON_DEVICE_REVOKED = "device-revoked"
@@ -90,12 +97,16 @@ data class DeviceExchangeEnvelope(
         const val REASON_CAPACITY = "capacity"
         const val REASON_PORT_UNAVAILABLE = "port-unavailable"
         const val REASON_UNAVAILABLE = "unavailable"
+        const val REASON_ENDED = "ended"
+        const val REASON_NOT_PERMITTED = "not-permitted"
         const val REASON_RATE_LIMITED = "rate-limited"
         const val REASON_DECLINED = "declined"
         const val REASON_TIMEOUT = "timeout"
         const val REASON_UNSUPPORTED = "unsupported"
 
         const val KEY_REASON = "reason"
+        const val KEY_GRANT_ID = "grantId"
+        const val KEY_GUEST = "guest"
 
         private const val KEY_SCHEMA_VERSION = "schemaVersion"
         private const val KEY_TYPE = "type"
@@ -106,7 +117,8 @@ data class DeviceExchangeEnvelope(
             TYPE_UNPUBLISH, TYPE_BROADCAST_START, TYPE_BROADCAST_STARTED, TYPE_BROADCAST_UPDATE,
             TYPE_BROADCAST_END, TYPE_PAIRING_REQUEST, TYPE_PAIRING_CODE, TYPE_REVOKE, TYPE_CONNECT,
             TYPE_CONNECTED, TYPE_OPEN, TYPE_ATTACH, TYPE_UPLOAD, TYPE_UPLOAD_ACCEPTED, TYPE_CAST,
-            TYPE_CAST_OFFER, TYPE_CAST_ANSWER, TYPE_CAST_RESULT, TYPE_CAST_STOP,
+            TYPE_CAST_OFFER, TYPE_CAST_ANSWER, TYPE_CAST_RESULT, TYPE_CAST_STOP, TYPE_GRANT, TYPE_GRANTED,
+            TYPE_UNGRANT, TYPE_COMMAND_REQUEST, TYPE_COMMAND_RESULT,
         )
 
         /** An envelope of [type] whose members [build] writes, in the order it writes them. */
@@ -132,6 +144,7 @@ data class DeviceExchangeEnvelope(
             val violation = when {
                 json == null -> DeviceExchangeWireException("envelope is not one JSON object")
                 schema == SCHEMA_VERSION_LEGACY -> DeviceExchangeLegacyPeerException()
+                schema != null && schema != SCHEMA_VERSION -> DeviceExchangeVersionException(schema)
                 schema != SCHEMA_VERSION -> DeviceExchangeWireException("unsupported schemaVersion")
                 type == null -> DeviceExchangeWireException("envelope has no type")
                 else -> null
@@ -151,5 +164,12 @@ data class DeviceExchangeEnvelope(
 /** A wire violation that ends the stream (contract DEVICE-EXCHANGE section 7.1). */
 open class DeviceExchangeWireException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
+/**
+ * The peer speaks another numeric `schemaVersion` of the wire. Unlike any other violation it has words for the
+ * person, the `version-unsupported` row of item CZ (compatibility law: a different version is never silent).
+ */
+open class DeviceExchangeVersionException(val peerSchemaVersion: Int) :
+    DeviceExchangeWireException("peer speaks schemaVersion $peerSchemaVersion")
+
 /** The peer speaks the superseded `schemaVersion` 1 wire; section 7.1 answers it before closing. */
-class DeviceExchangeLegacyPeerException : DeviceExchangeWireException("peer speaks schemaVersion 1")
+class DeviceExchangeLegacyPeerException : DeviceExchangeVersionException(DeviceExchangeEnvelope.SCHEMA_VERSION_LEGACY)

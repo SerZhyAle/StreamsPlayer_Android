@@ -1,5 +1,6 @@
 package com.sza.streamsplayer.domain.usecase.streams
 
+import com.sza.streamsplayer.data.exchange.security.FakeKeyCipher
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorDto
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorParser
 import com.sza.streamsplayer.data.broadcast.BroadcastDescriptorSerializer
@@ -40,7 +41,8 @@ class ImportStreamBroadcastRoutesTest {
     )
     private val parser = BroadcastDescriptorParser()
     private val serializer = BroadcastDescriptorSerializer()
-    private val descriptorStore get() = BroadcastDescriptorStore(context)
+    private val cipher = FakeKeyCipher()
+    private val descriptorStore get() = BroadcastDescriptorStore(context, cipher)
     private val addStreamUseCase get() = AddStreamSourceUseCase(repo, StreamMediaKindClassifier())
     private val importUseCase get() = ImportStreamBroadcastUseCase(parser, addStreamUseCase, repo, descriptorStore)
 
