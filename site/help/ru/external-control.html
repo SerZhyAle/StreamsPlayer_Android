@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
+<title>Справка - Внешнее управление</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body class="help">
+<main class="container">
+<nav class="help-crumbs" aria-label="Оглавление справки">
+<a href="index.html">Оглавление справки</a><span class="sep" aria-hidden="true">/</span><span>Внешнее управление</span>
+</nav>
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
+<h1>Внешнее управление</h1>
+</header>
+<h2>Для чего этот экран</h2>
+<p class="lead">Разрешите другим устройствам вашего аккаунта просить телефон о действиях и решите, какие устройства что могут просить. Экран открывается из группы «Внешнее управление» на экране сервера обмена. Приём команд выключен, пока вы его не включите, и каждое изменение применяется сразу: сохранять ничего не нужно.</p>
+<h2>Порядок действий</h2>
+<ol class="order">
+<li>Включите «Принимать команды с моих других устройств» <a class="ref" href="#listening">3</a>. Строка под переключателем <a class="ref" href="#state">4</a> говорит, готов ли телефон принимать команды, и называет то, чего не хватает, с одной кнопкой <a class="ref" href="#state-action">5</a>, которая туда ведёт.</li>
+<li>В разделе «Кто может управлять этим устройством» <a class="ref" href="#who-can-control">9</a> отметьте устройство своего аккаунта. Ему будут разрешены безопасные команды; для каждого другого вида команд, которые принимает телефон, выберите «Нет доступа», «Спрашивать каждый раз» или «Разрешать всегда».</li>
+<li>Когда устройство просит о том, что требует вашего ответа, ответьте в разделе «Ждёт вашего ответа» <a class="ref" href="#waiting">6</a> кнопками «Разрешить» <a class="ref" href="#allow">8</a> или «Отклонить» <a class="ref" href="#decline">7</a> либо в уведомлении. Без ответа в течение 60 секунд телефон отклонит запрос.</li>
+<li>Прочитайте, о чём просили, в разделе «Последние запросы» <a class="ref" href="#recent-requests">11</a>. «Назад» возвращает на экран сервера обмена.</li>
+</ol>
+<h2>Элементы</h2>
+<div class="elements">
+<h3>Верхняя панель</h3>
+<details class="el" id="help">
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Справка</span><span class="one">Открывает эту страницу.</span></span></summary>
+<div class="full">
+<p>«Назад» возвращает на экран сервера обмена. F1 открывает описание раздела, в котором находится фокус.</p>
+<dl class="facts">
+<dt>Сочетание клавиш</dt><dd><kbd>F1</kbd></dd>
+</dl>
+</div>
+</details>
+<h3>Это устройство</h3>
+<details class="el" id="this-device">
+<summary><span class="mk">2</span><span><span class="name">Это устройство</span><span class="one">Показывает, принимает ли телефон команды сейчас.</span></span></summary>
+<div class="full">
+<p>Переключатель здесь - та же настройка, что и в группе «Внешнее управление» на экране сервера обмена: измените его в одном месте, и в другом сразу покажется новое состояние.</p>
+</div>
+</details>
+<details class="el" id="listening">
+<summary><span class="mk">3</span><span><span class="name">Принимать команды с моих других устройств</span><span class="one">Позволяет разрешённым устройствам отправлять команды этому телефону.</span></span></summary>
+<div class="full">
+<p>Выключено, пока вы не включите. Только устройства, которые вы разрешили, и только то, что вы разрешили.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Выключите переключатель. Тогда команды с других устройств не принимаются.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="state">
+<summary><span class="mk">4</span><span><span class="name">Строка состояния</span><span class="one">Говорит, готов ли телефон принимать команды.</span></span></summary>
+<div class="full">
+<p>При включённом переключателе называет то, чего не хватает: нет сервера обмена, который передаёт команды, нужно снова войти в аккаунт или сервер сейчас недоступен.</p>
+</div>
+</details>
+<details class="el" id="state-action">
+<summary><span class="mk">5</span><span><span class="name">Открыть настройки обмена или Войти снова</span><span class="one">Ведёт к тому единственному, чего не хватает.</span></span></summary>
+<div class="full">
+<p>«Открыть настройки обмена» возвращает на экран сервера обмена. «Войти снова» открывает этот экран на форме входа в ваш аккаунт: он нужен телефону, чтобы принимать команды.</p>
+</div>
+</details>
+<h3>Ждёт вашего ответа</h3>
+<details class="el" id="waiting">
+<summary><span class="mk">6</span><span><span class="name">Ждёт вашего ответа</span><span class="one">Показывает запросы, которые ждут вашего согласия.</span></span></summary>
+<div class="full">
+<p>Раздел виден, только пока запрос ждёт ответа. Проверьте, какое устройство отправило запрос и что сделает команда, затем выберите «Разрешить» или «Отклонить» здесь или в уведомлении. Каждый запрос получает один ответ, где бы вы его ни дали. Без ответа в течение 60 секунд телефон отклонит запрос.</p>
+</div>
+</details>
+<details class="el" id="decline">
+<summary><span class="mk">7</span><span><span class="name">Отклонить</span><span class="one">Отклоняет запрос.</span></span></summary>
+<div class="full">
+<p>Команда не выполняется. Пока запрос держит фокус, «Отклонить» - это ответ и на Enter, и на Escape.</p>
+</div>
+</details>
+<details class="el" id="allow">
+<summary><span class="mk">8</span><span><span class="name">Разрешить</span><span class="one">Выполняет команду.</span></span></summary>
+<div class="full">
+<p>Запрос получает ответ здесь или в уведомлении, один раз.</p>
+</div>
+</details>
+<h3>Кто может управлять этим устройством</h3>
+<details class="el" id="who-can-control">
+<summary><span class="mk">9</span><span><span class="name">Кто может управлять этим устройством</span><span class="one">Показывает устройства вашего аккаунта, которые могут отправлять команды.</span></span></summary>
+<div class="full">
+<p>Отметьте устройство, чтобы разрешить его: тогда оно сможет выполнять безопасные команды без спроса. Под отмеченным устройством для каждого вида команд, которые принимает телефон, есть три выбора: «Нет доступа», «Спрашивать каждый раз» или «Разрешать всегда». Прежде чем всегда разрешить вид команд, отличный от безопасных, телефон спросит подтверждение. Устройство, которое покинуло аккаунт или сменило ключ, сразу исчезает из списка.</p>
+</div>
+</details>
+<h3>Команды, которые принимает эта программа</h3>
+<details class="el" id="commands">
+<summary><span class="mk">10</span><span><span class="name">Команды, которые принимает эта программа</span><span class="one">Показывает, о чём другое устройство может просить этот телефон.</span></span></summary>
+<div class="full">
+<p>Раздел закрыт, когда экран открывается. Откройте его, чтобы прочитать список команд и узнать, какие из них каждый раз спрашивают на этом телефоне.</p>
+</div>
+</details>
+<h3>Последние запросы</h3>
+<details class="el" id="recent-requests">
+<summary><span class="mk">11</span><span><span class="name">Последние запросы</span><span class="one">Показывает последние двадцать запросов, сначала самые новые.</span></span></summary>
+<div class="full">
+<p>Каждая строка называет время, устройство, команду и её результат. Список меняется, пока экран открыт. Журнал хранится только на этом телефоне, и очистить его отсюда нельзя.</p>
+</div>
+</details>
+<details class="el" id="open-log">
+<summary><span class="mk">12</span><span><span class="name">Открыть весь журнал</span><span class="one">Показывает все сохранённые запросы.</span></span></summary>
+<div class="full">
+<p>Список расширяется до всех запросов, которые телефон хранит. «Назад» возвращает к разделам.</p>
+</div>
+</details>
+</div>
+<h2>Связанное</h2>
+<ul class="related">
+<li><a href="exchange.html"><b>Сервер обмена</b><span class="pill">Экран</span></a></li>
+<li><a href="index.html"><b>Оглавление справки</b></a></li>
+</ul>
+<footer class="help-foot">
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
+<a href="index.html">Оглавление справки</a>
+<a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Задать вопрос или сообщить о проблеме</a>
+</footer>
+</main>
+</body>
+</html>

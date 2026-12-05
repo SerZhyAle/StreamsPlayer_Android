@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamsPlayer - интернет-радио и прямые трансляции для Android и Wear OS</title>
+  <meta name="description" content="StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.">
+  <meta name="theme-color" content="#0a0f0a">
+  <link rel="canonical" href="https://serzhyale.github.io/StreamsPlayer_Android/ru/">
+  <link rel="alternate" hreflang="en" href="https://serzhyale.github.io/StreamsPlayer_Android/">
+  <link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/ru/">
+  <link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/uk/">
+  <link rel="alternate" hreflang="x-default" href="https://serzhyale.github.io/StreamsPlayer_Android/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StreamsPlayer">
+  <meta property="og:title" content="StreamsPlayer - интернет-радио и прямые трансляции для Android и Wear OS">
+  <meta property="og:description" content="StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.">
+  <meta property="og:url" content="https://serzhyale.github.io/StreamsPlayer_Android/ru/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Знак воспроизведения и название StreamsPlayer на синем фоне">
+  <meta name="twitter:image" content="https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png">
+  <meta name="twitter:image:alt" content="Знак воспроизведения и название StreamsPlayer на синем фоне">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="StreamsPlayer - интернет-радио и прямые трансляции для Android и Wear OS">
+  <meta name="twitter:description" content="StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"StreamsPlayer","description":"StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.","url":"https://serzhyale.github.io/StreamsPlayer_Android/ru/","inLanguage":"ru","operatingSystem":"Android, Wear OS","applicationCategory":"MultimediaApplication","image":"https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png","installUrl":"https://play.google.com/store/apps/details?id=com.sza.streamsplayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Serhii Zhyhunenko","url":"https://sza.od.ua"}}</script>
+  <!-- PAGE-STYLE section 7: theme and the touch profile are resolved before the first stylesheet, so nothing flashes.
+       sza-theme holds exactly dark or light and is shared with every page of this origin. -->
+  <script>
+(function(){try{
+  var h=document.documentElement,t=localStorage.getItem('sza-theme');
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  h.setAttribute('data-theme',t);
+  h.setAttribute('data-ui-profile',matchMedia('(pointer: coarse)').matches?'touch':'pointer');
+}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="../assets/sza-kit.css">
+  <link rel="stylesheet" href="../assets/landing.css">
+  <!-- The product's web.favicon-ico and web.favicon-svg renditions (PRODUCT-IDENTITY rules 8 and 37), written by
+       tools/identity/build-identity.ps1; the ICO names its sizes, so a browser that reads SVG takes the vector. -->
+  <link rel="icon" href="../assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<header class="site-header">
+  <span class="brand">StreamsPlayer<span class="dot">.</span></span>
+  <a class="nav-link" href="../help/ru/index.html">Справка</a>
+  <div class="seg" role="group" aria-label="Язык">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Переключить на светлую тему" title="Переключить на светлую тему"><span class="gi gi-theme" aria-hidden="true"></span></button>
+  <a class="btn btn-ghost" href="#get">Установить</a>
+</header>
+<main class="container" id="main">
+  <noscript><p class="lang-links"><a href="../" hreflang="en">English</a> &middot; <a href="../ru/" hreflang="ru">Русский</a> &middot; <a href="../uk/" hreflang="uk">Українська</a></p></noscript>
+  <section class="hero">
+    <div class="identity">
+      <img class="product-icon" src="../assets/icon-512.png" width="104" height="104" alt="">
+      <div>
+        <p class="product-name">StreamsPlayer</p>
+        <p class="kicker">Плеер потоков для Android и Wear OS</p>
+      </div>
+    </div>
+    <h1>Интернет-радио и прямые трансляции на телефоне и часах</h1>
+    <p class="tagline">StreamsPlayer воспроизводит интернет-радио, live-видео и потоки с камер на телефоне и часах и ведёт прямую трансляцию с вашего микрофона или камеры.</p>
+    <p class="lead">Для тех, кто слушает интернет-радио или смотрит прямую трансляцию на телефоне или часах: выберите канал в одном списке - и он играет.</p>
+  </section>
+  <section class="section" aria-labelledby="what">
+    <h2 id="what">Что он делает</h2>
+    <div class="grid">
+      <div class="card"><h3>Интернет-радио</h3><p>Выберите станцию в каталоге - и она играет прямо из списка. Радио продолжает играть в фоне, показывает название текущего трека и выключается само по таймеру сна.</p></div>
+      <div class="card"><h3>Live-видео</h3><p>Видеоканалы открываются в полноэкранном плеере. Поддерживаются потоки HLS и DASH, а каталог сам отличает радио от видео.</p></div>
+      <div class="card"><h3>RTSP</h3><p>Откройте сетевую камеру по её RTSP-адресу в том же плеере.</p></div>
+      <div class="card"><h3>Прямая трансляция</h3><p>Транслируйте микрофон или камеру телефона либо микрофон часов и слушайте на другом устройстве по ссылке, QR-коду или файлу. В вашей сети для прослушивания не нужна учётная запись.</p></div>
+    </div>
+  </section>
+  <section class="get" id="get" aria-labelledby="get-title">
+    <h2 id="get-title">С чего начать</h2>
+    <p class="whatfor">StreamsPlayer бесплатен в Google Play. Приложение для Wear OS и циферблат устанавливаются на часы тоже из Google Play.</p>
+    <div class="channels">
+      <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.sza.streamsplayer" rel="noopener">Google Play</a>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.sza.streamsplayer.watchface" rel="noopener">Циферблат в Google Play</a>
+      <a class="btn" href="https://github.com/SerZhyAle/StreamsPlayer_Android" rel="noopener">Исходный код</a>
+    </div>
+    <ol class="quickstart">
+      <li>Установите StreamsPlayer из Google Play на телефон.</li>
+      <li>Откройте его: каталог каналов - первый экран.</li>
+      <li>Нажмите на станцию - она играет прямо из списка. Видеоканал открывается в полноэкранном плеере.</li>
+    </ol>
+  </section>
+  <section class="section" aria-labelledby="features">
+    <h2 id="features">Возможности</h2>
+    <div class="grid">
+      <div class="card"><h3>Ваши каналы</h3><p>Добавьте поток по адресу или импортируйте плейлист по его адресу, закрепляйте любимые каналы и выбирайте из готовых коллекций. Поиск и фильтры помогают найти канал в длинном списке. Когда публикуется новый каталог каналов, приложение предлагает его.</p></div>
+      <div class="card"><h3>На часах</h3><p>Приложение для Wear OS приносит на запястье ваши каналы, собственные плееры и экран трансляции. Циферблат StreamsPlayer - отдельный пакет для часов.</p></div>
+      <div class="card"><h3>Главный экран и быстрые настройки</h3><p>Виджет канала запускает поток с главного экрана, а плитка быстрых настроек включает и выключает радио.</p></div>
+      <div class="card"><h3>Трансляции между вашими устройствами</h3><p>Войдите один раз на свой сервер обмена, чтобы объявлять трансляции и слушать те, что отправлены с ваших других устройств.</p></div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="guides">
+    <h2 id="guides">Справка и документация</h2>
+    <div class="grid">
+      <div class="card"><h3><a href="../help/ru/index.html">Справка</a></h3><p>Каждый экран приложения с его картинкой - те же страницы, что приложение открывает кнопкой ?.</p></div>
+      <div class="card"><h3><a href="https://serzhyale.github.io/FastMediaSorter_mob_v2/docs/media-exchange-portal/" rel="noopener">Обмен медиа и трансляции</a></h3><p>Как приложения семейства соединяют устройства, обмениваются медиа и воспроизводят прямые трансляции.</p></div>
+      <div class="card"><h3><a href="../privacy-ru.html">Политика конфиденциальности</a></h3><p>Что приложение хранит, что отправляет и какие разрешения просит.</p></div>
+      <div class="card"><h3><a href="https://github.com/SerZhyAle/StreamsPlayer_Android" rel="noopener">Документация</a></h3><p>Исходный код, шаги сборки и трекер задач на GitHub.</p></div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="details">
+    <h2 id="details">Подробности</h2>
+    <details class="sec"><summary><span class="secnum">01</span> Пакеты</summary><p>Три пакета: приложение для телефона, приложение для Wear OS и циферблат StreamsPlayer. Приложение для телефона работает само по себе; приложение для часов и циферблат необязательны.</p></details>
+    <details class="sec"><summary><span class="secnum">02</span> Требования</summary><p>Приложение для телефона работает на Android 8.0 и новее, приложение для Wear OS - на часах с Android 9 и новее, циферблат - на Wear OS 6 и новее.</p></details>
+    <details class="sec"><summary><span class="secnum">03</span> Конфиденциальность и разрешения</summary><p>Разработчик не получает никаких ваших данных: ни аналитики, ни рекламы, ни слежения. Микрофон и камера используются только для трансляции, которую вы запускаете.</p></details>
+    <details class="sec"><summary><span class="secnum">04</span> Языки и лицензия</summary><p>Английский, русский и украинский. Исходный код опубликован под лицензией MIT.</p></details>
+  </section>
+</main>
+<footer class="site-footer"><div class="container">
+  <div class="tools-grid">
+      <a href="https://serzhyale.github.io/FastMediaSorter_mob_v2/" rel="noopener"><b>Fast Media Sorter &amp; Organizer</b><span>Сортировщик медиа для Android</span></a>
+      <a href="https://serzhyale.github.io/FastMediaSorter_Lite/" rel="noopener"><b>Fast Media Sorter &amp; Sharing for Windows</b><span>Медиа- и файловый менеджер для Windows</span></a>
+      <a href="https://serzhyale.github.io/FastMediaSorter_WEB/" rel="noopener"><b>FastMediaSorter for Web</b><span>Браузерный сортировщик медиа</span></a>
+      <a href="https://serzhyale.github.io/CyrFlip/" rel="noopener"><b>CyrFlip</b><span>Исправление раскладки для Windows</span></a>
+      <a href="https://serzhyale.github.io/doc-html-translate/" rel="noopener"><b>doc-html-translate</b><span>Конвертер книг для Windows</span></a>
+      <a href="https://serzhyale.github.io/FileDO/" rel="noopener"><b>FileDO</b><span>Консоль хранилища для Windows</span></a>
+      <a href="https://serzhyale.github.io/StreamsPlayer/" rel="noopener"><b>STREAMS Player</b><span>Плеер потоков для Windows</span></a>
+      <a href="https://serzhyale.github.io/OneClickRunner/" rel="noopener"><b>OneClickRunner</b><span>Трей-запускатель для Windows</span></a>
+      <a href="https://serzhyale.github.io/universal-agent-kit/" rel="noopener"><b>Universal Agent Kit</b><span>Методология AI-разработки</span></a>
+      <a href="https://serzhyale.github.io/DeviceInfo_Android/" rel="noopener"><b>DeviceInfo</b><span>Информация об устройстве для Android и Wear OS</span></a>
+      <a href="https://serzhyale.github.io/Tourist_Android/" rel="noopener"><b>Tourist</b><span>Набор для походов для Android и Wear OS</span></a>
+      <a href="https://serzhyale.github.io/Filler_Android/" rel="noopener"><b>Filler</b><span>Заполнитель хранилища для Android и Wear OS</span></a>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <a href="https://sza.od.ua" rel="noopener">Serhii Zhyhunenko</a></span>
+    <span><a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
+  </div>
+</div></footer>
+<button type="button" class="to-top" id="toTop" aria-label="Наверх"><span class="gi gi-top" aria-hidden="true"></span></button>
+<script>
+(function(){
+  var h=document.documentElement,urls={ru:'../ru/',en:'../',ua:'../uk/'};
+  var tb=document.getElementById('themeBtn'),labels={light:'Переключить на тёмную тему',dark:'Переключить на светлую тему'};
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
+  sync();
+  tb.addEventListener('click',function(){
+    var n=h.getAttribute('data-theme')==='light'?'dark':'light';
+    h.setAttribute('data-theme',n);
+    try{localStorage.setItem('sza-theme',n)}catch(e){}
+    sync();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-lang]'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-lang');
+      try{localStorage.setItem('sza-lang',k)}catch(e){}
+      location.href=urls[k];
+    });
+  });
+  var top=document.getElementById('toTop');
+  addEventListener('scroll',function(){top.classList.toggle('show',scrollY>600)},{passive:true});
+  top.addEventListener('click',function(){scrollTo({top:0})});
+})();
+</script>
+</body>
+</html>

@@ -15,5 +15,9 @@
 shot:broadcast  # STRMOB-0274: the broadcast screen changed after the capture of 2026-11-21; recapture at the release
 shot:broadcast-settings  # STRMOB-0274: the settings screens changed after the capture of 2026-11-21; recapture at the release
 shot:catalog  # STRMOB-0274: the catalog menu and list changed after the capture of 2026-11-27; recapture at the release
-shot:player  # STRMOB-0274: the player screens changed after the capture of 2026-10-29; recapture at the release
-shot:widget-setup  # STRMOB-0274: the widget chooser rework deleted the layout its recipe names; STRMOB-0275 reworks the help source, then recapture
+#
+# The landing publication of STRMOB-0045 (owner, 2026-12-05) renders the committed line of the shipped build, where
+# three sets are stale; the recapture is the release item, and these lines go with it.
+shot:edit-channel  # STRMOB-0045: the layout its recipe names is gone from the published line; recapture at the release
+shot:filter-and-sort  # STRMOB-0045: the layout its recipe names is gone from the published line; recapture at the release
+shot:qr-scanner  # STRMOB-0045: a string or drawable it shows changed after the capture of 2026-11-21; recapture at the release

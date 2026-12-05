@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     S0033: renders the hosted privacy pages (site/) from the policy sources (docs/PRIVACY_POLICY*.md); S0045: and the
@@ -50,7 +50,7 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 $base = 'https://serzhyale.github.io/StreamsPlayer_Android'
 
 # S0045 P9: $true in the commit that publishes the landing, after the Play listing answers 200 (owner input D3 a).
-$publishLanding = $false
+$publishLanding = $true
 $withLanding = $Landing -or $publishLanding
 $siteRoot = Join-Path $repoRoot 'site'
 $outRoot = if ($OutDir) { [IO.Path]::GetFullPath($OutDir, $repoRoot) } else { $siteRoot }
@@ -64,22 +64,22 @@ $pages = @(
         Key = 'en'; Lang = 'en'; Source = 'docs/PRIVACY_POLICY.md'; File = 'privacy.html'; Locale = 'en_US'
         Title = 'Privacy Policy - StreamsPlayer'
         Description = 'What StreamsPlayer for Android, Wear OS and its watch face store, send and ask permission for. The developer receives none of your data.'
-        Theme = 'Theme'; ToLight = 'Switch to light theme'; ToDark = 'Switch to dark theme'; Top = 'Back to top'; LangLabel = 'Language'
-        Tools = @('Android media sorter', 'Windows media and file manager', 'Browser media sorter', 'Windows layout fixer', 'Windows ebook converter', 'Windows storage CLI', 'Windows stream player', 'Windows tray launcher', 'AI-dev methodology', 'Android and Wear OS device information', 'Android and Wear OS hiking kit')
+        ToLight = 'Switch to light theme'; ToDark = 'Switch to dark theme'; Top = 'Back to top'; LangLabel = 'Language'
+        Tools = @('Android media sorter', 'Windows media and file manager', 'Browser media sorter', 'Windows layout fixer', 'Windows ebook converter', 'Windows storage CLI', 'Windows stream player', 'Windows tray launcher', 'AI-dev methodology', 'Android and Wear OS device information', 'Android and Wear OS hiking kit', 'Android and Wear OS storage filler')
     }
     [pscustomobject]@{
         Key = 'ru'; Lang = 'ru'; Source = 'docs/PRIVACY_POLICY-ru.md'; File = 'privacy-ru.html'; Locale = 'ru_RU'
         Title = 'Политика конфиденциальности - StreamsPlayer'
         Description = 'Что приложение StreamsPlayer для Android, Wear OS и его циферблат хранят, отправляют и какие разрешения просят. Разработчик не получает никаких ваших данных.'
-        Theme = 'Тема'; ToLight = 'Переключить на светлую тему'; ToDark = 'Переключить на тёмную тему'; Top = 'Наверх'; LangLabel = 'Язык'
-        Tools = @('Сортировщик медиа для Android', 'Медиа- и файловый менеджер для Windows', 'Браузерный сортировщик медиа', 'Исправление раскладки для Windows', 'Конвертер книг для Windows', 'Консоль хранилища для Windows', 'Плеер потоков для Windows', 'Трей-запускатель для Windows', 'Методология AI-разработки', 'Информация об устройстве для Android и Wear OS', 'Набор для походов для Android и Wear OS')
+        ToLight = 'Переключить на светлую тему'; ToDark = 'Переключить на тёмную тему'; Top = 'Наверх'; LangLabel = 'Язык'
+        Tools = @('Сортировщик медиа для Android', 'Медиа- и файловый менеджер для Windows', 'Браузерный сортировщик медиа', 'Исправление раскладки для Windows', 'Конвертер книг для Windows', 'Консоль хранилища для Windows', 'Плеер потоков для Windows', 'Трей-запускатель для Windows', 'Методология AI-разработки', 'Информация об устройстве для Android и Wear OS', 'Набор для походов для Android и Wear OS', 'Заполнитель хранилища для Android и Wear OS')
     }
     [pscustomobject]@{
         Key = 'ua'; Lang = 'uk'; Source = 'docs/PRIVACY_POLICY-uk.md'; File = 'privacy-uk.html'; Locale = 'uk_UA'
         Title = 'Політика конфіденційності - StreamsPlayer'
         Description = 'Що застосунок StreamsPlayer для Android, Wear OS і його циферблат зберігають, надсилають і які дозволи просять. Розробник не отримує жодних ваших даних.'
-        Theme = 'Тема'; ToLight = 'Перемкнути на світлу тему'; ToDark = 'Перемкнути на темну тему'; Top = 'Нагору'; LangLabel = 'Мова'
-        Tools = @('Сортувальник медіа для Android', 'Медіа- та файловий менеджер для Windows', 'Браузерний сортувальник медіа', 'Виправлення розкладки для Windows', 'Конвертер книг для Windows', 'Консоль сховища для Windows', 'Програвач потоків для Windows', 'Трей-запускач для Windows', 'Методологія AI-розробки', 'Інформація про пристрій для Android і Wear OS', 'Набір для походів для Android і Wear OS')
+        ToLight = 'Перемкнути на світлу тему'; ToDark = 'Перемкнути на темну тему'; Top = 'Нагору'; LangLabel = 'Мова'
+        Tools = @('Сортувальник медіа для Android', 'Медіа- та файловий менеджер для Windows', 'Браузерний сортувальник медіа', 'Виправлення розкладки для Windows', 'Конвертер книг для Windows', 'Консоль сховища для Windows', 'Програвач потоків для Windows', 'Трей-запускач для Windows', 'Методологія AI-розробки', 'Інформація про пристрій для Android і Wear OS', 'Набір для походів для Android і Wear OS', 'Заповнювач сховища для Android і Wear OS')
     }
 )
 
@@ -97,6 +97,7 @@ $tools = @(
     ,@('Universal Agent Kit', 'https://serzhyale.github.io/universal-agent-kit/')
     ,@('DeviceInfo', 'https://serzhyale.github.io/DeviceInfo_Android/')
     ,@('Tourist', 'https://serzhyale.github.io/Tourist_Android/')
+    ,@('Filler', 'https://serzhyale.github.io/Filler_Android/')
 )
 
 function Read-Text([string]$path) { ([IO.File]::ReadAllText($path, $utf8)) -replace "`r`n", "`n" }
@@ -192,7 +193,7 @@ $alternates
   <div class="seg" role="group" aria-label="$($page.LangLabel)">
 $segButtons
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="$($page.ToLight)"><span class="gi gi-theme" aria-hidden="true"></span><span>$($page.Theme)</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="$($page.ToLight)" title="$($page.ToLight)"><span class="gi gi-theme" aria-hidden="true"></span></button>
 </header>
 <main class="container section" id="main">
   <noscript><p class="lang-links">$noscript</p></noscript>
@@ -214,7 +215,7 @@ $grid
 (function(){
   var h=document.documentElement,urls={ru:'privacy-ru.html',en:'privacy.html',ua:'privacy-uk.html'};
   var tb=document.getElementById('themeBtn'),labels={light:'$($page.ToDark)',dark:'$($page.ToLight)'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';
@@ -333,7 +334,7 @@ $alternates
   <div class="seg" role="group" aria-label="$($p.LangLabel)">
 $segButtons
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="$($p.ToLight)"><span class="gi gi-theme" aria-hidden="true"></span><span>$($p.Theme)</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="$($p.ToLight)" title="$($p.ToLight)"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn btn-ghost" href="#get">$(Esc $c.nav.get)</a>
 </header>
 <main class="container" id="main">
@@ -361,6 +362,7 @@ $(& $cards $c.scenarios)
     <p class="whatfor">$(Esc $c.getWhat)</p>
     <div class="channels">
       <a class="btn btn-primary" href="$($copy.playUrl)" rel="noopener">$(Esc $c.playLabel)</a>
+      <a class="btn" href="$($copy.watchfacePlayUrl)" rel="noopener">$(Esc $c.watchfacePlayLabel)</a>
       <a class="btn" href="$($copy.sourceUrl)" rel="noopener">$(Esc $c.sourceLabel)</a>
     </div>
     <ol class="quickstart">
@@ -398,7 +400,7 @@ $(Get-Grid $p)
 (function(){
   var h=document.documentElement,urls={ru:'$($target.ru)',en:'$($target.en)',ua:'$($target.ua)'};
   var tb=document.getElementById('themeBtn'),labels={light:'$($p.ToDark)',dark:'$($p.ToLight)'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

@@ -53,7 +53,7 @@
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
       <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Переключить на светлую тему"><span class="gi gi-theme" aria-hidden="true"></span><span>Тема</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Переключить на светлую тему" title="Переключить на светлую тему"><span class="gi gi-theme" aria-hidden="true"></span></button>
 </header>
 <main class="container section" id="main">
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
@@ -405,6 +405,7 @@ Google Drive не идёт.</li>
       <a href="https://serzhyale.github.io/universal-agent-kit/" rel="noopener"><b>Universal Agent Kit</b><span>Методология AI-разработки</span></a>
       <a href="https://serzhyale.github.io/DeviceInfo_Android/" rel="noopener"><b>DeviceInfo</b><span>Информация об устройстве для Android и Wear OS</span></a>
       <a href="https://serzhyale.github.io/Tourist_Android/" rel="noopener"><b>Tourist</b><span>Набор для походов для Android и Wear OS</span></a>
+      <a href="https://serzhyale.github.io/Filler_Android/" rel="noopener"><b>Filler</b><span>Заполнитель хранилища для Android и Wear OS</span></a>
   </div>
   <div class="footer-bottom">
     <span>&copy; 2026 <a href="https://sza.od.ua" rel="noopener">Serhii Zhyhunenko</a></span>
@@ -416,7 +417,7 @@ Google Drive не идёт.</li>
 (function(){
   var h=document.documentElement,urls={ru:'privacy-ru.html',en:'privacy.html',ua:'privacy-uk.html'};
   var tb=document.getElementById('themeBtn'),labels={light:'Переключить на тёмную тему',dark:'Переключить на светлую тему'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

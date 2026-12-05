@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+<title>Exchange server</title>
+<defs>
+<radialGradient id="hub" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFF4CC"/><stop offset="1" stop-color="#FFD98A"/></radialGradient>
+<radialGradient id="plate" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#16213A"/><stop offset="1" stop-color="#070A12"/></radialGradient>
+<filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1024" height="1024" rx="230" fill="url(#plate)"/>
+<g opacity="0.92" transform="translate(512 512) scale(3.9167) translate(-216 -216)">
+<path fill="#2E7EE6" d="M216 96L252 167.2L228 162.4L228 198.4L204 193.6L204 157.6L180 152.8ZM216 336L252 279.2L228 274.4L228 238.4L204 233.6L204 269.6L180 264.8ZM96 192L160 168.8L160 192.8L216 204L216 228L160 216.8L160 240.8ZM336 240L272 191.2L272 215.2L216 204L216 228L272 239.2L272 263.2Z"/>
+<path fill="#589FFF" d="M216 336L252 279.2L228 274.4L228 238.4L204 233.6L204 269.6L180 264.8Z"/>
+<path fill="#93C0FF" d="M216 96L252 167.2L228 162.4L228 198.4L204 193.6L204 157.6L180 152.8ZM96 192L160 168.8L160 192.8L216 204L216 228L160 216.8L160 240.8Z"/>
+</g>
+<g filter="url(#lift)">
+<path d="M509.93,511.04 L389.93,406.73 L432.92,224.4 Q435.66,212.8 440.8,211.61 Z" fill="#FFD54A"/>
+<path d="M509.93,511.04 L440.8,211.61 Q445.94,210.42 453.49,219.65 L572.06,364.68 Z" fill="#E58F00"/>
+<path d="M519.88,515.26 L582.01,368.9 L768.69,353.45 Q780.58,352.46 783.3,356.99 Z" fill="#FF8F75"/>
+<path d="M519.88,515.26 L783.3,356.99 Q786.01,361.51 779.57,371.54 L678.28,529.12 Z" fill="#C93124"/>
+<path d="M518.94,526.03 L677.34,539.89 L749.72,712.66 Q754.33,723.66 750.87,727.65 Z" fill="#D58CFF"/>
+<path d="M518.94,526.03 L750.87,727.65 Q747.41,731.63 735.87,728.6 L554.71,680.96 Z" fill="#7A2DBE"/>
+<path d="M508.41,528.47 L544.17,683.39 L402.23,805.62 Q393.19,813.41 388.33,811.34 Z" fill="#72BBFF"/>
+<path d="M508.41,528.47 L388.33,811.34 Q383.47,809.28 382.79,797.38 L372.12,610.36 Z" fill="#1D5CC2"/>
+<path d="M502.84,519.2 L366.55,601.09 L206.43,503.86 Q196.24,497.67 196.7,492.41 Z" fill="#55E6B4"/>
+<path d="M502.84,519.2 L196.7,492.41 Q197.16,487.16 208.27,482.83 L382.84,414.89 Z" fill="#0C8A66"/>
+<circle cx="512" cy="520" r="47.7" fill="url(#hub)"/>
+<circle cx="512" cy="520" r="47.7" fill="none" stroke="#0B1020" stroke-opacity=".28" stroke-width="3.82"/>
+</g>
+</svg>

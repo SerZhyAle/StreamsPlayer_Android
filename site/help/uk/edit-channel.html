@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="uk" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
+<title>Довідка - Додавання або редагування каналу</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body class="help">
+<main class="container">
+<nav class="help-crumbs" aria-label="Зміст довідки">
+<a href="index.html">Зміст довідки</a><span class="sep" aria-hidden="true">/</span><span>Додавання або редагування каналу</span>
+</nav>
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
+<h1>Додавання або редагування каналу</h1>
+</header>
+<h2>Для чого цей екран</h2>
+<p class="lead">Додайте радіостанцію, відеопотік чи камеру за адресою або відредагуйте доданий раніше канал і задайте для нього мову аудіо та субтитрів.</p>
+<figure class="shot">
+<img class="on-light" src="../img/edit-channel-uk-light.jpg" alt="Знімок екрана: Додавання або редагування каналу">
+<img class="on-dark" src="../img/edit-channel-uk-dark.jpg" alt="Знімок екрана: Додавання або редагування каналу">
+<figcaption>Демонстраційні дані. Номери збігаються з елементами в списку нижче.</figcaption>
+</figure>
+<h2>Порядок дій</h2>
+<ol class="order">
+<li>Введіть або вставте адресу <a class="ref" href="#address">1</a> чи натисніть «Сканувати QR-код» <a class="ref" href="#scan-qr">2</a> на пристрої з камерою, щоб додати пряму трансляцію.</li>
+<li>Вкажіть назву каналу <a class="ref" href="#title">3</a> або залиште поле порожнім, щоб використати адресу.</li>
+<li>За бажанням додайте категорію <a class="ref" href="#category">4</a>. Під час редагування можна перевизначити тип потоку <a class="ref" href="#kind">5</a>.</li>
+<li>За потреби виберіть мову аудіо, мову субтитрів і стан субтитрів для цього каналу <a class="ref" href="#tracks">6</a>.</li>
+<li>Натисніть «ОК» <a class="ref" href="#save">7</a>. Канал збережеться, а вікно закриється.</li>
+</ol>
+<h2>Елементи</h2>
+<div class="elements">
+<details class="el" id="address">
+<summary><span class="mk">1</span><span><span class="name">URL трансляції (http, https, rtsp)</span><span class="one">Адреса потоку.</span></span></summary>
+<div class="full">
+<p>Адреса http, https або rtsp із назвою сервера. Якщо адреса містить логін і пароль, під час надсилання чи копіювання застосунок попереджає заздалегідь.</p>
+<dl class="facts">
+<dt>Скасування</dt><dd>Доки ви не натиснули «ОК», нічого не зберігається.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="scan-qr">
+<summary><span class="mk">2</span><span><span class="name">Сканувати QR-код</span><span class="one">Сканує QR-код прямої трансляції.</span></span></summary>
+<div class="full">
+<p>Показується під час додавання каналу на пристрої з камерою, щоб приєднатися до трансляції іншого пристрою без ручного введення.</p>
+</div>
+</details>
+<details class="el" id="title">
+<summary><span class="mk">3</span><span><span class="name">Назва (необовʼязково)</span><span class="one">Назва каналу в списку.</span></span></summary>
+<div class="full">
+<p>Будь-який текст. Якщо залишити поле порожнім, назвою стане адреса.</p>
+</div>
+</details>
+<details class="el" id="category">
+<summary><span class="mk">4</span><span><span class="name">Категорія (необовʼязково)</span><span class="one">Необов'язкова категорія.</span></span></summary>
+<div class="full">
+<p>Довільна позначка, доступна у фільтрі за категоріями.</p>
+</div>
+</details>
+<details class="el" id="kind">
+<summary><span class="mk">5</span><span><span class="name">Тип</span><span class="one">Авто, Аудіо або Відео (під час редагування).</span></span></summary>
+<div class="full">
+<p>Дозволяє перевизначити автоматичний тип потоку.</p>
+</div>
+</details>
+<details class="el" id="tracks">
+<summary><span class="mk">6</span><span><span class="name">Мова аудіо</span><span class="one">Мова аудіо та субтитрів каналу.</span></span></summary>
+<div class="full">
+<p>«За замовчуванням» дотримується загальних налаштувань, а вибрані значення діють саме для цього каналу.</p>
+</div>
+</details>
+<details class="el" id="save">
+<summary><span class="mk">7</span><span><span class="name">OK</span><span class="one">Зберігає канал.</span></span></summary>
+<div class="full">
+<p>Спершу перевіряє адресу й лишає вікно відкритим у разі помилки.</p>
+<dl class="facts">
+<dt>Скасування</dt><dd>Канал можна відредагувати знову або видалити з меню дій.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="help">
+<summary><span class="mk">8</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Довідка</span><span class="one">Відкриває цю сторінку.</span></span></summary>
+<div class="full">
+<p>Форма лишається відкритою під сторінкою; «Назад» повертає до неї.</p>
+<dl class="facts">
+<dt>Сполучення клавіш</dt><dd><kbd>F1</kbd></dd>
+</dl>
+</div>
+</details>
+</div>
+<h2>Пов'язане</h2>
+<ul class="related">
+<li><a href="catalog.html"><b>StreamsPlayer</b><span class="pill">Екран</span></a></li>
+<li><a href="player.html"><b>Відеопрогравач</b><span class="pill">Екран</span></a></li>
+<li><a href="index.html"><b>Зміст довідки</b></a></li>
+</ul>
+<footer class="help-foot">
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
+<a href="index.html">Зміст довідки</a>
+<a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Поставити запитання або повідомити про проблему</a>
+</footer>
+</main>
+</body>
+</html>

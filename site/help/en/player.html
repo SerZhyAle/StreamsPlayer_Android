@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
+<title>Help - Video player</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body class="help">
+<main class="container">
+<nav class="help-crumbs" aria-label="Help index">
+<a href="index.html">Help index</a><span class="sep" aria-hidden="true">/</span><span>Video player</span>
+</nav>
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="StreamsPlayer">
+<h1>Video player</h1>
+</header>
+<h2>What this is for</h2>
+<p class="lead">Watch a video stream or a camera in full screen. The controls show when you tap the picture and hide by themselves after a few seconds.</p>
+<figure class="shot">
+<img class="on-light" src="../img/player-en-light.jpg" alt="Screenshot: Video player">
+<img class="on-dark" src="../img/player-en-dark.jpg" alt="Screenshot: Video player">
+<figcaption>Demo content. The numbers match the elements listed below.</figcaption>
+</figure>
+<h2>In this order</h2>
+<ol class="order">
+<li>Tap the picture to show the controls.</li>
+<li>Press play or pause <a class="ref" href="#play">7</a> to stop and start the stream.</li>
+<li>Move to the neighbouring video channel with Previous <a class="ref" href="#previous">6</a> and Next <a class="ref" href="#next">8</a>.</li>
+<li>Open Audio &amp; Subtitles <a class="ref" href="#tracks">4</a> to choose a language or switch subtitles.</li>
+<li>Use picture-in-picture <a class="ref" href="#pip">5</a> to keep watching in a small window while you use another app. Close <a class="ref" href="#close">1</a> returns to the channel list.</li>
+<li>When a broadcast is stopped on purpose, the player shows Broadcast ended and stops trying. Press Reconnect once it is on air again, or Close. A connection that is only lost is first retried by itself.</li>
+</ol>
+<h2>The elements</h2>
+<div class="elements">
+<details class="el" id="close">
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z" fill="currentColor"/>
+</svg><span><span class="name">Close</span><span class="one">Leaves the player.</span></span></summary>
+<div class="full">
+<p>Stops the stream and returns to the screen you came from. The Back button of the phone does the same.</p>
+<dl class="facts">
+<dt>Undo</dt><dd>Open the channel again from the list.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="title">
+<summary><span class="mk">2</span><span><span class="name">Channel title</span><span class="one">The name of the channel.</span></span></summary>
+<div class="full">
+<p>The title you see in the channel list.</p>
+</div>
+</details>
+<details class="el" id="help">
+<summary><span class="mk">3</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Help</span><span class="one">Opens this page.</span></span></summary>
+<div class="full">
+<p>The stream pauses while the page is open. Back returns to the picture; press play to go on.</p>
+<dl class="facts">
+<dt>Shortcut</dt><dd><kbd>F1</kbd></dd>
+</dl>
+</div>
+</details>
+<details class="el" id="tracks">
+<summary><span class="mk">4</span><span><span class="name">Audio &amp; Subtitles</span><span class="one">Chooses the audio language and the subtitles.</span></span></summary>
+<div class="full">
+<p>Lists the audio tracks and subtitle tracks the stream offers, with Off for subtitles. A stream that offers only one track has nothing to choose. The choice is remembered for this channel.</p>
+<dl class="facts">
+<dt>Undo</dt><dd>Choose the previous track, or Off.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="pip">
+<summary><span class="mk">5</span><span><span class="name">Picture-in-picture</span><span class="one">Moves the picture to a small window.</span></span></summary>
+<div class="full">
+<p>The window stays above other apps while you do something else. The button is on the screen only when the phone can do it.</p>
+<dl class="facts">
+<dt>Undo</dt><dd>Open the small window to return to full screen.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="previous">
+<summary><span class="mk">6</span><span><span class="name">Previous channel</span><span class="one">The channel before this one.</span></span></summary>
+<div class="full">
+<p>Moves along your video channels. The button is dimmed on the first channel.</p>
+</div>
+</details>
+<details class="el" id="play">
+<summary><span class="mk">7</span><svg class="el-glyph" viewBox="0 0 24.0 24.0" aria-hidden="true" focusable="false">
+  <path d="M8,5v14l11,-7z" fill="currentColor"/>
+</svg><span><span class="name">Play</span><span class="one">Pauses and resumes the stream.</span></span></summary>
+<div class="full">
+<p>Pauses the picture and the sound; the same button resumes them.</p>
+</div>
+</details>
+<details class="el" id="next">
+<summary><span class="mk">8</span><span><span class="name">Next channel</span><span class="one">The channel after this one.</span></span></summary>
+<div class="full">
+<p>Moves along your video channels. The button is dimmed on the last channel.</p>
+</div>
+</details>
+<details class="el" id="waiting">
+<summary><span class="mk">9</span><span><span class="name">Buffering and reconnecting</span><span class="one">Shows that the stream is being reached.</span></span></summary>
+<div class="full">
+<p>A spinner with the words Buffering or Reconnecting appears while the app waits for data or tries the stream again. The app retries by itself; if the stream stays silent, go back and try another channel.</p>
+</div>
+</details>
+</div>
+<h2>Related</h2>
+<ul class="related">
+<li><a href="catalog.html"><b>StreamsPlayer</b><span class="pill">Screen</span></a></li>
+<li><a href="edit-channel.html"><b>Add or edit channel</b><span class="pill">Screen</span></a></li>
+<li><a href="index.html"><b>Help index</b></a></li>
+</ul>
+<footer class="help-foot">
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
+<a href="index.html">Help index</a>
+<a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Ask a question or report a problem</a>
+</footer>
+</main>
+</body>
+</html>

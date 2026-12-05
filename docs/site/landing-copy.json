@@ -3,6 +3,7 @@
   "shape": 1,
   "name": "StreamsPlayer",
   "playUrl": "https://play.google.com/store/apps/details?id=com.sza.streamsplayer",
+  "watchfacePlayUrl": "https://play.google.com/store/apps/details?id=com.sza.streamsplayer.watchface",
   "sourceUrl": "https://github.com/SerZhyAle/StreamsPlayer_Android",
   "portalUrl": "https://serzhyale.github.io/FastMediaSorter_mob_v2/docs/media-exchange-portal/",
   "locales": {
@@ -25,6 +26,7 @@
       "getTitle": "Get started",
       "getWhat": "StreamsPlayer is free on Google Play. The Wear OS app and the watch face install on the watch from Google Play as well.",
       "playLabel": "Google Play",
+      "watchfacePlayLabel": "Watch face on Google Play",
       "sourceLabel": "Source code",
       "steps": [
         "Install StreamsPlayer from Google Play on your phone.",
@@ -72,6 +74,7 @@
       "getTitle": "С чего начать",
       "getWhat": "StreamsPlayer бесплатен в Google Play. Приложение для Wear OS и циферблат устанавливаются на часы тоже из Google Play.",
       "playLabel": "Google Play",
+      "watchfacePlayLabel": "Циферблат в Google Play",
       "sourceLabel": "Исходный код",
       "steps": [
         "Установите StreamsPlayer из Google Play на телефон.",
@@ -119,6 +122,7 @@
       "getTitle": "З чого почати",
       "getWhat": "StreamsPlayer безплатний у Google Play. Застосунок для Wear OS і циферблат встановлюються на годинник теж із Google Play.",
       "playLabel": "Google Play",
+      "watchfacePlayLabel": "Циферблат у Google Play",
       "sourceLabel": "Вихідний код",
       "steps": [
         "Встановіть StreamsPlayer із Google Play на телефон.",

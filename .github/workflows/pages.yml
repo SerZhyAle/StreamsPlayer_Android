@@ -39,7 +39,10 @@ jobs:
         run: |
           pwsh -NoProfile -File tools/site/build-site.ps1 -Check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          pwsh -NoProfile -File tools/docs/assert-docs.ps1
+          # STRMOB-0274 (STRMOB-0218 step 2): the runner is a fresh clone and docs/DOCUMENT_REGISTRY.jsonl is
+          # local-only and gitignored, so the registry-driven gates can never run here; -FreshClone runs only
+          # what a clone can verify. The sweep runs the aggregator without the switch, with the registry.
+          pwsh -NoProfile -File tools/docs/assert-docs.ps1 -FreshClone
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   deploy:

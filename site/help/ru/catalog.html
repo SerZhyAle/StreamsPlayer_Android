@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.ico">
+<title>Справка - StreamsPlayer</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body class="help">
+<main class="container">
+<nav class="help-crumbs" aria-label="Оглавление справки">
+<a href="index.html">Оглавление справки</a><span class="sep" aria-hidden="true">/</span><span>StreamsPlayer</span>
+</nav>
+<header class="hero hero-inline">
+<img class="product-inline" src="../img/product-48.png" width="28" height="28" alt="">
+<img class="mark-inline" src="../img/exchange-mark-small.svg" width="28" height="28" alt="Media Exchange Server">
+<h1>StreamsPlayer</h1>
+</header>
+<h2>Для чего этот экран</h2>
+<p class="lead">Главный экран: ваш список радиостанций, видеопотоков и камер. Находите канал, запускайте одним касанием, держите закреплённые каналы в отдельном сворачиваемом разделе, смотрите технические сведения о потоке и добавляйте свои адреса.</p>
+<figure class="shot">
+<img class="on-light" src="../img/catalog-ru-light.jpg" alt="Снимок экрана: StreamsPlayer">
+<img class="on-dark" src="../img/catalog-ru-dark.jpg" alt="Снимок экрана: StreamsPlayer">
+<figcaption>Демонстрационные данные. Номера совпадают с элементами в списке ниже.</figcaption>
+</figure>
+<h2>Порядок действий</h2>
+<ol class="order">
+<li>Найдите канал: введите запрос в поле поиска <a class="ref" href="#search">1</a> или нажмите один из четырёх значков типа <a class="ref" href="#kinds">2</a> - Видео, Радио, Мои или Недавние.</li>
+<li>Откройте «Фильтр» <a class="ref" href="#filter">3</a>, чтобы сузить список по коллекции, категории, языку, рубрике, стране или закреплённым каналам, либо «Сортировку» <a class="ref" href="#sort">4</a> для выбора порядка.</li>
+<li>Коснитесь канала <a class="ref" href="#channels">21</a>, чтобы воспроизвести его. Радио играет здесь же в панели радио <a class="ref" href="#radio-bar">24</a>, а видео открывается на весь экран.</li>
+<li>Закрепляйте нужные каналы кнопкой булавки <a class="ref" href="#pin">22</a> или долгим нажатием на строку или плитку: закреплённые собираются в разделе «Закреплённые», где их порядок меняется через меню действий <a class="ref" href="#channel-actions">23</a>.</li>
+<li>Добавьте свой адрес через «Добавить поток» <a class="ref" href="#add-channel">9</a>, импортируйте плейлист <a class="ref" href="#import-playlist">10</a> или прямую трансляцию <a class="ref" href="#import-broadcast">11</a> либо обновите каталог с верхней панели <a class="ref" href="#refresh">6</a>.</li>
+</ol>
+<h2>Элементы</h2>
+<div class="elements">
+<h3>Поиск и быстрые фильтры</h3>
+<details class="el" id="search">
+<summary><span class="mk">1</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/>
+</svg><span><span class="name">Поиск</span><span class="one">Сужает список по мере ввода.</span></span></summary>
+<div class="full">
+<p>Ищет по названию, рубрике или языку канала. В альбомной ориентации вся строка поиска и фильтров переезжает в верхнюю панель, освобождая место списку.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Нажмите крестик в поле, чтобы снова увидеть весь список.</dd>
+<dt>Сочетание клавиш</dt><dd><kbd>Ctrl</kbd> + <kbd>F</kbd></dd>
+</dl>
+</div>
+</details>
+<details class="el" id="kinds">
+<summary><span class="mk">2</span><span><span class="name">Видео, Радио, Мои, Недавние</span><span class="one">Значки быстрого фильтра: Видео, Радио, Мои и Недавние.</span></span></summary>
+<div class="full">
+<p>Нажатие подсвечивает выбранный тип и оставляет только его; повторное нажатие возвращает все каналы. При выборе «Видео» автоматически включается сетка 16:9, а при выходе восстанавливается прежний вид.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Нажмите подсвеченный значок ещё раз.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="filter">
+<summary><span class="mk">3</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M4.25,5.61C6.27,8.2 10,13 10,13v6c0,0.55 0.45,1 1,1h2c0.55,0 1,-0.45 1,-1v-6s3.72,-4.8 5.74,-7.39c0.51,-0.66 0.04,-1.61 -0.79,-1.61H5.04c-0.83,0 -1.3,0.95 -0.79,1.61z" fill="currentColor"/>
+</svg><span><span class="name">Фильтр</span><span class="one">Открывает окно «Фильтр».</span></span></summary>
+<div class="full">
+<p>Сузьте список по типу потока, коллекции, категории, языку, рубрике, стране и отметке «Только закреплённые». Когда фильтр активен, на значке видна точка.</p>
+</div>
+</details>
+<details class="el" id="sort">
+<summary><span class="mk">4</span><span><span class="name">Сортировка</span><span class="one">Выбирает порядок списка каналов.</span></span></summary>
+<div class="full">
+<p>По названию, рубрике, языку, стране или дате добавления и воспроизведения. Порядок действует в основном разделе «Каналы» ниже закреплённых.</p>
+</div>
+</details>
+<h3>Верхняя панель</h3>
+<details class="el" id="mode">
+<summary><span class="mk">5</span><span><span class="name">Сетка / Список</span><span class="one">Переключает вид между строками списка и плитками 16:9.</span></span></summary>
+<div class="full">
+<p>В режиме сетки для видеоканалов захватываются живые кадры поверх превью, логотипов и значков, а потягивание вниз обновляет видимые кадры. В альбомной ориентации рядом с кнопками верхней панели появляются подписи.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Нажмите значок ещё раз.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="refresh">
+<summary><span class="mk">6</span><span><span class="name">Импорт каталога</span><span class="one">Загружает актуальный каталог каналов.</span></span></summary>
+<div class="full">
+<p>Обновляет готовый список станций. Ваши ручные каналы и закрепления сохраняются. После обновления предлагается загрузить превью и логотипы каналов.</p>
+</div>
+</details>
+<details class="el" id="help">
+<summary><span class="mk">7</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/>
+</svg><span><span class="name">Справка</span><span class="one">Открывает эту страницу.</span></span></summary>
+<div class="full">
+<p>Кнопка справки расположена в конце верхней панели каждого экрана и работает без сети.</p>
+<dl class="facts">
+<dt>Сочетание клавиш</dt><dd><kbd>F1</kbd></dd>
+</dl>
+</div>
+</details>
+<details class="el" id="menu">
+<summary><span class="mk">8</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z" fill="currentColor"/>
+</svg><span><span class="name">Ещё</span><span class="one">Открывает остальные команды.</span></span></summary>
+<div class="full">
+<p>Три точки открывают пункты добавления и импорта каналов, проверки доступности, недавних, вещания, сервера обмена, руководств, настроек и очистки загруженных каналов.</p>
+</div>
+</details>
+<h3>Пункты меню</h3>
+<details class="el" id="add-channel">
+<summary><span class="mk">9</span><span><span class="name">Добавить трансляцию</span><span class="one">Добавляет один адрес вручную.</span></span></summary>
+<div class="full">
+<p>Открывает форму с адресом, необязательным названием, категорией, выбором языка аудио и субтитров для канала и кнопкой сканирования QR-кода трансляции.</p>
+</div>
+</details>
+<details class="el" id="import-playlist">
+<summary><span class="mk">10</span><span><span class="name">Импорт по URL</span><span class="one">Импортирует каналы из плейлиста по адресу.</span></span></summary>
+<div class="full">
+<p>Вставьте адрес .m3u или .m3u8 и нажмите «Импортировать». Дубликаты пропускаются.</p>
+</div>
+</details>
+<details class="el" id="import-broadcast">
+<summary><span class="mk">11</span><span><span class="name">Импорт трансляции (QR / файл)</span><span class="one">Добавляет прямую трансляцию с другого устройства.</span></span></summary>
+<div class="full">
+<p>Вставьте ссылку или описание, выберите файл .fmsbcast или .json либо отсканируйте QR-код. Ссылка на ещё не начатую трансляцию открывает окно ожидания.</p>
+</div>
+</details>
+<details class="el" id="check-channels">
+<summary><span class="mk">12</span><span><span class="name">Обновить состояние каналов</span><span class="one">Проверяет доступность каналов на экране.</span></span></summary>
+<div class="full">
+<p>Пробует видимые каналы без звука и обновляет метку состояния (зелёная галочка или жёлтое кольцо; красной метка от проверки не становится). В режиме сетки также обновляет живые кадры видеоплиток. Останавливается при прокрутке, поиске или запуске канала.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Запустите канал сами, чтобы обновить метку.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="recent">
+<summary><span class="mk">13</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M13,3c-4.97,0 -9,4.03 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zm-1,5v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8H12z" fill="currentColor"/>
+</svg><span><span class="name">Недавно воспроизведенные</span><span class="one">Недавно воспроизведённые каналы.</span></span></summary>
+<div class="full">
+<p>Открывает список недавних каналов. Коснитесь канала для запуска; кнопка очистки опустошает список.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Очистку нельзя отменить.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="broadcast">
+<summary><span class="mk">14</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12,10a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z" fill="currentColor"/>
+  <path d="M8.46,8.46a5,5 0,0 0,0 7.07M15.54,8.46a5,5 0,0 1,0 7.07M5.64,5.64a9,9 0,0 0,0 12.73M18.36,5.64a9,9 0,0 1,0 12.73" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg><span><span class="name">Управление вещанием</span><span class="one">Открывает «Управление вещанием».</span></span></summary>
+<div class="full">
+<p>Трансляция микрофона, камеры, экрана или файла с этого телефона.</p>
+</div>
+</details>
+<details class="el" id="exchange">
+<summary><span class="mk">15</span><span><span class="name">Сервер обмена</span><span class="one">Открывает экран сервера обмена.</span></span></summary>
+<div class="full">
+<p>Вход на сервер обмена, объявления через Google Диск, список живых трансляций и внешнее управление.</p>
+</div>
+</details>
+<details class="el" id="portal">
+<summary><span class="mk">16</span><span><span class="name">Обмен медиа и трансляции</span><span class="one">Открывает руководства в браузере.</span></span></summary>
+<div class="full">
+<p>Список тем об обмене медиа и прямых трансляциях.</p>
+</div>
+</details>
+<details class="el" id="settings">
+<summary><span class="mk">17</span><span><span class="name">Настройки</span><span class="one">Открывает настройки.</span></span></summary>
+<div class="full">
+<p>Тема оформления (включая шесть цветных акцентных тем), язык, картинки каналов, настройки вещания и сведения о программе.</p>
+</div>
+</details>
+<details class="el" id="clear-downloaded">
+<summary><span class="mk">18</span><span><span class="name">Удалить все загруженные</span><span class="one">Удаляет загруженные каналы каталога.</span></span></summary>
+<div class="full">
+<p>После подтверждения удаляет загруженные из каталога и импортированные каналы, сохраняя каналы, добавленные вручную.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Снова загрузите список кнопкой «Обновить каталог».</dd>
+</dl>
+</div>
+</details>
+<h3>Разделы и каналы</h3>
+<details class="el" id="device-broadcasts">
+<summary><span class="mk">19</span><span><span class="name">Трансляции моих устройств</span><span class="one">Прямые трансляции ваших других устройств.</span></span></summary>
+<div class="full">
+<p>Показывается при входе на сервер обмена и свёрнут по умолчанию. Коснитесь заголовка, чтобы раскрыть список и запустить любую трансляцию.</p>
+</div>
+</details>
+<details class="el" id="catalog-offer">
+<summary><span class="mk">20</span><span><span class="name">Обновить список каналов?</span><span class="one">Предлагает новый опубликованный каталог.</span></span></summary>
+<div class="full">
+<p>Появляется над списком, когда вышел более новый каталог. «Обновить» загружает его, «Закрыть» скрывает предложение до следующего выпуска.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Каталог можно обновить в любой момент с верхней панели.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="channels">
+<summary><span class="mk">21</span><span><span class="name">Разделы «Закреплённые» и «Каналы»</span><span class="one">Сворачиваемый раздел закреплённых каналов над основным списком.</span></span></summary>
+<div class="full">
+<p>Касание запускает канал, долгое нажатие закрепляет или открепляет его. Показывается метка состояния, значок или флаг страны, рубрика, страна и язык в списке либо плитка 16:9 с живым кадром в сетке. Справа в длинных списках появляются кнопки быстрой прокрутки в начало, на страницу и в конец.</p>
+</div>
+</details>
+<details class="el" id="pin">
+<summary><span class="mk">22</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M16,9V4l1,0c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1H7C6.45,2 6,2.45 6,3s0.45,1 1,1l1,0v5c0,1.66 -1.34,3 -3,3v2h5.97v7l1,1l1,-1v-7H19v-2C17.34,12 16,10.66 16,9z" fill="currentColor"/>
+</svg><span><span class="name">Закрепить</span><span class="one">Закрепляет канал в разделе «Закреплённые».</span></span></summary>
+<div class="full">
+<p>Нажмите булавку в строке списка или удерживайте строку либо плитку, чтобы закрепить или открепить канал.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Нажмите булавку снова.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="channel-actions">
+<summary><span class="mk">23</span><span><span class="name">Ещё</span><span class="one">Открывает меню действий канала.</span></span></summary>
+<div class="full">
+<p>Закрепить или открепить (в сетке), переместить выше, ниже или в начало списка закреплённых, добавить ярлык на домашний экран, редактировать (для ручных каналов), отправить или открыть на часах, «О канале» (сведения каталога и измеренные вживую кодек, битрейт и разрешение с копированием), «Поделиться ссылкой» (с предупреждением при наличии пароля в адресе) и «Удалить». Работает по правому клику мыши в списке и сетке, а также по клавишам Menu и Shift+F10.</p>
+<dl class="facts">
+<dt>Сочетание клавиш</dt><dd><kbd>Shift</kbd> + <kbd>F10</kbd></dd>
+</dl>
+</div>
+</details>
+<h3>Панель радио</h3>
+<details class="el" id="radio-bar">
+<summary><span class="mk">24</span><span><span class="name">Панель радио</span><span class="one">Управляет играющим радио.</span></span></summary>
+<div class="full">
+<p>Показывает значок станции, бегущую строку с названием и текущим треком, паузу и возврат к прямому эфиру, остановку и таймер сна. Радио продолжает играть в фоне.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Коснитесь любого радиоканала, чтобы запустить воспроизведение снова.</dd>
+</dl>
+</div>
+</details>
+<details class="el" id="sleep-timer">
+<summary><span class="mk">25</span><svg class="el-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g transform="translate(12.25 12.1) translate(-11.25 -9.1)">
+    <path d="M12.43,2.3c-0.24,-0.12 -0.54,0.07 -0.48,0.33 0.96,4.09 -1.98,8.3 -6.07,9.26 -1.37,0.32 -2.75,0.27 -4.01,-0.08 -0.26,-0.07 -0.49,0.17 -0.38,0.42 1.78,3.98 6.24,5.96 10.43,4.36 4.19,-1.6 6.39,-6.17 5.18,-10.35 -0.43,-1.49 -1.3,-2.77 -2.46,-3.68 -0.64,-0.5 -1.48,-0.02 -2.21,0.26z" fill="currentColor"/>
+    <path d="M18,4h3l-3,3h3M15,1h2l-2,2h2" fill="currentColor"/>
+  </g>
+</svg><span><span class="name">Таймер сна</span><span class="one">Останавливает радио через заданное время.</span></span></summary>
+<div class="full">
+<p>Открывает лист с готовыми интервалами от 15 до 60 минут и своим временем. Пока таймер идёт, кнопка показывает обратный отсчёт.</p>
+<dl class="facts">
+<dt>Отмена</dt><dd>Откройте лист и выберите «Отменить таймер».</dd>
+</dl>
+</div>
+</details>
+</div>
+<h2>Связанное</h2>
+<ul class="related">
+<li><a href="filter-and-sort.html"><b>Фильтр</b><span class="pill">Экран</span></a></li>
+<li><a href="edit-channel.html"><b>Добавление или редактирование канала</b><span class="pill">Экран</span></a></li>
+<li><a href="player.html"><b>Видеоплеер</b><span class="pill">Экран</span></a></li>
+<li><a href="broadcast.html"><b>Управление вещанием</b><span class="pill">Экран</span></a></li>
+<li><a href="qr-scanner.html"><b>Сканировать QR-код</b><span class="pill">Экран</span></a></li>
+<li><a href="exchange.html"><b>Сервер обмена</b><span class="pill">Экран</span></a></li>
+<li><a href="settings.html"><b>Настройки</b><span class="pill">Экран</span></a></li>
+<li><a href="https://github.com/SerZhyAle/StreamsPlayer"><b>StreamsPlayer для Windows</b><span class="pill gold">Ссылка</span></a></li>
+<li><a href="index.html"><b>Оглавление справки</b></a></li>
+</ul>
+<footer class="help-foot">
+<span>StreamsPlayer 2.61.1210.049, 2026-11-21</span>
+<a href="index.html">Оглавление справки</a>
+<a href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">Задать вопрос или сообщить о проблеме</a>
+</footer>
+</main>
+</body>
+</html>

@@ -9,6 +9,11 @@
     (CHECK-VERDICT rule 14: any FAIL makes FAIL, else any COULD NOT VERIFY makes COULD NOT VERIFY, else PASS). Every child
     runs whatever an earlier one found (rule 9).
 
+    -FreshClone runs only what a fresh clone can verify (STRMOB-0218 step 2, STRMOB-0274): the first three children read
+    docs/DOCUMENT_REGISTRY.jsonl, which is local-only and gitignored, so a clone - the Pages runner - can never run them.
+    With the switch they are skipped with a printed note; without it the aggregator is exactly as strict as before.
+    A skipped child is neither passed nor failed: the verdict line names how many gates ran.
+
     Not here, each run beside it: tools/site/build-site.ps1 -Check and tools/help/assert-help-map.ps1 (their own checks of
     the sweep), tools/privacy/permissions.ps1 (needs the merged release manifests) and tools/contracts/check-sync.ps1 (needs
     the catalog, so never on a runner).
@@ -16,12 +21,19 @@
 .PARAMETER RepoRoot
     Repository root. Default: two levels above this script's folder.
 
+.PARAMETER FreshClone
+    Skip the three registry-driven gates (assert-doc-registry, assert-doc-links, assert-doc-style) because the judged
+    tree is a fresh clone without the local-only registry (STRMOB-0218). The sweep never passes it.
+
 .NOTES
     Exit codes (CHECK-VERDICT): 0 every child passed; 1 a child failed; 2 no child failed and one could not verify.
     A child exit outside 0 to 4 is read as FAIL and 4 as 2. The last line on stdout is the verdict line.
 #>
 [CmdletBinding()]
-param([string]$RepoRoot = '')
+param(
+    [string]$RepoRoot = '',
+    [switch]$FreshClone
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -36,6 +48,15 @@ $children = @(
     @{ Name = 'assert-termbase'; Path = (Join-Path $PSScriptRoot 'assert-termbase.ps1'); Arguments = @('-RepoRoot', $root) }
     @{ Name = 'generate-help-pages'; Path = (Join-Path $PSScriptRoot '../help/generate-help-pages.ps1'); Arguments = @('-RepoRoot', $root, '-Check') }
 )
+# STRMOB-0218 step 2 (STRMOB-0274): the registry-driven gates read docs/DOCUMENT_REGISTRY.jsonl, which is local-only
+# and gitignored, so a fresh clone - the Pages runner - can never run them. -FreshClone runs only what a clone can
+# verify; the sweep runs everything.
+if ($FreshClone) {
+    $registryDriven = @('assert-doc-registry', 'assert-doc-links', 'assert-doc-style')
+    $skipped = @($children | Where-Object { $registryDriven -contains $_.Name } | ForEach-Object { $_.Name })
+    $children = @($children | Where-Object { $registryDriven -notcontains $_.Name })
+    Write-Host "assert-docs: fresh clone - skipping local-only gates ($($skipped -join ', ')): docs/DOCUMENT_REGISTRY.jsonl is not tracked (STRMOB-0218)"
+}
 $failed = [Collections.Generic.List[string]]::new()
 $unverified = [Collections.Generic.List[string]]::new()
 foreach ($child in $children) {
