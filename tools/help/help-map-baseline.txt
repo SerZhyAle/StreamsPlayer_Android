@@ -8,3 +8,12 @@
 # journal of that act.
 #
 # No surface is accepted as unmapped: the exchange screens carry their rows (S0027 and S0035 slice 5).
+#
+# The five stale picture sets of STRMOB-0274 (2026-12-05): every screen changed in flight after its capture, and the
+# only installed debug build (2.61.1201.210, 2026-11-20) predates the changes, so the recapture is the release's
+# (STRMOB-0274's Release gate line); each line is deleted by the capture that refreshes its set.
+shot:broadcast  # STRMOB-0274: the broadcast screen changed after the capture of 2026-11-21; recapture at the release
+shot:broadcast-settings  # STRMOB-0274: the settings screens changed after the capture of 2026-11-21; recapture at the release
+shot:catalog  # STRMOB-0274: the catalog menu and list changed after the capture of 2026-11-27; recapture at the release
+shot:player  # STRMOB-0274: the player screens changed after the capture of 2026-10-29; recapture at the release
+shot:widget-setup  # STRMOB-0274: the widget chooser rework deleted the layout its recipe names; STRMOB-0275 reworks the help source, then recapture
