@@ -59,7 +59,7 @@
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
   <article class="policy-card">
 <h1 id="privacy-policy-for-streamsplayer">Privacy Policy for StreamsPlayer</h1>
-<p><strong>Last updated: November 24, 2026</strong></p>
+<p><strong>Last updated: December 7, 2026</strong></p>
 <p>StreamsPlayer is a player for internet radio, live video (HLS, DASH) and RTSP streams that can also broadcast live
 from the microphone and the camera, and from the phone a stored file or its own screen. It is an Android app for phones, an app for Wear OS watches and a watch face,
 published by Serhii Zhyhunenko (SerZhyAle). This policy covers all three packages and says which one it means
@@ -216,6 +216,14 @@ starts, and that permission ends with the broadcast.</p>
 </tbody>
 </table></div>
 <p>The watch face asks for no permissions.</p>
+<p>The APK edition published on <a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">GitHub Releases</a>
+declares two permissions more. On the phone, <code>android.permission.FOREGROUND_SERVICE_CAMERA</code> keeps the camera you
+started with <strong>Let my watch see my camera</strong> running while the phone is in your pocket; the Google Play edition has no
+such row and asks you to confirm each camera request from the watch. On the watch,
+<code>android.permission.USE_FULL_SCREEN_INTENT</code> lets a listening request from your paired phone open the listening screen
+and start the microphone without waiting for <strong>Allow</strong>; the live indicator and <strong>Stop listening</strong> are shown in both
+editions. <a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html">Install from an APK file</a> describes that
+edition.</p>
 <h2 id="the-exchange-server-optional">5. The exchange server (optional)</h2>
 <p>An exchange server connects your own devices when they cannot reach each other directly, so a broadcast from one
 device can be found and played on another. It is a program that you run yourself, or that a person you know runs for

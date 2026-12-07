@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install from an APK file - StreamsPlayer</title>
+  <meta name="description" content="Install StreamsPlayer for Android, Wear OS and its watch face from GitHub Releases without Google Play: the files, what the Android warning means, what to tap and how to check the file.">
+  <meta name="theme-color" content="#0a0f0a">
+  <link rel="canonical" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html">
+    <link rel="alternate" hreflang="en" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html">
+    <link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html">
+    <link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html">
+  <link rel="alternate" hreflang="x-default" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StreamsPlayer">
+  <meta property="og:title" content="Install from an APK file - StreamsPlayer">
+  <meta property="og:description" content="Install StreamsPlayer for Android, Wear OS and its watch face from GitHub Releases without Google Play: the files, what the Android warning means, what to tap and how to check the file.">
+  <meta property="og:url" content="https://serzhyale.github.io/StreamsPlayer_Android/install.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The StreamsPlayer play mark and name on a blue background">
+  <meta name="twitter:image" content="https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png">
+  <meta name="twitter:image:alt" content="The StreamsPlayer play mark and name on a blue background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Install from an APK file - StreamsPlayer">
+  <meta name="twitter:description" content="Install StreamsPlayer for Android, Wear OS and its watch face from GitHub Releases without Google Play: the files, what the Android warning means, what to tap and how to check the file.">
+  <!-- The product's web.favicon-ico and web.favicon-svg renditions (PRODUCT-IDENTITY rules 8 and 37), written by
+       tools/identity/build-identity.ps1; the ICO names its sizes, so a browser that reads SVG takes the vector. -->
+  <link rel="icon" href="assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Install from an APK file - StreamsPlayer","description":"Install StreamsPlayer for Android, Wear OS and its watch face from GitHub Releases without Google Play: the files, what the Android warning means, what to tap and how to check the file.","url":"https://serzhyale.github.io/StreamsPlayer_Android/install.html","inLanguage":"en","publisher":{"@type":"Person","name":"Serhii Zhyhunenko","url":"https://sza.od.ua"}}</script>
+  <!-- PAGE-STYLE section 7: theme and the touch profile are resolved before the first stylesheet, so nothing flashes.
+       sza-theme holds exactly dark or light and is shared with every page of this origin. -->
+  <script>
+(function(){try{
+  var h=document.documentElement,t=localStorage.getItem('sza-theme');
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  h.setAttribute('data-theme',t);
+  h.setAttribute('data-ui-profile',matchMedia('(pointer: coarse)').matches?'touch':'pointer');
+}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="assets/sza-kit.css">
+  <link rel="stylesheet" href="assets/policy.css">
+</head>
+<body>
+<div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<header class="site-header">
+  <span class="brand">StreamsPlayer<span class="dot">.</span></span>
+  <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light theme" title="Switch to light theme"><span class="gi gi-theme" aria-hidden="true"></span></button>
+</header>
+<main class="container section" id="main">
+  <noscript><p class="lang-links"><a href="install.html" hreflang="en">English</a> &middot; <a href="install-ru.html" hreflang="ru">Русский</a> &middot; <a href="install-uk.html" hreflang="uk">Українська</a></p></noscript>
+  <article class="policy-card">
+<h1 id="install-streamsplayer-from-an-apk-file">Install StreamsPlayer from an APK file</h1>
+<p>StreamsPlayer is on <a rel="noopener" href="https://play.google.com/store/apps/details?id=com.sza.streamsplayer">Google Play</a>. For a phone or a
+watch without Google Play, the same apps are published as APK files on
+<a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">GitHub Releases</a>. They are built from the same
+source as the Google Play version and signed with the same key.</p>
+<h2 id="files">Files</h2>
+<p>Each release carries these files. <code>&lt;version&gt;</code> is the version of that release.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StreamsPlayer-phone-&lt;version&gt;.apk</code></td>
+<td>The phone app, Android 8.0 or later</td>
+</tr>
+<tr>
+<td><code>StreamsPlayer-wear-&lt;version&gt;.apk</code></td>
+<td>The Wear OS app, Wear OS on Android 9 or later</td>
+</tr>
+<tr>
+<td><code>StreamsPlayer-watchface-&lt;version&gt;.apk</code></td>
+<td>The watch face, Wear OS 6 or later</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;.sha256</code></td>
+<td>The SHA-256 checksum of each file</td>
+</tr>
+<tr>
+<td><code>SHA256SUMS</code></td>
+<td>All checksums in one file</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-the-apk-edition-differs-from-the-google-play-edition">How the APK edition differs from the Google Play edition</h2>
+<ul>
+<li><strong>Phone.</strong> <strong>Settings &gt; General</strong> has the row <strong>Let my watch see my camera</strong>. It starts the camera in advance, so your
+paired watch can open the picture later while the phone stays in your pocket. For this the phone app also declares
+<code>android.permission.FOREGROUND_SERVICE_CAMERA</code>. The Google Play edition has no such row: there, the phone asks you to
+confirm each camera request from the watch.</li>
+<li><strong>Watch.</strong> When your paired phone asks to listen to the watch, the watch opens its listening screen and starts the
+microphone without waiting for <strong>Allow</strong>. The live indicator and <strong>Stop listening</strong> are shown as in the Google Play edition. For
+this the watch app also declares <code>android.permission.USE_FULL_SCREEN_INTENT</code>.</li>
+</ul>
+<p>Everything else is the same. The <a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/privacy.html">privacy policy</a>
+covers both editions.</p>
+<h2 id="updates">Updates</h2>
+<p>The phone APK installs over StreamsPlayer from Google Play and keeps your channels and settings, because both carry the
+same signature. The app does not update itself: a newer version is a newer file on the
+<a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">releases page</a>, and <strong>About</strong> in the app links that
+page. Obtainium can follow <code>https://github.com/SerZhyAle/StreamsPlayer_Android</code> and offer each new release.</p>
+<h2 id="what-the-warning-is">What the warning is</h2>
+<p>When you open the downloaded file, Android shows:</p>
+<blockquote>
+<p>For your security, your phone currently isn’t allowed to install unknown apps from this source. You can change this
+in Settings.</p>
+</blockquote>
+<p>After you allow the source, Android asks &quot;Do you want to install this app?&quot;, or &quot;Do you want to update this app?&quot; when
+StreamsPlayer is already installed. Google Play Protect may also offer to scan the app.</p>
+<h2 id="why-it-appears">Why it appears</h2>
+<p>Android installs apps from outside a store only through an app you allowed to do it, one app at a time. Your browser or
+file manager is not allowed by default, so the first file it opens meets this question. The warning is about the
+source, not about this file: it appears for every app installed outside a store. The file itself is signed by the
+developer. The certificate SHA-256 fingerprint is
+<code>61:CF:02:09:34:0F:65:D1:27:29:1F:AE:DE:EE:64:E9:98:EC:C5:DF:A4:B9:F0:4A:79:E0:84:CB:22:F1:F4:97</code>, the same as the
+Google Play version, and Android refuses an update signed with any other key.</p>
+<h2 id="what-to-click">What to click</h2>
+<ol>
+<li>Open the downloaded <code>StreamsPlayer-phone-&lt;version&gt;.apk</code>.</li>
+<li>In the warning, tap <strong>Settings</strong>, turn on the switch for that one app (your browser or file manager), and go back.</li>
+<li>Tap <strong>Install</strong>, or <strong>Update</strong> when StreamsPlayer is already installed. If Google Play Protect offers to scan the
+app, let it scan.</li>
+<li>To close the door again, turn the same switch off. StreamsPlayer stays installed.</li>
+</ol>
+<p>The watch has no browser for this. Install the watch app and the watch face from a computer with
+<a rel="noopener" href="https://developer.android.com/tools/adb">adb</a>: turn on <strong>ADB debugging</strong> and <strong>Wireless debugging</strong> in the watch's
+<strong>Developer options</strong>, connect with <code>adb pair</code> and <code>adb connect</code> to the address the watch shows, run
+<code>adb install StreamsPlayer-wear-&lt;version&gt;.apk</code> (and the same for the watch face), and turn both switches off again when
+the install is done.</p>
+<h2 id="what-the-app-never-does">What the app never does</h2>
+<ul>
+<li>It has no telemetry: no analytics, no crash reporting, no advertising and no tracking. The developer receives none of
+your data.</li>
+<li>It creates no account and does not ask for your contacts, your location, your photos or files, or your phone number.</li>
+<li>It does not record what it plays or broadcasts. The one recording it makes is the one you ask for when you listen
+to your own watch from the phone, and it stays on the phone.</li>
+<li>It does not install other apps and does not update itself.</li>
+</ul>
+<p>The <a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/privacy.html">privacy policy</a> lists every permission and every
+connection.</p>
+<h2 id="check-the-file">Check the file</h2>
+<p>Compare the checksum with the <code>.sha256</code> file of the release:</p>
+<ul>
+<li>Windows PowerShell: <code>Get-FileHash StreamsPlayer-phone-&lt;version&gt;.apk -Algorithm SHA256</code></li>
+<li>macOS: <code>shasum -a 256 StreamsPlayer-phone-&lt;version&gt;.apk</code></li>
+<li>Linux: <code>sha256sum StreamsPlayer-phone-&lt;version&gt;.apk</code></li>
+</ul>
+<p>Check the signature with <code>apksigner verify --print-certs StreamsPlayer-phone-&lt;version&gt;.apk</code> from the Android SDK build
+tools: the certificate SHA-256 digest must be <code>61cf0209340f65d127291faedeee64e998ecc5dfa4b9f04a79e084cb22f1f497</code>.</p>
+<h2 id="questions">Questions</h2>
+<p>Open an <a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">issue</a> or write to sza@ukr.net.</p>
+  </article>
+</main>
+<footer class="site-footer"><div class="container">
+  <div class="tools-grid">
+      <a href="https://serzhyale.github.io/FastMediaSorter_mob_v2/" rel="noopener"><b>Fast Media Sorter &amp; Organizer</b><span>Android media sorter</span></a>
+      <a href="https://serzhyale.github.io/FastMediaSorter_Lite/" rel="noopener"><b>Fast Media Sorter &amp; Sharing for Windows</b><span>Windows media and file manager</span></a>
+      <a href="https://serzhyale.github.io/FastMediaSorter_WEB/" rel="noopener"><b>FastMediaSorter for Web</b><span>Browser media sorter</span></a>
+      <a href="https://serzhyale.github.io/CyrFlip/" rel="noopener"><b>CyrFlip</b><span>Windows layout fixer</span></a>
+      <a href="https://serzhyale.github.io/doc-html-translate/" rel="noopener"><b>doc-html-translate</b><span>Windows ebook converter</span></a>
+      <a href="https://serzhyale.github.io/FileDO/" rel="noopener"><b>FileDO</b><span>Windows storage CLI</span></a>
+      <a href="https://serzhyale.github.io/StreamsPlayer/" rel="noopener"><b>STREAMS Player</b><span>Windows stream player</span></a>
+      <a href="https://serzhyale.github.io/OneClickRunner/" rel="noopener"><b>OneClickRunner</b><span>Windows tray launcher</span></a>
+      <a href="https://serzhyale.github.io/universal-agent-kit/" rel="noopener"><b>Universal Agent Kit</b><span>AI-dev methodology</span></a>
+      <a href="https://serzhyale.github.io/DeviceInfo_Android/" rel="noopener"><b>DeviceInfo</b><span>Android and Wear OS device information</span></a>
+      <a href="https://serzhyale.github.io/Tourist_Android/" rel="noopener"><b>Tourist</b><span>Android and Wear OS hiking kit</span></a>
+      <a href="https://serzhyale.github.io/Filler_Android/" rel="noopener"><b>Filler</b><span>Android and Wear OS storage filler</span></a>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <a href="https://sza.od.ua" rel="noopener">Serhii Zhyhunenko</a></span>
+    <span><a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
+  </div>
+</div></footer>
+<button type="button" class="to-top" id="toTop" aria-label="Back to top"><span class="gi gi-top" aria-hidden="true"></span></button>
+<script>
+(function(){
+  var h=document.documentElement,urls={ru:'install-ru.html',en:'install.html',ua:'install-uk.html'};
+  var tb=document.getElementById('themeBtn'),labels={light:'Switch to dark theme',dark:'Switch to light theme'};
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
+  sync();
+  tb.addEventListener('click',function(){
+    var n=h.getAttribute('data-theme')==='light'?'dark':'light';
+    h.setAttribute('data-theme',n);
+    try{localStorage.setItem('sza-theme',n)}catch(e){}
+    sync();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-lang]'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-lang');
+      try{localStorage.setItem('sza-lang',k)}catch(e){}
+      location.href=urls[k];
+    });
+  });
+  var top=document.getElementById('toTop');
+  addEventListener('scroll',function(){top.classList.toggle('show',scrollY>600)},{passive:true});
+  top.addEventListener('click',function(){scrollTo({top:0})});
+})();
+</script>
+</body>
+</html>

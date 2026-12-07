@@ -35,6 +35,10 @@
     canonical, the three hreflang alternates, the Open Graph image with its width, height and alt, and one
     MobileApplication JSON-LD block with no rating, review, FAQ or HowTo markup.
 
+    STRMOB-0046 part B adds the sideload page of the APK edition (INSTALL-TRUST): install.html, install-ru.html and
+    install-uk.html, rendered like the policy pages from docs/INSTALL_APK.md, docs/INSTALL_APK-ru.md and
+    docs/INSTALL_APK-uk.md, listed in the sitemap and linked from the landing's download section (apkLabel).
+
     -Landing      includes the landing set although it is not published yet.
     -OutDir <dir> renders into <dir> instead of site/ (the vendored kit is copied along), for a preview or a scratch check.
 
@@ -83,6 +87,27 @@ $pages = @(
     }
 )
 
+# STRMOB-0046 part B (INSTALL-TRUST): the sideload page of the APK edition, one per locale, rendered like the policy
+# pages from docs/INSTALL_APK*.md. Header and footer strings are the policy page's of the same language.
+$installPages = @(
+    [pscustomobject]@{ Lang = 'en'; Source = 'docs/INSTALL_APK.md'; File = 'install.html'
+        Title = 'Install from an APK file - StreamsPlayer'
+        Description = 'Install StreamsPlayer for Android, Wear OS and its watch face from GitHub Releases without Google Play: the files, what the Android warning means, what to tap and how to check the file.' }
+    [pscustomobject]@{ Lang = 'ru'; Source = 'docs/INSTALL_APK-ru.md'; File = 'install-ru.html'
+        Title = 'Установка из APK-файла - StreamsPlayer'
+        Description = 'Установка StreamsPlayer для Android, Wear OS и его циферблата из GitHub Releases без Google Play: файлы, что значит предупреждение Android, что нажать и как проверить файл.' }
+    [pscustomobject]@{ Lang = 'uk'; Source = 'docs/INSTALL_APK-uk.md'; File = 'install-uk.html'
+        Title = 'Встановлення з APK-файлу - StreamsPlayer'
+        Description = 'Встановлення StreamsPlayer для Android, Wear OS і його циферблата з GitHub Releases без Google Play: файли, що означає попередження Android, що натиснути і як перевірити файл.' }
+) | ForEach-Object {
+    $policy = $pages | Where-Object Lang -EQ $_.Lang
+    [pscustomobject]@{
+        Key = $policy.Key; Lang = $_.Lang; Source = $_.Source; File = $_.File; Locale = $policy.Locale
+        Title = $_.Title; Description = $_.Description
+        ToLight = $policy.ToLight; ToDark = $policy.ToDark; Top = $policy.Top; LangLabel = $policy.LangLabel; Tools = $policy.Tools
+    }
+}
+
 # SITE-FAMILY-MAP section 2: sibling tools in map order.
 # Each pair carries a leading comma: without it PowerShell flattens the outer @( .. ) into strings.
 $tools = @(
@@ -126,15 +151,18 @@ function Get-Grid($page) {
     (0..($tools.Count - 1) | ForEach-Object { "      <a href=`"$($tools[$_][1])`" rel=`"noopener`"><b>$($tools[$_][0])</b><span>$(Esc $page.Tools[$_])</span></a>" }) -join "`n"
 }
 
-function New-Page($page) {
+# $set is the page's locale family (the policy pages or the install pages): alternates, the language switch and
+# x-default stay inside it.
+function New-Page($page, $set) {
     $url = "$base/$($page.File)"
     $body = ConvertTo-Body (Join-Path $repoRoot $page.Source)
-    $alternates = ($pages | ForEach-Object { "    <link rel=`"alternate`" hreflang=`"$($_.Lang)`" href=`"$base/$($_.File)`">" }) -join "`n"
-    $segButtons = ($pages | Sort-Object { @('ru', 'en', 'ua').IndexOf($_.Key) } | ForEach-Object {
+    $alternates = ($set | ForEach-Object { "    <link rel=`"alternate`" hreflang=`"$($_.Lang)`" href=`"$base/$($_.File)`">" }) -join "`n"
+    $urlOf = @{}; foreach ($o in $set) { $urlOf[$o.Key] = $o.File }
+    $segButtons = ($set | Sort-Object { @('ru', 'en', 'ua').IndexOf($_.Key) } | ForEach-Object {
             $pressed = if ($_.Key -eq $page.Key) { 'true' } else { 'false' }
             "      <button type=`"button`" data-lang=`"$($_.Key)`" aria-pressed=`"$pressed`">$($_.Key.ToUpperInvariant())</button>"
         }) -join "`n"
-    $noscript = ($pages | ForEach-Object { "<a href=`"$($_.File)`" hreflang=`"$($_.Lang)`">$(@{ en = 'English'; ru = 'Русский'; uk = 'Українська' }[$_.Lang])</a>" }) -join ' &middot; '
+    $noscript = ($set | ForEach-Object { "<a href=`"$($_.File)`" hreflang=`"$($_.Lang)`">$(@{ en = 'English'; ru = 'Русский'; uk = 'Українська' }[$_.Lang])</a>" }) -join ' &middot; '
     $grid = Get-Grid $page
     $ld = [ordered]@{
         '@context' = 'https://schema.org'; '@type' = 'WebPage'; name = $page.Title; description = $page.Description
@@ -158,7 +186,7 @@ function New-Page($page) {
   <meta name="theme-color" content="#0a0f0a">
   <link rel="canonical" href="$url">
 $alternates
-  <link rel="alternate" hreflang="x-default" href="$base/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="$base/$($set[0].File)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="StreamsPlayer">
   <meta property="og:title" content="$title">
@@ -213,7 +241,7 @@ $grid
 <button type="button" class="to-top" id="toTop" aria-label="$($page.Top)"><span class="gi gi-top" aria-hidden="true"></span></button>
 <script>
 (function(){
-  var h=document.documentElement,urls={ru:'privacy-ru.html',en:'privacy.html',ua:'privacy-uk.html'};
+  var h=document.documentElement,urls={ru:'$($urlOf.ru)',en:'$($urlOf.en)',ua:'$($urlOf.ua)'};
   var tb=document.getElementById('themeBtn'),labels={light:'$($page.ToDark)',dark:'$($page.ToLight)'};
   function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
@@ -250,6 +278,7 @@ $landingPages = @(
 function New-Landing($lp) {
     $c = $copy.locales[$lp.Lang]
     $p = $pages | Where-Object Lang -EQ $lp.Lang
+    $apk = $installPages | Where-Object Lang -EQ $lp.Lang
     $pre = if ($lp.Dir) { '../' } else { '' }
     $hrefs = @{
         help = "${pre}help/$($lp.Lang)/index.html"; privacy = "$pre$($p.File)"
@@ -363,6 +392,7 @@ $(& $cards $c.scenarios)
     <div class="channels">
       <a class="btn btn-primary" href="$($copy.playUrl)" rel="noopener">$(Esc $c.playLabel)</a>
       <a class="btn" href="$($copy.watchfacePlayUrl)" rel="noopener">$(Esc $c.watchfacePlayLabel)</a>
+      <a class="btn" href="$pre$($apk.File)">$(Esc $c.apkLabel)</a>
       <a class="btn" href="$($copy.sourceUrl)" rel="noopener">$(Esc $c.sourceLabel)</a>
     </div>
     <ol class="quickstart">
@@ -431,12 +461,14 @@ function Read-Bytes([string]$rel) { , [IO.File]::ReadAllBytes((Join-Path $repoRo
 # Keys are paths under the output root; a value is page text or, for a copied binary or asset, its bytes.
 $expected = [ordered]@{}
 if ($withLanding) { foreach ($lp in $landingPages) { $expected[$lp.File] = New-Landing $lp } }
-foreach ($page in $pages) { $expected[$page.File] = New-Page $page }
+foreach ($page in $pages) { $expected[$page.File] = New-Page $page $pages }
+foreach ($page in $installPages) { $expected[$page.File] = New-Page $page $installPages }
 $siteUrls = @()
 if ($withLanding) {
     $siteUrls += , @($landingPages | ForEach-Object { [pscustomobject]@{ Loc = $_.Url; Alt = @($landingPages | ForEach-Object { , @($_.Lang, $_.Url) }) } })
 }
 $siteUrls += , @($pages | ForEach-Object { [pscustomobject]@{ Loc = "$base/$($_.File)"; Alt = @($pages | ForEach-Object { , @($_.Lang, "$base/$($_.File)") }) } })
+$siteUrls += , @($installPages | ForEach-Object { [pscustomobject]@{ Loc = "$base/$($_.File)"; Alt = @($installPages | ForEach-Object { , @($_.Lang, "$base/$($_.File)") }) } })
 $expected['sitemap.xml'] = (@('<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">') +
     @($siteUrls | ForEach-Object { $_ } | ForEach-Object {
             @('  <url>', "    <loc>$($_.Loc)</loc>") +
@@ -561,5 +593,5 @@ if ($problems.Count) {
     exit 1
 }
 $landingNote = if ($withLanding) { " and $($landingPages.Count) landing pages with the help" } else { '' }
-if ($Check) { Write-Host "OK site: $($pages.Count) pages$landingNote in $outLabel, sitemap and robots equal their sources; the kit is the vendored one; no outside loads." }
+if ($Check) { Write-Host "OK site: $($pages.Count + $installPages.Count) pages$landingNote in $outLabel, sitemap and robots equal their sources; the kit is the vendored one; no outside loads." }
 exit 0

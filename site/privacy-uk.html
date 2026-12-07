@@ -59,7 +59,7 @@
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
   <article class="policy-card">
 <h1 id="streamsplayer">Політика конфіденційності StreamsPlayer</h1>
-<p><strong>Останнє оновлення: 24 листопада 2026 р.</strong></p>
+<p><strong>Останнє оновлення: 7 грудня 2026 р.</strong></p>
 <p>StreamsPlayer - програвач інтернет-радіо, прямого відео (HLS, DASH) і потоків RTSP, який уміє й мовити наживо з
 мікрофона та камери, а з телефона - готовий файл або власний екран. Це застосунок для телефонів Android, застосунок для годинників Wear OS і циферблат, які видає
 Serhii Zhyhunenko (SerZhyAle). Ця політика стосується всіх трьох пакетів і вказує, про який із них ідеться, там, де
@@ -215,6 +215,14 @@ Serhii Zhyhunenko (SerZhyAle). Ця політика стосується всі
 </tbody>
 </table></div>
 <p>Циферблат не просить жодних дозволів.</p>
+<p>APK-версія, опублікована в <a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">GitHub Releases</a>,
+оголошує два дозволи понад ці. На телефоні <code>android.permission.FOREGROUND_SERVICE_CAMERA</code> тримає ввімкненою камеру,
+яку ви запустили рядком <strong>Дозволити годиннику бачити мою камеру</strong>, поки телефон лежить у кишені; у версії з Google Play
+такого рядка немає, і телефон просить підтвердити кожен запит камери від годинника. На годиннику
+<code>android.permission.USE_FULL_SCREEN_INTENT</code> дозволяє запиту на прослуховування від парного телефона відкрити екран
+прослуховування й увімкнути мікрофон, не чекаючи <strong>Дозволити</strong>; індикатор ефіру й <strong>Припинити прослуховування</strong>
+показуються в обох версіях. <a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html">Встановлення з APK-файлу</a>
+описує цю версію.</p>
 <h2 id="section-4">5. Сервер обміну (необов'язково)</h2>
 <p>Сервер обміну з'єднує ваші пристрої, коли вони не можуть зв'язатися напряму, щоб мовлення з одного пристрою можна було
 знайти й відтворити на іншому. Це програма, яку ви запускаєте самі або яку для вас запускає знайома вам людина.

@@ -64,6 +64,9 @@ document this index does not mention ([tools/docs/README.md](../tools/docs/READM
   policy in EN/RU/UK, the source of the hosted pages under `site/`. Its permissions table is generated from the merged
   store release manifests by `tools/privacy/permissions.ps1` (sentences in `privacy/permission-purposes.json`); the
   pages are rendered by `tools/site/build-site.ps1`, never hand-edited.
+- [INSTALL_APK.md](INSTALL_APK.md), [-ru](INSTALL_APK-ru.md), [-uk](INSTALL_APK-uk.md) - STRMOB-0046 part B the sideload
+  page of the APK edition on GitHub Releases (`INSTALL-TRUST`): files, edition differences, the Android warning, what to
+  tap, what the app never does and how to check a file; rendered to `site/install*.html` by `tools/site/build-site.ps1`.
 - [play/PLAY_DATA_SAFETY.md](play/PLAY_DATA_SAFETY.md) - S0033 the Play Console Data safety answers, flow by flow, and the
   account-deletion answer; the source the form is filled from, kept beside the listing source of S0014.
 - [play/PLAY_REACH.md](play/PLAY_REACH.md) - S0047 the reach record of the first Google Play release: per module `minSdk`,

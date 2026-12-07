@@ -15,6 +15,15 @@ It is the Android sibling of [StreamsPlayer for Windows](https://github.com/SerZ
 an independent product: it shares no application code with the other products of the family, only the
 published data contracts (the stream bank catalog, the user playlist format).
 
+## Install
+
+- [Google Play](https://play.google.com/store/apps/details?id=com.sza.streamsplayer): the phone app and the Wear OS app; the
+  [watch face](https://play.google.com/store/apps/details?id=com.sza.streamsplayer.watchface) is a listing of its own.
+- Without Google Play: APK files of the phone app, the Wear OS app and the watch face on
+  [GitHub Releases](https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest).
+  [Install from an APK file](https://serzhyale.github.io/StreamsPlayer_Android/install.html) explains the Android warning,
+  what to tap, how to check a file and how the APK edition differs from the Google Play edition.
+
 ## Features
 
 The phone has a searchable channel catalog with list and 16:9 grid views, collapsible **Device broadcasts**, **Pinned**

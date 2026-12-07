@@ -36,4 +36,22 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/privacy-ru.html"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/privacy-uk.html"/>
   </url>
+  <url>
+    <loc>https://serzhyale.github.io/StreamsPlayer_Android/install.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html"/>
+  </url>
+  <url>
+    <loc>https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html"/>
+  </url>
+  <url>
+    <loc>https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html"/>
+  </url>
 </urlset>

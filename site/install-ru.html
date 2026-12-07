@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Установка из APK-файла - StreamsPlayer</title>
+  <meta name="description" content="Установка StreamsPlayer для Android, Wear OS и его циферблата из GitHub Releases без Google Play: файлы, что значит предупреждение Android, что нажать и как проверить файл.">
+  <meta name="theme-color" content="#0a0f0a">
+  <link rel="canonical" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html">
+    <link rel="alternate" hreflang="en" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html">
+    <link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html">
+    <link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/StreamsPlayer_Android/install-uk.html">
+  <link rel="alternate" hreflang="x-default" href="https://serzhyale.github.io/StreamsPlayer_Android/install.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StreamsPlayer">
+  <meta property="og:title" content="Установка из APK-файла - StreamsPlayer">
+  <meta property="og:description" content="Установка StreamsPlayer для Android, Wear OS и его циферблата из GitHub Releases без Google Play: файлы, что значит предупреждение Android, что нажать и как проверить файл.">
+  <meta property="og:url" content="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Знак воспроизведения и название StreamsPlayer на синем фоне">
+  <meta name="twitter:image" content="https://serzhyale.github.io/StreamsPlayer_Android/assets/social-card-1200x630.png">
+  <meta name="twitter:image:alt" content="Знак воспроизведения и название StreamsPlayer на синем фоне">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Установка из APK-файла - StreamsPlayer">
+  <meta name="twitter:description" content="Установка StreamsPlayer для Android, Wear OS и его циферблата из GitHub Releases без Google Play: файлы, что значит предупреждение Android, что нажать и как проверить файл.">
+  <!-- The product's web.favicon-ico and web.favicon-svg renditions (PRODUCT-IDENTITY rules 8 and 37), written by
+       tools/identity/build-identity.ps1; the ICO names its sizes, so a browser that reads SVG takes the vector. -->
+  <link rel="icon" href="assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Установка из APK-файла - StreamsPlayer","description":"Установка StreamsPlayer для Android, Wear OS и его циферблата из GitHub Releases без Google Play: файлы, что значит предупреждение Android, что нажать и как проверить файл.","url":"https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html","inLanguage":"ru","publisher":{"@type":"Person","name":"Serhii Zhyhunenko","url":"https://sza.od.ua"}}</script>
+  <!-- PAGE-STYLE section 7: theme and the touch profile are resolved before the first stylesheet, so nothing flashes.
+       sza-theme holds exactly dark or light and is shared with every page of this origin. -->
+  <script>
+(function(){try{
+  var h=document.documentElement,t=localStorage.getItem('sza-theme');
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  h.setAttribute('data-theme',t);
+  h.setAttribute('data-ui-profile',matchMedia('(pointer: coarse)').matches?'touch':'pointer');
+}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="assets/sza-kit.css">
+  <link rel="stylesheet" href="assets/policy.css">
+</head>
+<body>
+<div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<header class="site-header">
+  <span class="brand">StreamsPlayer<span class="dot">.</span></span>
+  <div class="seg" role="group" aria-label="Язык">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Переключить на светлую тему" title="Переключить на светлую тему"><span class="gi gi-theme" aria-hidden="true"></span></button>
+</header>
+<main class="container section" id="main">
+  <noscript><p class="lang-links"><a href="install.html" hreflang="en">English</a> &middot; <a href="install-ru.html" hreflang="ru">Русский</a> &middot; <a href="install-uk.html" hreflang="uk">Українська</a></p></noscript>
+  <article class="policy-card">
+<h1 id="streamsplayer-apk">Установка StreamsPlayer из APK-файла</h1>
+<p>StreamsPlayer есть в <a rel="noopener" href="https://play.google.com/store/apps/details?id=com.sza.streamsplayer">Google Play</a>. Для телефона или
+часов без Google Play те же приложения публикуются APK-файлами в
+<a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">GitHub Releases</a>. Они собраны из того же исходного
+кода, что и версия в Google Play, и подписаны тем же ключом.</p>
+<h2 id="section">Файлы</h2>
+<p>В каждом выпуске есть эти файлы. <code>&lt;version&gt;</code> - номер версии этого выпуска.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StreamsPlayer-phone-&lt;version&gt;.apk</code></td>
+<td>Приложение для телефона, Android 8.0 или новее</td>
+</tr>
+<tr>
+<td><code>StreamsPlayer-wear-&lt;version&gt;.apk</code></td>
+<td>Приложение для Wear OS, Wear OS на Android 9 или новее</td>
+</tr>
+<tr>
+<td><code>StreamsPlayer-watchface-&lt;version&gt;.apk</code></td>
+<td>Циферблат, Wear OS 6 или новее</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;.sha256</code></td>
+<td>Контрольная сумма SHA-256 каждого файла</td>
+</tr>
+<tr>
+<td><code>SHA256SUMS</code></td>
+<td>Все контрольные суммы в одном файле</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="apk-google-play">Чем APK-версия отличается от версии из Google Play</h2>
+<ul>
+<li><strong>Телефон.</strong> В <strong>Настройки &gt; Основные</strong> есть строка <strong>Разрешить часам видеть мою камеру</strong>. Она включает камеру
+заранее, чтобы парные часы могли открыть картинку позже, пока телефон лежит в кармане. Для этого приложение
+телефона дополнительно объявляет <code>android.permission.FOREGROUND_SERVICE_CAMERA</code>. В версии из Google Play такой строки
+нет: там телефон просит подтвердить каждый запрос камеры от часов.</li>
+<li><strong>Часы.</strong> Когда парный телефон просит послушать часы, часы открывают экран прослушивания и включают микрофон, не
+дожидаясь <strong>Разрешить</strong>. Индикатор эфира и <strong>Прекратить прослушивание</strong> показываются так же, как в версии из Google
+Play. Для этого приложение часов дополнительно объявляет <code>android.permission.USE_FULL_SCREEN_INTENT</code>.</li>
+</ul>
+<p>Всё остальное одинаково. <a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/privacy-ru.html">Политика конфиденциальности</a>
+относится к обеим версиям.</p>
+<h2 id="section-1">Обновления</h2>
+<p>APK для телефона устанавливается поверх StreamsPlayer из Google Play и сохраняет ваши каналы и настройки, потому что у
+обеих версий одна подпись. Приложение не обновляет себя само: новая версия - это новый файл на
+<a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">странице выпусков</a>, и <strong>О программе</strong> в приложении
+ведёт на эту страницу. Obtainium может следить за <code>https://github.com/SerZhyAle/StreamsPlayer_Android</code> и предлагать
+каждый новый выпуск.</p>
+<h2 id="section-2">Что это за предупреждение</h2>
+<p>Когда вы открываете скачанный файл, Android показывает:</p>
+<blockquote>
+<p>В целях безопасности ваш телефон блокирует установку неизвестных приложений из этого источника. Этот параметр можно
+изменить в настройках.</p>
+</blockquote>
+<p>Когда источник разрешён, Android спрашивает «Установить приложение?», а если StreamsPlayer уже установлен - «Обновить
+приложение?». Google Play Защита может также предложить проверить приложение.</p>
+<h2 id="section-3">Почему оно появляется</h2>
+<p>Android устанавливает приложения не из магазина только через приложение, которому вы это разрешили, по одному
+приложению. Браузеру или файловому менеджеру это по умолчанию не разрешено, поэтому первый же открытый ими файл
+встречает этот вопрос. Предупреждение касается источника, а не этого файла: оно появляется для любого приложения,
+установленного не из магазина. Сам файл подписан разработчиком. Отпечаток SHA-256 сертификата -
+<code>61:CF:02:09:34:0F:65:D1:27:29:1F:AE:DE:EE:64:E9:98:EC:C5:DF:A4:B9:F0:4A:79:E0:84:CB:22:F1:F4:97</code>, тот же, что у версии
+из Google Play, и Android отклоняет обновление, подписанное любым другим ключом.</p>
+<h2 id="section-4">Что нажать</h2>
+<ol>
+<li>Откройте скачанный <code>StreamsPlayer-phone-&lt;version&gt;.apk</code>.</li>
+<li>В предупреждении нажмите <strong>Настройки</strong>, включите переключатель для этого одного приложения (браузера или файлового
+менеджера) и вернитесь назад.</li>
+<li>Нажмите <strong>Установить</strong>, а если StreamsPlayer уже установлен - <strong>Обновить</strong>. Если Google Play Защита предлагает
+проверить приложение, разрешите проверку.</li>
+<li>Чтобы снова закрыть эту возможность, выключите тот же переключатель. StreamsPlayer останется установленным.</li>
+</ol>
+<p>На часах для этого нет браузера. Установите приложение для часов и циферблат с компьютера через
+<a rel="noopener" href="https://developer.android.com/tools/adb">adb</a>: в параметрах разработчика на часах включите отладку по ADB и
+беспроводную отладку, подключитесь командами <code>adb pair</code> и <code>adb connect</code> к адресу, который показывают часы, выполните
+<code>adb install StreamsPlayer-wear-&lt;version&gt;.apk</code> (и так же для циферблата), а после установки выключите оба переключателя.</p>
+<h2 id="section-5">Чего приложение никогда не делает</h2>
+<ul>
+<li>В нём нет телеметрии: нет аналитики, отчётов о сбоях, рекламы и отслеживания. Разработчик не получает никаких ваших
+данных.</li>
+<li>Оно не создаёт учётных записей и не запрашивает контакты, местоположение, фото и файлы или номер телефона.</li>
+<li>Оно не записывает то, что воспроизводит или транслирует. Единственная запись - та, которую вы сами просите, когда
+слушаете свои часы с телефона, и она остаётся на телефоне.</li>
+<li>Оно не устанавливает другие приложения и не обновляет себя само.</li>
+</ul>
+<p><a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/privacy-ru.html">Политика конфиденциальности</a> перечисляет каждое
+разрешение и каждое соединение.</p>
+<h2 id="section-6">Проверка файла</h2>
+<p>Сравните контрольную сумму с файлом <code>.sha256</code> выпуска:</p>
+<ul>
+<li>Windows PowerShell: <code>Get-FileHash StreamsPlayer-phone-&lt;version&gt;.apk -Algorithm SHA256</code></li>
+<li>macOS: <code>shasum -a 256 StreamsPlayer-phone-&lt;version&gt;.apk</code></li>
+<li>Linux: <code>sha256sum StreamsPlayer-phone-&lt;version&gt;.apk</code></li>
+</ul>
+<p>Проверьте подпись командой <code>apksigner verify --print-certs StreamsPlayer-phone-&lt;version&gt;.apk</code> из Android SDK build
+tools: SHA-256 сертификата должен быть <code>61cf0209340f65d127291faedeee64e998ecc5dfa4b9f04a79e084cb22f1f497</code>.</p>
+<h2 id="section-7">Вопросы</h2>
+<p>Откройте <a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/issues">issue</a> или напишите на sza@ukr.net.</p>
+  </article>
+</main>
+<footer class="site-footer"><div class="container">
+  <div class="tools-grid">
+      <a href="https://serzhyale.github.io/FastMediaSorter_mob_v2/" rel="noopener"><b>Fast Media Sorter &amp; Organizer</b><span>Сортировщик медиа для Android</span></a>
+      <a href="https://serzhyale.github.io/FastMediaSorter_Lite/" rel="noopener"><b>Fast Media Sorter &amp; Sharing for Windows</b><span>Медиа- и файловый менеджер для Windows</span></a>
+      <a href="https://serzhyale.github.io/FastMediaSorter_WEB/" rel="noopener"><b>FastMediaSorter for Web</b><span>Браузерный сортировщик медиа</span></a>
+      <a href="https://serzhyale.github.io/CyrFlip/" rel="noopener"><b>CyrFlip</b><span>Исправление раскладки для Windows</span></a>
+      <a href="https://serzhyale.github.io/doc-html-translate/" rel="noopener"><b>doc-html-translate</b><span>Конвертер книг для Windows</span></a>
+      <a href="https://serzhyale.github.io/FileDO/" rel="noopener"><b>FileDO</b><span>Консоль хранилища для Windows</span></a>
+      <a href="https://serzhyale.github.io/StreamsPlayer/" rel="noopener"><b>STREAMS Player</b><span>Плеер потоков для Windows</span></a>
+      <a href="https://serzhyale.github.io/OneClickRunner/" rel="noopener"><b>OneClickRunner</b><span>Трей-запускатель для Windows</span></a>
+      <a href="https://serzhyale.github.io/universal-agent-kit/" rel="noopener"><b>Universal Agent Kit</b><span>Методология AI-разработки</span></a>
+      <a href="https://serzhyale.github.io/DeviceInfo_Android/" rel="noopener"><b>DeviceInfo</b><span>Информация об устройстве для Android и Wear OS</span></a>
+      <a href="https://serzhyale.github.io/Tourist_Android/" rel="noopener"><b>Tourist</b><span>Набор для походов для Android и Wear OS</span></a>
+      <a href="https://serzhyale.github.io/Filler_Android/" rel="noopener"><b>Filler</b><span>Заполнитель хранилища для Android и Wear OS</span></a>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <a href="https://sza.od.ua" rel="noopener">Serhii Zhyhunenko</a></span>
+    <span><a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
+  </div>
+</div></footer>
+<button type="button" class="to-top" id="toTop" aria-label="Наверх"><span class="gi gi-top" aria-hidden="true"></span></button>
+<script>
+(function(){
+  var h=document.documentElement,urls={ru:'install-ru.html',en:'install.html',ua:'install-uk.html'};
+  var tb=document.getElementById('themeBtn'),labels={light:'Переключить на тёмную тему',dark:'Переключить на светлую тему'};
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
+  sync();
+  tb.addEventListener('click',function(){
+    var n=h.getAttribute('data-theme')==='light'?'dark':'light';
+    h.setAttribute('data-theme',n);
+    try{localStorage.setItem('sza-theme',n)}catch(e){}
+    sync();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-lang]'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-lang');
+      try{localStorage.setItem('sza-lang',k)}catch(e){}
+      location.href=urls[k];
+    });
+  });
+  var top=document.getElementById('toTop');
+  addEventListener('scroll',function(){top.classList.toggle('show',scrollY>600)},{passive:true});
+  top.addEventListener('click',function(){scrollTo({top:0})});
+})();
+</script>
+</body>
+</html>

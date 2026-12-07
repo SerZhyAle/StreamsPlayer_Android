@@ -59,7 +59,7 @@
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
   <article class="policy-card">
 <h1 id="streamsplayer">Политика конфиденциальности StreamsPlayer</h1>
-<p><strong>Последнее обновление: 24 ноября 2026 г.</strong></p>
+<p><strong>Последнее обновление: 7 декабря 2026 г.</strong></p>
 <p>StreamsPlayer - плеер интернет-радио, прямого видео (HLS, DASH) и потоков RTSP, который умеет и вещать в прямом
 эфире с микрофона и камеры, а с телефона - готовый файл или собственный экран. Это приложение для телефонов Android, приложение для часов Wear OS и циферблат,
 которые издаёт Serhii Zhyhunenko (SerZhyAle). Эта политика относится ко всем трём пакетам и указывает, о каком из
@@ -217,6 +217,14 @@ AAC-файл в <code>Music/StreamsPlayer</code> (на Android 9 и более �
 </tbody>
 </table></div>
 <p>Циферблат не просит никаких разрешений.</p>
+<p>APK-версия, опубликованная в <a rel="noopener" href="https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest">GitHub Releases</a>,
+объявляет два разрешения сверх этих. На телефоне <code>android.permission.FOREGROUND_SERVICE_CAMERA</code> держит включённой
+камеру, которую вы запустили строкой <strong>Разрешить часам видеть мою камеру</strong>, пока телефон лежит в кармане; в версии из
+Google Play такой строки нет, и телефон просит подтвердить каждый запрос камеры от часов. На часах
+<code>android.permission.USE_FULL_SCREEN_INTENT</code> позволяет запросу на прослушивание от парного телефона открыть экран
+прослушивания и включить микрофон, не дожидаясь <strong>Разрешить</strong>; индикатор эфира и <strong>Прекратить прослушивание</strong>
+показываются в обеих версиях. <a rel="noopener" href="https://serzhyale.github.io/StreamsPlayer_Android/install-ru.html">Установка из APK-файла</a>
+описывает эту версию.</p>
 <h2 id="section-4">5. Сервер обмена (необязательно)</h2>
 <p>Сервер обмена соединяет ваши устройства, когда они не могут связаться напрямую, чтобы вещание с одного устройства
 можно было найти и воспроизвести на другом. Это программа, которую вы запускаете сами или которую для вас запускает

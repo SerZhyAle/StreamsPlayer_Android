@@ -1,6 +1,6 @@
 # Privacy Policy for StreamsPlayer
 
-**Last updated: November 24, 2026**
+**Last updated: December 7, 2026**
 
 StreamsPlayer is a player for internet radio, live video (HLS, DASH) and RTSP streams that can also broadcast live
 from the microphone and the camera, and from the phone a stored file or its own screen. It is an Android app for phones, an app for Wear OS watches and a watch face,
@@ -112,6 +112,15 @@ starts, and that permission ends with the broadcast.
 
 The watch face asks for no permissions.
 <!-- permissions:end -->
+
+The APK edition published on [GitHub Releases](https://github.com/SerZhyAle/StreamsPlayer_Android/releases/latest)
+declares two permissions more. On the phone, `android.permission.FOREGROUND_SERVICE_CAMERA` keeps the camera you
+started with **Let my watch see my camera** running while the phone is in your pocket; the Google Play edition has no
+such row and asks you to confirm each camera request from the watch. On the watch,
+`android.permission.USE_FULL_SCREEN_INTENT` lets a listening request from your paired phone open the listening screen
+and start the microphone without waiting for **Allow**; the live indicator and **Stop listening** are shown in both
+editions. [Install from an APK file](https://serzhyale.github.io/StreamsPlayer_Android/install.html) describes that
+edition.
 
 ## 5. The exchange server (optional)
 
